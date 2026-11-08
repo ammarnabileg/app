@@ -102,3 +102,42 @@ def test_short_overtime_waits_for_review_and_is_listed(web):
     assert 'محتاج مراجعة' in html
     c.post(f'/payroll/overtime-approvals?month={MONTH}&year={YEAR}', data={f'ot_1_{day}': str(10 / 60)})
     assert any(a['code'] == 'overtime' for a in _row(pe, conn)['allowances'])
+
+
+def test_proration_options_and_full_month_guarantee(web):
+    c, conn, A, pe = web
+    ps, pend = pe.resolve_period(conn, MONTH, YEAR)
+    n = (pend - ps).days + 1
+    hire = ps + timedelta(days=14)
+    conn.execute('UPDATE employees SET salary = 260, hire_date = ? WHERE id = 1', (hire.isoformat(),))
+    conn.commit()
+    pre = lambda: next((d['amount'] for d in _row(pe, conn)['deductions'] if d['code'] == 'pre_hire_days'), 0)
+    default = pre()
+    assert default == pytest.approx(min(260, 10 * len([1 for i in range(14) if (ps + timedelta(days=i)).isoweekday() not in (5, 6)])), abs=0.5)
+    _pol(conn, 'proration_basis', 'calendar')
+    assert pre() == pytest.approx(260 * 14 / n, abs=0.01)
+    conn.execute('UPDATE employees SET hire_date = ? WHERE id = 1', ((ps - timedelta(days=40)).isoformat(),))
+    conn.commit()
+    assert pre() == 0, 'المستحق الشهر كله مالوش خصم تناسب'
+
+
+def test_sick_tier_count_basis_calendar_counts_rest_days_but_deducts_work_days_only(web):
+    c, conn, A, pe = web
+    from tests.test_policies_leave import _type, _leave
+    conn.execute('DELETE FROM leave_tiers')                       # شرائح الكويت المزروعة — نستخدم شرائح بسيطة
+    tid = _type(conn, 'مرضية', 'sick')
+    conn.execute('INSERT INTO leave_tiers (leave_type_id, start_day, end_day, payment_percentage) VALUES (?, 1, 3, 1.0)', (tid,))
+    conn.execute('INSERT INTO leave_tiers (leave_type_id, start_day, end_day, payment_percentage) VALUES (?, 4, 999, 0.0)', (tid,))
+    conn.execute('UPDATE employees SET salary = 260 WHERE id = 1')
+    thu = _sun(conn, pe) + timedelta(days=4)
+    _leave(conn, 1, tid, thu, thu + timedelta(days=3))            # خميس → أحد (الجمعة والسبت راحة)
+    sick = lambda: next((d['amount'] for d in _row(pe, conn)['deductions'] if d['code'] == 'sick_tier_deduction'), 0)
+    assert sick() == 0, 'الحالي: يومين شغل = الشريحة الأولى'
+    _pol(conn, 'sick_tier_count_basis', 'calendar')
+    assert sick() == pytest.approx(10, abs=0.01), 'التقويمي: الأحد رابع يوم ← يتخصم يوم واحد بس'
+
+
+def test_sick_tier_count_basis_is_an_option_default_unchanged():
+    from utils.policies import REGISTRY
+    r = REGISTRY['sick_tier_count_basis'] if isinstance(REGISTRY, dict) else next(x for x in REGISTRY if x[0] == 'sick_tier_count_basis')
+    assert 'working' in str(r)

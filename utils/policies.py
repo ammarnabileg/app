@@ -53,6 +53,9 @@ _R = [
     # --- الأجر
     ('daily_rate_basis', 'wage', 'قاسم الأجر اليومي', 'choice',
      [('26', '26 يوم'), ('30', '30 يوم'), ('working', 'أيام الجدول'), ('custom', 'رقم تحدده الشركة')], '26', False, False),
+    ('proration_basis', 'wage', 'تناسب راتب التعيين/الخروج في نص الدورة', 'choice',
+     [('daily_rate', 'بقاسم الأجر اليومي (الحالي)'), ('calendar', 'أيام تقويمية ÷ أيام الدورة'),
+      ('schedule', 'أيام الجدول ÷ أيام شغل الدورة')], 'daily_rate', True, False),
     ('daily_rate_custom_divisor', 'wage', 'القاسم المخصص (لو «رقم تحدده الشركة»)', 'number', None, '26', False, False),
     ('hourly_rate_basis', 'wage', 'أساس أجر الساعة', 'choice',
      [('shift', 'ساعات شفت اليوم'), ('fixed', 'عدد ساعات ثابت')], 'shift', False, False),
@@ -134,6 +137,8 @@ _R = [
     ('leave_punch_policy', 'leave', 'لو فيه بصمة في يوم إجازة', 'choice',
      [('keep_leave', 'اليوم يفضل إجازة (والساعات بتتسجل)'), ('count_as_work', 'اليوم يتحسب شغل، مش إجازة')],
      'keep_leave', False, True),
+    ('sick_tier_count_basis', 'leave', 'عدّ أيام شرائح المرضية (م 69 — محتاج رأي قانوني)', 'choice',
+     [('working', 'أيام الشغل بس (الحالي)'), ('calendar', 'أيام تقويمية (الراحة والعطلات بتتعد)')], 'working', True, False),
     ('sick_tier_year_basis', 'leave', 'سنة شرائح المرضية', 'choice',
      [('calendar', 'السنة الميلادية'), ('hire', 'سنة الخدمة (من تاريخ التعيين)')], 'calendar', True, False),
     ('leave_earned_per_month', 'leave', 'أيام الإجازة السنوية المكتسبة في الشهر', 'number', None, '2.5', True, False),

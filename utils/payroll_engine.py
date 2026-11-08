@@ -931,7 +931,7 @@ def _tier_pct(tiers, position):
     return 0.0  # beyond the last tier -> unpaid
 
 
-def _prior_sick_map(conn, employees, p_start, basis='calendar'):
+def _prior_sick_map(conn, employees, p_start, basis='calendar', count='working'):
     """Approved sick WORKING days per employee within the tier year window,
     up to (but excluding) the period start — the cumulative base for tiers.
     basis='calendar' -> Jan 1 of the period year.
@@ -983,7 +983,7 @@ def _prior_sick_map(conn, employees, p_start, basis='calendar'):
         d = max(d, ys_map.get(emp_id, min_ys))
         e = min(e, p_start - timedelta(days=1))
         while d <= e:
-            if (d.isoweekday() % 7) not in off and d.isoformat() not in hol:
+            if count == 'calendar' or ((d.isoweekday() % 7) not in off and d.isoformat() not in hol):
                 out[emp_id] = out.get(emp_id, 0) + 1
             d += timedelta(days=1)
     return out
@@ -1201,8 +1201,23 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
                      'reason': r['reason'], 'remaining': round(remaining - inst, 3)})
 
     sick_tiers = _sick_tiers(conn)
+    # عدّ أيام الشرائح (منفصل عن الخصم): «أيام الشغل» زي ما كان، أو «تقويمي» — سياسة على نوع الإجازة.
+    _sick_count = str(_P.get('sick_tier_count_basis', day=p_end, leave_kind='sick') or 'working')
     prior_sick = _prior_sick_map(conn, employees, p_start,
-                                 sal.get('sick_tier_year_basis', 'calendar'))
+                                 sal.get('sick_tier_year_basis', 'calendar'), count=_sick_count)
+    _sick_cal = {}
+    if _sick_count == 'calendar' and sick_tiers:
+        # ترتيب كل يوم مرضي في الدورة بالتقويم؛ الخصم بعد كده على أيام الشغل بس، كل يوم بشريحته.
+        for r in conn.execute('''SELECT lr.employee_id, lr.start_date, lr.end_date, lt.name AS type_name, lt.law_kind
+                                 FROM leave_requests lr JOIN leave_types lt ON lt.id = lr.leave_type_id
+                                 WHERE lr.status = 'approved' AND DATE(lr.start_date) <= ? AND DATE(lr.end_date) >= ?
+                                 ORDER BY lr.start_date''', (p_end.isoformat(), p_start.isoformat())).fetchall():
+            if _leave_kind(r['law_kind'], r['type_name']) != 'sick':
+                continue
+            d_, e_ = max(_parse_d(r['start_date']), p_start), min(_parse_d(r['end_date']), p_end)
+            while d_ <= e_:
+                _sick_cal.setdefault(r['employee_id'], []).append(d_)
+                d_ += timedelta(days=1)
 
     hpd_of = {e['id']: float(e['hours_per_day'] or 8) for e in employees}
     from utils.pay_history import salary_history, period_salary, monthly_equivalent
@@ -1510,8 +1525,19 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
             if att['sick_days'] > 0 and sick_tiers:
                 prior = prior_sick.get(emp_id, 0)
                 unpaid_fraction = 0.0
-                for i in range(1, int(att['sick_days']) + 1):
-                    unpaid_fraction += (1.0 - _tier_pct(sick_tiers, prior + i))
+                _cal_days = _sick_cal.get(emp_id)
+                if _cal_days:
+                    _paid_n = 0
+                    for i, d_ in enumerate(_cal_days, 1):
+                        if _paid_n >= int(att['sick_days']):
+                            break
+                        if (d_.isoweekday() % 7) in _WO2.on(emp, d_) or d_.isoformat() in _holidays_set:
+                            continue                       # بيتعد في الشريحة ومابيتخصمش
+                        _paid_n += 1
+                        unpaid_fraction += (1.0 - _tier_pct(sick_tiers, prior + i))
+                else:
+                    for i in range(1, int(att['sick_days']) + 1):
+                        unpaid_fraction += (1.0 - _tier_pct(sick_tiers, prior + i))
                 sick_ded = round(unpaid_fraction * daily_rate * _pen_f, 3)
                 if sick_ded > MONEY_EPS:
                     deductions.append({'code': 'sick_tier_deduction',
@@ -1536,7 +1562,13 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
             _h = _parse_d(emp['hire_date']) if 'hire_date' in emp.keys() else None
             _e = (_parse_d(emp['end_of_service_date'])
                   if 'end_of_service_date' in emp.keys() else None)
-            if _basis == '30':
+            # سياسة تناسب التعيين/الخروج (منفصلة عن قاسم الأجر اليومي): الافتراضي «بقاسم الأجر اليومي»
+            # زي ما كان. «تقويمي» = أيام الدورة اللي بره الخدمة ÷ أيام الدورة. «أيام الجدول» = أيام الشغل
+            # بره الخدمة ÷ أيام شغل الدورة. اللي مستحق الشهر كله ياخده كامل في كل الحالات.
+            _pro = str(_P.get('proration_basis', emp['id'], p_end) or 'daily_rate')
+            _pro_rate = daily_rate
+            _cal = _basis == '30' if _pro == 'daily_rate' else _pro == 'calendar'
+            if _cal:
                 pre_days = (_h - p_start).days if _h and _h > p_start else 0
                 post_days = (p_end - _e).days if _e and _e < p_end else 0
             else:
@@ -1544,24 +1576,29 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
                             if _h and _h > p_start else 0)
                 post_days = (_scheduled_days(emp, win_s=_e + timedelta(days=1))
                              if _e and _e < p_end else 0)
+            if _pro == 'calendar':
+                _pro_rate = basic / len(_all_days)
+            elif _pro == 'schedule':
+                _sch = _scheduled_days(emp)
+                _pro_rate = (basic / _sch) if _sch else daily_rate
             if pre_days > 0:
                 deductions.append({'code': 'pre_hire_days',
                                    'name_ar': f'خصم ما قبل التعيين ({pre_days} يوم)',
                                    'name_en': f'Pre-hire days ({pre_days} d)',
-                                   'amount': round(pre_days * daily_rate, 3),
+                                   'amount': round(min(basic, pre_days * _pro_rate), 3),
                                    'source': 'computed', 'days': pre_days})
             if post_days > 0:
                 deductions.append({'code': 'post_service_days',
                                    'name_ar': f'خصم ما بعد انتهاء الخدمة ({post_days} يوم)',
                                    'name_en': f'Post-service days ({post_days} d)',
-                                   'amount': round(post_days * daily_rate, 3),
+                                   'amount': round(min(basic, post_days * _pro_rate), 3),
                                    'source': 'computed', 'days': post_days})
             # البدلاتُ الثابتة تُستحقّ عن أيّام الخدمة كالأساسيّ: من عُيّن في
             # منتصف الدورة أو انتهت خدمتُه فيها يأخذ منها بقدر أيّامه، بالقاسم
             # نفسِه (26 أو 30 أو أيّام الجدول). `full_amount` يبقى للعرض.
             _out_days = pre_days + post_days
             if _out_days > 0:
-                _div = basic / daily_rate
+                _div = basic / _pro_rate
                 for _it in allowances:
                     if _it.get('source') != 'fixed':
                         continue

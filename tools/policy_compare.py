@@ -2,6 +2,11 @@
 """مقارنة كشف الرواتب بالسياسات الجديدة وبالقديم (من غير أي سطر سياسات) على شهر حقيقي.
 
     python tools/policy_compare.py --db /path/hr_system.db --month 9 --year 2026 [--csv out.csv]
+    python tools/policy_compare.py --db ... --month 9 --year 2026 --set daily_rate_basis=working \
+        --set proration_basis=calendar --set sick_tier_count_basis=calendar
+
+مع `--set`: المقارنة بين الحساب الحالي ونفس الحساب بعد القيم دي (سياسة شركة من أول الدورة) — عشان
+قرارات زي القاسم والتناسب وعدّ المرضية تتشاف على كل موظف قبل الاعتماد.
 
 بيشتغل على **نسخة** من الملف في فولدر مؤقت (الأصل مايتلمسش). في النسخة: مرة بالسياسات زي ما هي،
 ومرة بعد مسح سطور السياسات وتاريخ أيام الراحة (= الحساب القديم). بيطبع كل موظف اتغيّر صافيه أو
@@ -18,9 +23,15 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
-def _run(path, month, year, strip):
+def _run(path, month, year, strip, overrides=()):
     con = sqlite3.connect(path)
     con.row_factory = sqlite3.Row
+    if overrides:
+        from utils import policies, payroll_engine as pe0
+        ps, _ = pe0.resolve_period(con, month, year)
+        for k, v in overrides:
+            policies.add(con, k, v, ps.isoformat(), None, note='policy_compare')
+        con.commit()
     if strip:
         for t in ('payroll_policies', 'employee_weekly_off_history'):
             try:
@@ -40,14 +51,19 @@ def main():
     ap.add_argument('--month', type=int, required=True)
     ap.add_argument('--year', type=int, required=True)
     ap.add_argument('--csv')
+    ap.add_argument('--set', action='append', default=[], metavar='KEY=VALUE')
     a = ap.parse_args()
+    over = [tuple(x.split('=', 1)) for x in a.set]
     tmp = tempfile.mkdtemp(prefix='polcmp_')
     try:
         new_p, old_p = os.path.join(tmp, 'new.db'), os.path.join(tmp, 'old.db')
         shutil.copy2(a.db, new_p)
         shutil.copy2(a.db, old_p)
         os.environ['HR_DATA_DIR'] = tmp
-        new, old = _run(new_p, a.month, a.year, False), _run(old_p, a.month, a.year, True)
+        if over:
+            new, old = _run(new_p, a.month, a.year, False, over), _run(old_p, a.month, a.year, False)
+        else:
+            new, old = _run(new_p, a.month, a.year, False), _run(old_p, a.month, a.year, True)
         rows = []
         for eid in sorted(set(new) | set(old)):
             n, o = new.get(eid), old.get(eid)
