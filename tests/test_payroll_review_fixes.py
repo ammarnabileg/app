@@ -34,3 +34,31 @@ def test_overtime_uses_the_salary_in_effect_that_day(web):
     pe.save_monthly_payroll(conn, MONTH, YEAR, 1)
     sal = {r['day']: r['salary_on_day'] for r in conn.execute('SELECT day, salary_on_day FROM payroll_run_days WHERE employee_id = 1')}
     assert sal[before.isoformat()] == 260 and sal[after.isoformat()] == 520
+
+
+def test_journal_credits_overpayment_to_employee_receivables():
+    from utils import payroll_journal as J
+    assert 'overpayment_installment' in J.RECEIVABLE and 'overpayment_recovery' in J.RECEIVABLE
+    assert not (J.RECEIVABLE & J.LOANS)
+
+
+def test_overpayment_debt_300_on_wage_400_takes_40_and_leaves_260(web):
+    c, conn, A, pe = web
+    conn.execute('UPDATE employees SET salary = 400 WHERE id = 1')
+    conn.execute('DELETE FROM employee_loans')
+    conn.execute("""INSERT INTO employee_loans (employee_id, principal, monthly_installment, start_month, start_year,
+                    reason, kind, document_ref) VALUES (1, 300, 300, ?, ?, 'بدل اتصرف مرتين', 'overpayment', 'كشف 9/2026')""",
+                 (MONTH, YEAR))
+    ps, pend = pe.resolve_period(conn, MONTH, YEAR)
+    d = ps
+    while d <= pend:
+        if d.isoweekday() not in (5, 6):
+            _punch(conn, 1, d.isoformat(), '08:00', '16:00')
+        d += timedelta(days=1)
+    conn.commit()
+    r = _row(pe, conn)
+    it = next(x for x in r['deductions'] if x['code'] == 'overpayment_installment')
+    assert it['amount'] == pytest.approx(40, abs=0.01)
+    assert 'بدل اتصرف مرتين' in it['name_ar']
+    u = next(x for x in r['unexecuted'] if x['code'] == 'overpayment_installment')
+    assert u['remaining'] == pytest.approx(260, abs=0.01)

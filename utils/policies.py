@@ -154,7 +154,9 @@ _R = [
     ('item_in_overtime', 'deductions', 'البند في أجر الإضافي', 'choice', _ITEM_IN, 'follow', False, False),
     ('item_in_pifss', 'deductions', 'البند في الأجر الخاضع للتأمينات', 'choice', _ITEM_IN, 'follow', True, False),
     ('item_in_loan_cap', 'deductions', 'البند في أجر حد السلف', 'choice', _ITEM_IN, 'follow', False, False),
-    ('loan_deduction_cap_pct', 'deductions', 'حد أقساط السلف (% من الأجر)', 'number', None, '10', True, False),
+    ('debt_cap_includes_overpayment', 'deductions', 'استرداد الصرف الزائد داخل حد الديون (م 59)', 'choice',
+     [('1', 'أيوه — مع السلف في نفس الحد'), ('0', 'لأ — من غير حد')], '1', True, False),
+    ('loan_deduction_cap_pct', 'deductions', 'حد خصم الديون والسلف (% من الأجر — م 59)', 'number', None, '10', True, False),
     # --- التأمينات
     ('gl_salaries_expense', 'accounting', 'حساب مصروف الرواتب (مدين)', 'text', None, 'مصروف الرواتب والأجور', False, False),
     ('gl_pifss_expense', 'accounting', 'حساب مصروف التأمينات — حصة الشركة (مدين)', 'text', None, 'مصروف التأمينات الاجتماعية', False, False),

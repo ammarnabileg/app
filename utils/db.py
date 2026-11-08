@@ -1620,6 +1620,9 @@ def init_db():
             # الراتب الساري وأساس أجر الساعة لكل يوم في الكشف المعتمد (الإضافي بيتحسب بيهم).
             ('payroll_run_days', 'salary_on_day', 'REAL'),
             ('payroll_run_days', 'hour_basis', 'REAL'),
+            # نوع الدين (سلفة/استرداد صرف زائد) ومستنده — المادة 59 (utils/payroll_engine).
+            ('employee_loans', 'kind', "TEXT DEFAULT 'loan'"),
+            ('employee_loans', 'document_ref', 'TEXT'),
             ('branches', 'location', 'TEXT'),
             ('branches', 'latitude', 'REAL'),
             ('branches', 'longitude', 'REAL'),

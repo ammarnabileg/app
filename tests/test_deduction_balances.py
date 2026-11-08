@@ -60,10 +60,11 @@ def test_schedule_once_and_admin_penalty_needs_a_decision(web):
     c, conn, A, pe = web
     from utils import deduction_balances as DB
     _work(conn, pe)
-    _tx(conn, 1, 'admin_penalty', 200)
-    _tx(conn, 1, 'overpayment_recovery', 200)
+    _tx(conn, 1, 'admin_penalty', 5000)  # أكبر من الصافي — فيترحّل باقي
+    _tx(conn, 1, 'overpayment_recovery', 200)  # بيتقسط تحت حد الديون (م 59)
     _approve(conn, pe)
     rows = {b['code']: b for b in DB.listing(conn)}
+    assert rows['overpayment_recovery']['reason'] == 'debt_cap'
     assert rows['admin_penalty']['status'] == 'review_only'
     nm, ny = (1, YEAR + 1) if MONTH == 12 else (MONTH + 1, YEAR)
     with pytest.raises(ValueError, match='قرار'):

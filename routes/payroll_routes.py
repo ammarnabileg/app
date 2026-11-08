@@ -134,14 +134,20 @@ def add_loan():
         start_month = int(request.form['start_month'])
         start_year = int(request.form['start_year'])
         reason = request.form.get('reason', '').strip()
+        kind = 'overpayment' if request.form.get('kind') == 'overpayment' else 'loan'
+        document_ref = request.form.get('document_ref', '').strip()
+        if kind == 'overpayment' and not (reason and document_ref):
+            flash('استرداد الصرف الزائد محتاج سبب ومستند (رقم الكشف أو المرجع)', 'error')
+            return redirect(url_for('payroll.loans'))
         if principal <= 0 or installment <= 0 or installment > principal:
             flash(gettext('x.f_loan_amounts_invalid'), 'error')
             return redirect(url_for('payroll.loans'))
         conn = get_db_connection()
         conn.execute('''
-            INSERT INTO employee_loans (employee_id, principal, monthly_installment, start_month, start_year, reason, created_by)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        ''', (employee_id, principal, installment, start_month, start_year, reason, _uid()))
+            INSERT INTO employee_loans (employee_id, principal, monthly_installment, start_month, start_year, reason,
+                                        created_by, kind, document_ref)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''', (employee_id, principal, installment, start_month, start_year, reason, _uid(), kind, document_ref))
         conn.commit()
         flash(gettext('x.f_loan_added'), 'success')
         # المادة 60: لا يُقتطع أكثرُ من 10% من الأجر — القسطُ الأكبر يُقسَّط

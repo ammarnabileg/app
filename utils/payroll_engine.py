@@ -1168,6 +1168,7 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
 
     loan_rows = conn.execute('''
         SELECT l.id AS loan_id, l.employee_id, l.principal, l.monthly_installment,
+               COALESCE(l.kind, 'loan') AS kind, l.reason AS reason,
                COALESCE(p.paid, 0) AS paid
         FROM employee_loans l
         LEFT JOIN (
@@ -1186,7 +1187,8 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
             inst = min(r['monthly_installment'] or 0, remaining)
             if inst > MONEY_EPS:
                 loans_map.setdefault(r['employee_id'], []).append(
-                    {'loan_id': r['loan_id'], 'amount': round(inst, 3)})
+                    {'loan_id': r['loan_id'], 'amount': round(inst, 3), 'kind': r['kind'],
+                     'reason': r['reason'], 'remaining': round(remaining - inst, 3)})
 
     sick_tiers = _sick_tiers(conn)
     prior_sick = _prior_sick_map(conn, employees, p_start,
@@ -1628,19 +1630,29 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
                                        'base': _base})
 
         # أقساطُ السلف لا تتجاوز 10% من الأجر (المادة 60)؛ الباقي يُرحَّل.
-        _loans = [{'code': 'loan_installment',
-                   'name_ar': 'قسط سلفة', 'name_en': 'Loan Installment',
-                   'amount': ln['amount'], 'source': 'loan',
-                   'loan_id': ln['loan_id']} for ln in loans_map.get(emp_id, [])]
+        # السلف واسترداد الصرف الزائد (دين على الموظف) — الاتنين أقساط من رصيد، وتحت حد المادة 59.
+        _loans = [{'code': 'overpayment_installment' if ln.get('kind') == 'overpayment' else 'loan_installment',
+                   'name_ar': ('قسط استرداد صرف زائد' + (f" — {ln['reason']}" if ln.get('reason') else ''))
+                              if ln.get('kind') == 'overpayment' else 'قسط سلفة',
+                   'name_en': 'Overpayment Recovery Installment' if ln.get('kind') == 'overpayment' else 'Loan Installment',
+                   'amount': ln['amount'], 'source': 'loan', 'loan_id': ln['loan_id'],
+                   'balance_after': ln.get('remaining')} for ln in loans_map.get(emp_id, [])]
+        # بنود «استرداد صرف زائد» المتسجلة يدوي للشهر: داخل نفس الحد (سياسة)، والباقي بيترحّل رصيد.
+        _debt_tx = ([d_ for d_ in deductions if d_.get('source') == 'tx' and d_['code'] == 'overpayment_recovery']
+                    if str(sal_e.get('debt_cap_includes_overpayment', '1')) == '1' else [])
+        for d_ in _debt_tx:
+            deductions.remove(d_)
         _loan_wage = basic + _fx('loan_cap', str(sal_e.get('loan_cap_wage_base', 'wage')))
-        _deferred = cap_loan_installments(_loans, _loan_wage, sal_e)
-        for _ln in _loans:
+        _capped = _loans + _debt_tx
+        _deferred = cap_loan_installments(_capped, _loan_wage, sal_e)
+        for _ln in _capped:
             if _ln.get('deferred', 0) > MONEY_EPS:
-                unexecuted.append(_unexec(_ln, _ln['deferred'], 'loan_cap', original=_ln['amount'] + _ln['deferred']))
+                unexecuted.append(_unexec(_ln, _ln['deferred'], 'loan_cap' if _ln.get('source') == 'loan' else 'debt_cap',
+                                          original=_ln['amount'] + _ln['deferred']))
         if _deferred > MONEY_EPS:
             law_warnings.append({'code': 'loan_capped', 'amount': _deferred,
                                  'n': sal_e.get('loan_deduction_cap_pct', 10)})
-        deductions.extend(i for i in _loans if i['amount'] > MONEY_EPS)
+        deductions.extend(i for i in _capped if i['amount'] > MONEY_EPS)
 
         # الصافي لا ينزل تحت الصفر: يُرحَّل ما زاد — السلفُ أوّلًا، ثم الحركاتُ
         # اليدويّة، ثم الجزاءات، ثم الباقي — ويظهر تنبيهًا بمقداره.

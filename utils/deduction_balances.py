@@ -46,7 +46,7 @@ _ATTENDANCE = ('lateness_deduction', 'early_leave_deduction', 'missing_punch_pen
 
 def status_for(P, code, day=None):
     """حالة الباقي من سياسات الشركة (utils/policies: unexecuted_*). السلفة دايمًا «في رصيد السلفة»."""
-    if code == 'loan_installment':
+    if code in ('loan_installment', 'overpayment_installment'):
         return 'in_loan_balance'
     key = ('unexecuted_attendance' if code in _ATTENDANCE
            else f'unexecuted_{code}' if f'unexecuted_{code}' in ('unexecuted_overpayment_recovery',
@@ -67,7 +67,8 @@ STATUS_LABELS = {
     'waived': 'اتسقط',
     'reversed': 'اتعكس (الشهر اتفتح)',
 }
-REASON_LABELS = {'net_floor': 'الصافي مايكفيش', 'penalty_cap': 'سقف الجزاءات', 'loan_cap': 'حد خصم السلف'}
+REASON_LABELS = {'net_floor': 'الصافي مايكفيش', 'penalty_cap': 'سقف الجزاءات', 'loan_cap': 'حد خصم السلف',
+                 'debt_cap': 'حد خصم الديون (م 59)'}
 OPEN = ('pending_review', 'court_review', 'review_only')
 SCHEDULABLE = ('pending_review', 'court_review', 'review_only')
 

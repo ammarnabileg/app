@@ -40,7 +40,8 @@
                         <td>
                             <span class="fw-semibold">{{ r.arabic_name or r.employee_name }}</span>
                             <span class="text-muted small">#{{ r.employee_number }}</span>
-                            {% if r.reason %}<div class="small text-muted">{{ r.reason }}</div>{% endif %}
+                            {% if r.kind == 'overpayment' %}<span class="badge bg-warning text-dark">صرف زائد</span>{% endif %}
+                            {% if r.reason %}<div class="small text-muted">{{ r.reason }}{% if r.document_ref %} · مستند {{ r.document_ref }}{% endif %}</div>{% endif %}
                         </td>
                         <td class="fw-bold">{{ format_currency(r.principal) }}</td>
                         <td>{{ format_currency(r.monthly_installment) }}</td>
@@ -119,9 +120,21 @@
                             <input type="number" class="form-control" name="start_year" value="{{ now.year }}">
                         </div>
                     </div>
-                    <div class="mb-0">
+                    <div class="mb-3">
+                        <label class="form-label">النوع</label>
+                        <select class="form-select" name="kind">
+                            <option value="loan">سلفة</option>
+                            <option value="overpayment">استرداد صرف زائد (دين على الموظف)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
                         <label class="form-label">{{ _('x.p_reason') }}</label>
                         <input type="text" class="form-control" name="reason">
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label">المستند (رقم الكشف / المرجع)</label>
+                        <input type="text" class="form-control" name="document_ref">
+                        <div class="form-text">مطلوب للصرف الزائد. القسط بيتخصم تحت حد المادة 59 مع السلف، والباقي يفضل رصيد ظاهر.</div>
                     </div>
                 </div>
                 <div class="modal-footer">
