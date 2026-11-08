@@ -204,11 +204,16 @@ def ensure_schema(conn):
         employee_pct REAL NOT NULL DEFAULT 0,
         employer_pct REAL NOT NULL DEFAULT 0,
         salary_cap REAL,
+        country TEXT NOT NULL DEFAULT 'KW',
         effective_from TEXT NOT NULL,
         effective_to TEXT,
         note TEXT,
         created_by INTEGER,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP)''')
+    try:                                     # قواعد قديمة قبل خانة الدولة
+        conn.execute("ALTER TABLE pifss_funds ADD COLUMN country TEXT NOT NULL DEFAULT 'KW'")
+    except Exception:
+        pass
     conn.execute('CREATE INDEX IF NOT EXISTS ix_policies_key ON payroll_policies (key, scope, effective_from)')
 
 
@@ -512,8 +517,12 @@ def pifss_funds(conn, day=None):
            ORDER BY id''', (d, d)).fetchall()]
 
 
-def add_pifss_fund(conn, name, employee_pct, employer_pct, salary_cap, effective_from, user_id, note=''):
+def add_pifss_fund(conn, name, employee_pct, employer_pct, salary_cap, effective_from, user_id, note='', country='KW'):
     ensure_schema(conn)
+    from utils.labor_law import GCC_COUNTRIES
+    country = (country or 'KW').upper()
+    if country not in dict(GCC_COUNTRIES):
+        raise ValueError('الدولة غير معروفة')
     if len((name or '').strip()) < 2:
         raise ValueError('اسم الصندوق')
     try:
@@ -524,8 +533,9 @@ def add_pifss_fund(conn, name, employee_pct, employer_pct, salary_cap, effective
         raise ValueError('النسب والسقف أرقام، والتاريخ صحيح')
     if not (0 <= e <= 100 and 0 <= r <= 100):
         raise ValueError('النسبة من 0 لـ 100')
-    cur = conn.execute('''INSERT INTO pifss_funds (name, employee_pct, employer_pct, salary_cap, effective_from, note,
-                          created_by) VALUES (?, ?, ?, ?, ?, ?, ?)''', (name.strip(), e, r, cap, eff, note or None, user_id))
+    cur = conn.execute('''INSERT INTO pifss_funds (name, employee_pct, employer_pct, salary_cap, country, effective_from,
+                          note, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)''',
+                       (name.strip(), e, r, cap, country, eff, note or None, user_id))
     return cur.lastrowid
 
 

@@ -1392,7 +1392,7 @@ def policies_page():
         try:
             if f.get('action') == 'fund_add':
                 PO.add_pifss_fund(conn, f.get('name'), f.get('employee_pct'), f.get('employer_pct'), f.get('salary_cap'),
-                                  f.get('effective_from'), _uid(), f.get('note', ''))
+                                  f.get('effective_from'), _uid(), f.get('note', ''), country=f.get('country', 'KW'))
                 conn.commit()
                 flash('اتضاف الصندوق', 'success')
                 return redirect(url_for('payroll.policies_page') + '#insurance')
@@ -1452,6 +1452,7 @@ def policies_page():
                            history=PO.history(conn), registry=PO.REGISTRY, groups=groups,
                            leave_matrix=leave_matrix, leave_keys=leave_keys, leave_kinds=PO.LEAVE_KINDS,
                            item_matrix=item_matrix, item_calcs=PO.ITEM_CALCS, item_choices=PO._ITEM_IN,
+                           countries=__import__('utils.labor_law', fromlist=['GCC_COUNTRIES']).GCC_COUNTRIES,
                            funds=PO.pifss_funds(conn, today), all_funds=[dict(r) for r in conn.execute(
                                'SELECT * FROM pifss_funds ORDER BY id DESC').fetchall()],
                            today=today.isoformat())

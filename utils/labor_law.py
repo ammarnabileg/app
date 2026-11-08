@@ -777,3 +777,22 @@ def apply_fix(conn, code):
                      'ON CONFLICT(setting_name) DO UPDATE SET setting_value = excluded.setting_value',
                      (k, v))
     return True
+
+
+GCC_COUNTRIES = [('KW', 'الكويت'), ('SA', 'السعودية'), ('AE', 'الإمارات'), ('QA', 'قطر'), ('BH', 'البحرين'), ('OM', 'عُمان')]
+_GCC_MAP = {'SA': ('saudi', 'saudi arabia', 'sa', 'ksa', 'سعودي', 'سعودية', 'السعودية'),
+            'AE': ('uae', 'emirati', 'ae', 'united arab emirates', 'إماراتي', 'اماراتي', 'إماراتية', 'الإمارات'),
+            'QA': ('qatar', 'qatari', 'qa', 'قطري', 'قطرية', 'قطر'),
+            'BH': ('bahrain', 'bahraini', 'bh', 'بحريني', 'بحرينية', 'البحرين'),
+            'OM': ('oman', 'omani', 'om', 'عماني', 'عمانية', 'عُمان', 'عمان')}
+
+
+def insurance_country(nationality):
+    """كود دولة نظام التأمينات للموظف: KW للكويتي، كود الدولة لمواطن الخليج، وإلا None."""
+    n = (nationality or '').strip().lower()
+    if n in KUWAITI:
+        return 'KW'
+    for code, names in _GCC_MAP.items():
+        if n in names:
+            return code
+    return None

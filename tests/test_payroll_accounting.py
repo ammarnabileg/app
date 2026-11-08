@@ -128,4 +128,14 @@ def test_pifss_zero_month_policy_and_gcc(web):
     rows = {r['employee_id']: r for r in pe.compute_monthly_payroll(conn, MONTH, YEAR)['rows']}
     assert rows[2]['employer_pifss'] == 0 and any(w['code'] == 'pifss_skipped_zero' for w in rows[2]['law_warnings'])
     assert not any(u['code'] == 'social_insurance_emp' for u in rows[2]['unexecuted']), 'مفيش رصيد على الموظف'
-    assert rows[1]['employer_pifss'] > 0, 'مد الحماية لمواطني الخليج'
+    assert rows[1]['employer_pifss'] == 0 and any(w['code'] == 'pifss_no_rates' for w in rows[1]['law_warnings']), \
+        'خليجي من غير نسب لدولته: مابيتحسبش بالنسب الكويتية'
+    from utils import policies as PO
+    PO.add_pifss_fund(conn, 'المؤسسة العامة السعودية', 9, 11, None, '2000-01-01', 1, country='SA')
+    PO.add_pifss_fund(conn, 'التأمينات الكويتية', 10.5, 11.5, 2750, '2000-01-01', 1, country='KW')
+    conn.commit()
+    rows = {r['employee_id']: r for r in pe.compute_monthly_payroll(conn, MONTH, YEAR)['rows']}
+    sa = [d for d in rows[1]['deductions'] if d['code'] == 'social_insurance_emp']
+    assert len(sa) == 1 and 'السعودية' in sa[0]['name_ar'] and rows[1]['employer_pifss'] > 0, 'بنسب دولته'
+    page = c.get('/payroll/policies').get_data(as_text=True)
+    assert 'مد الحماية' in page and 'السعودية' in page

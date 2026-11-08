@@ -113,24 +113,27 @@
         {% if sec == 'insurance' %}
         <div class="card-body border-top" id="insurance">
             <h6 class="mb-1">صناديق التأمينات <span class="badge bg-danger-subtle text-danger border">النسب والسقوف تحتاج مطابقة مع كشف المؤسسة</span></h6>
-            <div class="small text-muted mb-2">لو فيه صناديق سارية، كل صندوق بيطلع سطر لوحده في الكشف بنسبته وسقفه، والنسبة الواحدة اللي فوق مابتتستخدمش.
-                من غير صناديق: النسبة الواحدة زي ما هي.</div>
+            <div class="small text-muted mb-2">كل صندوق لدولة: <b>الكويت</b> للكويتيين (من غير صناديق للكويت: النسبة الواحدة اللي فوق)،
+                و<b>دولة خليجية</b> لمواطنيها («مد الحماية» بنسب دولتهم — شغّال لو «مين خاضع» = الكويتيين + الخليج).
+                موظف خليجي من غير صناديق لدولته مابيتخصمش منه، وبيظهر تنبيه في الكشف لحد ما نسب دولته تتسجل هنا.</div>
             <table class="table table-sm small mb-2">
-                <thead><tr><th>الصندوق</th><th>الموظف %</th><th>الشركة %</th><th>السقف</th><th>ساري من</th><th>لحد</th><th></th></tr></thead>
+                <thead><tr><th>الدولة</th><th>الصندوق</th><th>الموظف %</th><th>الشركة %</th><th>السقف</th><th>ساري من</th><th>لحد</th><th></th></tr></thead>
                 <tbody>
                 {% for fd in all_funds %}
-                <tr class="{{ '' if fd in funds else 'text-muted' }}"><td>{{ fd.name }}</td><td>{{ '%g'|format(fd.employee_pct) }}</td>
+                <tr class="{{ '' if fd in funds else 'text-muted' }}"><td>{{ dict(countries).get(fd.country or 'KW', fd.country) }}</td><td>{{ fd.name }}</td><td>{{ '%g'|format(fd.employee_pct) }}</td>
                     <td>{{ '%g'|format(fd.employer_pct) }}</td><td>{{ '%g'|format(fd.salary_cap) if fd.salary_cap else '—' }}</td>
                     <td dir="ltr">{{ fd.effective_from }}</td><td dir="ltr">{{ fd.effective_to or '—' }}</td>
                     <td>{% if not fd.effective_to %}<form method="POST" class="d-flex gap-1">
                         <input type="hidden" name="action" value="fund_end"><input type="hidden" name="fund_id" value="{{ fd.id }}">
                         <input type="date" name="effective_to" value="{{ today }}" class="form-control form-control-sm" style="width:140px" required>
                         <button class="btn btn-sm btn-outline-secondary">إيقاف من التاريخ</button></form>{% endif %}</td></tr>
-                {% else %}<tr><td colspan="7" class="text-muted">مفيش صناديق — النسبة الواحدة شغالة</td></tr>{% endfor %}
+                {% else %}<tr><td colspan="8" class="text-muted">مفيش صناديق — النسبة الواحدة شغالة للكويتيين</td></tr>{% endfor %}
                 </tbody>
             </table>
             <form method="POST" class="d-flex flex-wrap gap-1">
                 <input type="hidden" name="action" value="fund_add">
+                <select name="country" class="form-select form-select-sm" style="width:120px">
+                    {% for c, l in countries %}<option value="{{ c }}">{{ l }}</option>{% endfor %}</select>
                 <input name="name" class="form-control form-control-sm" style="width:170px" placeholder="اسم الصندوق" required>
                 <input name="employee_pct" type="number" step="any" min="0" max="100" class="form-control form-control-sm" style="width:90px" placeholder="الموظف %" required>
                 <input name="employer_pct" type="number" step="any" min="0" max="100" class="form-control form-control-sm" style="width:90px" placeholder="الشركة %" required>

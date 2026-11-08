@@ -1541,9 +1541,10 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
         employer_pifss = 0.0
         _nat = emp['nationality'] if 'nationality' in emp.keys() else None
         _subj_pol = str(sal_e.get('pifss_subject', 'kuwaiti'))
-        from utils.labor_law import is_gcc as _is_gcc
-        _subject = (_subj_pol == 'all' or is_kuwaiti(_nat)
-                    or (_subj_pol == 'kuwaiti_gcc' and _is_gcc(_nat)))
+        from utils.labor_law import insurance_country as _ins_ctry
+        _ctry = _ins_ctry(_nat)                     # KW، أو كود دولة خليجية، أو None
+        _subject = (_subj_pol == 'all' or _ctry == 'KW'
+                    or (_subj_pol == 'kuwaiti_gcc' and _ctry is not None))
         # شهر من غير أي أجر مستحق (الأساسي والبدلات اتخصموا كلهم): سياسة «بتتحسب/مابتتحسبش».
         _earned_any = (basic + sum(a['amount'] for a in allowances)
                        - sum(d_['amount'] for d_ in deductions if d_['code'] in (
@@ -1555,8 +1556,12 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
         if _pifss_on_e and _subject:
             # الأجرُ الخاضع: الأساسي + البدلات الداخلة (سياسة الحساب أو البند)، مسقوفًا.
             _wage = basic + _fx('pifss', str(sal_e.get('pifss_wage_base', 'wage')))
-            _funds = _pifss_funds_at
-            if _funds:
+            # صناديق دولة الموظف (مواطن خليجي: بنسب دولته — «مد الحماية»). «كل الموظفين» لغير الخليجي = صناديق الكويت.
+            _fc = _ctry or 'KW'
+            _funds = [f for f in _pifss_funds_at if (f.get('country') or 'KW') == _fc]
+            if _fc != 'KW' and not _funds:
+                law_warnings.append({'code': 'pifss_no_rates', 'country': _fc})
+            elif _funds:
                 # صناديق سارية: كل صندوق سطر لوحده بنسبه وسقفه (utils/policies.pifss_funds).
                 for _fd in _funds:
                     _b = min(_wage, float(_fd['salary_cap'])) if _fd['salary_cap'] else _wage
