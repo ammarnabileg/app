@@ -1617,6 +1617,9 @@ def init_db():
             ('payroll_runs', 'unlock_reason', 'TEXT'),
             # نسخة السياسات اللي اتبنى عليها الكشف المعتمد (utils/policies) — الشهر المقفول مايتغيّرش بتعديل لاحق.
             ('payroll_runs', 'policy_snapshot', 'TEXT'),
+            # الراتب الساري وأساس أجر الساعة لكل يوم في الكشف المعتمد (الإضافي بيتحسب بيهم).
+            ('payroll_run_days', 'salary_on_day', 'REAL'),
+            ('payroll_run_days', 'hour_basis', 'REAL'),
             ('branches', 'location', 'TEXT'),
             ('branches', 'latitude', 'REAL'),
             ('branches', 'longitude', 'REAL'),

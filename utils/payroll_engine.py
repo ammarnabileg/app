@@ -515,6 +515,7 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
         _ot_net_late = str(sal.get('overtime_net_of_late', '0')).strip() == '1'
 
         _pend = None   # [ds, kind, note, rec, snap] — يوم ينتظر التفريغ
+        _dayx = {}     # يوم ← {الراتب الساري، أساس أجر الساعة} — بيتحفظ مع أيام الكشف المعتمد
 
         def _flush(p):
             ds_, kind_, note_, rec_, snap_ = p
@@ -532,6 +533,8 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
                 'punches': len(rec_[3]) if rec_ else 0,
                 'span_hours': round(rec_[0], 4) if rec_ else 0.0,
                 'delta': delta,
+                'salary_on_day': (_dayx.get(ds_) or {}).get('salary'),
+                'hour_basis': (_dayx.get(ds_) or {}).get('hours'),
             })
 
         for d in _period_days:
@@ -557,7 +560,9 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
             # أجر الساعة: ساعات شفت اليوم، أو عدد ثابت (سياسة «أساس أجر الساعة»).
             _hr = (float(_sd.get('hourly_rate_fixed_hours', 8) or 8)
                    if str(_sd.get('hourly_rate_basis', 'shift')) == 'fixed' else hpd) or 8.0
-            _f = (_sal_on(_SH.get(emp_id), emp['salary'], ds) / _avg_sal) if _avg_sal else 1.0
+            _sal_day = _sal_on(_SH.get(emp_id), emp['salary'], ds)
+            _f = (_sal_day / _avg_sal) if _avg_sal else 1.0
+            _dayx[ds] = {'salary': round(float(_sal_day or 0), 3), 'hours': _hr}
             flex = _emp_flex_mode(ev)
             pres_ps = ev['presence_start_time'] if 'presence_start_time' in evk else None
             pres_pe = ev['presence_end_time'] if 'presence_end_time' in evk else None
@@ -1464,9 +1469,12 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
                 m_ho = float(sal_e.get('holiday_ot_multiplier', 2.0) or 0)
                 # كل ساعة إضافي بأجر ساعة يومها (شفت اليوم)، مش شفت آخر الشهر.
                 _r = daily_rate * _ot_f
-                _wk_amt = round(_r * m_wk * _day_units(_g('ot_weekday_mins'), live, 'ot_weekday_mins', 'ot_weekday' + _wk, _hn), 3)
-                _we_amt = round(_r * m_we * _day_units(_g('ot_weekend_mins'), live, 'ot_weekend_mins', 'ot_weekend' + _wk, _hn), 3)
-                _ho_amt = _r * m_ho * _day_units(_g('ot_holiday_mins'), live, 'ot_holiday_mins', 'ot_holiday' + _wk, _hn)
+                # الإضافي دايمًا بالأجر الساري في يومه (زيادة في نص الشهر: الأيام بعدها بالراتب الجديد) —
+                # مش بمتوسط الشهر، أيًّا كانت سياسة «الراتب المستخدم» للخصومات.
+                _wd = '_ws'
+                _wk_amt = round(_r * m_wk * _day_units(_g('ot_weekday_mins'), live, 'ot_weekday_mins', 'ot_weekday' + _wd, _hn), 3)
+                _we_amt = round(_r * m_we * _day_units(_g('ot_weekend_mins'), live, 'ot_weekend_mins', 'ot_weekend' + _wd, _hn), 3)
+                _ho_amt = _r * m_ho * _day_units(_g('ot_holiday_mins'), live, 'ot_holiday_mins', 'ot_holiday' + _wd, _hn)
                 ot_amount = round(_wk_amt + _we_amt + _ho_amt, 3)
                 ot_detail = {'weekday_hours': round(wk_h, 4), 'weekend_hours': round(we_h, 4),
                              'holiday_hours': round(ho_h, 4),
@@ -1864,8 +1872,8 @@ def save_monthly_payroll(conn, month, year, user_id):
                        (run_id, employee_id, day, kind, note, first_punch,
                         last_punch, punches, span_hours, required_hours,
                         actual_hours, late_mins, early_mins, ot_mins,
-                        presence_missing, delta_json)
-                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+                        presence_missing, delta_json, salary_on_day, hour_basis)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
                     (run_id, dr['employee_id'], dr['date'], dr['kind'], dr['note'],
                      dr['first'], dr['last'], dr['punches'], dr['span_hours'],
                      dl.get('required_hours', 0), dl.get('actual_hours', 0),
@@ -1873,7 +1881,7 @@ def save_monthly_payroll(conn, month, year, user_id):
                      dl.get('ot_weekday_mins', 0) + dl.get('ot_weekend_mins', 0)
                      + dl.get('ot_holiday_mins', 0),
                      dl.get('presence_missing', 0),
-                     json.dumps(dl, ensure_ascii=False)))
+                     json.dumps(dl, ensure_ascii=False), dr.get('salary_on_day'), dr.get('hour_basis')))
 
     cur.execute('''UPDATE employee_loans SET status = 'settled'
                    WHERE status = 'active'
