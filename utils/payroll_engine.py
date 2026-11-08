@@ -1287,6 +1287,9 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
                      'amount': round(float(t['amount'] or 0), 3), 'source': 'tx',
                      'tx_id': t['tx_id'], 'reference': t['reference']}
             (allowances if t['kind'] == 'earning' else deductions).append(entry)
+            # الجزاء الإداري جزاء تأديبي: داخل سقف أجر 5 أيام في الشهر (م 38)، والزيادة بتترحّل رصيد.
+            if t['code'] == 'admin_penalty' and str(sal_e.get('admin_penalty_in_cap', '1')) == '1':
+                penalties.append((entry, entry['amount']))
 
         # --- Attendance-based deductions (from the attested figures) ---
         if state == 'approved':
@@ -1417,7 +1420,7 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
             _pen_cap = _pen_cap_days * daily_rate * _pen_f
             if _pen_cap_days > 0 and _pen_total > _pen_cap + MONEY_EPS:
                 _excess = _pen_total - _pen_cap
-                _order = {'presence_penalty': 0, 'missing_punch_penalty': 1,
+                _order = {'admin_penalty': -1, 'presence_penalty': 0, 'missing_punch_penalty': 1,
                           'early_leave_deduction': 2, 'lateness_deduction': 3}
                 for _e, _p in sorted(penalties, key=lambda t: _order.get(t[0]['code'], 9)):
                     _cut = min(_excess, _p)
@@ -1433,6 +1436,9 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
                 law_warnings.append({'code': 'penalty_capped',
                                      'n': _pen_cap_days,
                                      'amount': round(_pen_total - _pen_cap, 3)})
+            # الجزء التأديبي من كل بند (فوق أجر الوقت اللي ماتشتغلش) — ده اللي بيروح صندوق الجزاءات (م 40).
+            for _e, _p in penalties:
+                _e['penalty_part'] = round(max(0.0, min(_e['amount'], _p - float(_e.get('capped_by_law') or 0))), 3)
             ot_src = appr if state == 'approved' else live
             akx = ot_src.keys() if hasattr(ot_src, 'keys') else ot_src
             def _g(k):
@@ -2044,6 +2050,8 @@ def lock_run(conn, month, year, user_id):
     # الخصومات اللي ماتنفّذتش بتتسجل أرصدة عند الاعتماد بس (utils/deduction_balances).
     from utils.deduction_balances import record_for_run
     record_for_run(conn, run['id'], user_id)
+    from utils import penalty_fund
+    penalty_fund.record_for_run(conn, run['id'], user_id)
     return run['id']
 
 
@@ -2064,6 +2072,8 @@ def unlock_run(conn, month, year, user_id, reason):
                     WHERE id = ?""", (user_id, reason, run['id']))
     from utils.deduction_balances import reverse_for_run
     reverse_for_run(conn, run['id'], user_id, reason)
+    from utils import penalty_fund
+    penalty_fund.reverse_for_run(conn, run['id'], user_id, reason)
     return run['id']
 
 

@@ -50,7 +50,7 @@ def test_company_cost_and_balanced_journal(web):
     acc = {l['account']: l for l in j['lines']}
     assert acc['رواتب مستحقة الدفع']['credit'] == pytest.approx(data['totals']['net'], abs=0.002)
     assert acc['سلف الموظفين']['credit'] == pytest.approx(25)
-    assert acc['إيرادات جزاءات الموظفين']['credit'] >= 5
+    assert acc['صندوق حصيلة الجزاءات']['credit'] >= 5
     assert acc['خصومات موظفين أخرى']['credit'] == pytest.approx(12)
     resp = c.get(f'/api/payroll/monthly?month={MONTH}&year={YEAR}').get_json()
     assert resp['data']['journal']['balanced'] and resp['data']['totals']['company_cost'] > 0

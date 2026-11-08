@@ -62,3 +62,28 @@ def test_overpayment_debt_300_on_wage_400_takes_40_and_leaves_260(web):
     assert 'بدل اتصرف مرتين' in it['name_ar']
     u = next(x for x in r['unexecuted'] if x['code'] == 'overpayment_installment')
     assert u['remaining'] == pytest.approx(260, abs=0.01)
+
+
+def test_admin_penalty_inside_5_day_cap_goes_to_penalty_fund_and_reverses(web):
+    c, conn, A, pe = web
+    from tests.test_deduction_balances import _tx, _approve, _work
+    from utils import penalty_fund as PF, payroll_journal as J
+    conn.execute('UPDATE employees SET salary = 260 WHERE id = 1')   # أجر اليوم 10 → السقف 50
+    _work(conn, pe)
+    _tx(conn, 1, 'admin_penalty', 80)
+    r = _row(pe, conn)
+    ap = next(d for d in r['deductions'] if d['code'] == 'admin_penalty')
+    assert ap['amount'] == pytest.approx(50, abs=0.01)
+    u = next(x for x in r['unexecuted'] if x['code'] == 'admin_penalty')
+    assert u['remaining'] == pytest.approx(30, abs=0.01) and u['reason'] == 'penalty_cap'
+    j = J.build(conn, [r])
+    assert any(l['account'] == 'صندوق حصيلة الجزاءات' and l['credit'] == pytest.approx(50, abs=0.01) for l in j['lines'])
+    assert j['balanced']
+    _approve(conn, pe)
+    reg = PF.listing(conn)
+    assert [(x['employee_id'], round(x['amount'], 3), x['status']) for x in reg] == [(1, 50.0, 'recorded')]
+    PF.record_for_run(conn, reg[0]['run_id'])
+    assert len(PF.listing(conn)) == 1, 'مايتسجلش مرتين'
+    pe.unlock_run(conn, MONTH, YEAR, 1, 'تصحيح الجزاء')
+    assert PF.listing(conn)[0]['status'] == 'reversed' and PF.balance(conn) == 0
+    assert c.get('/payroll/penalty-fund').status_code == 200

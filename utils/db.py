@@ -1754,6 +1754,8 @@ def init_db():
         _pol.ensure_schema(cursor)
         _pol.ensure_weekly_off_schema(cursor)
         _dbal.ensure_schema(cursor)
+        from utils import penalty_fund as _pf
+        _pf.ensure_schema(cursor)
     except Exception as e:
         print(f"Payroll policies schema error: {e}")
 

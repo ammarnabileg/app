@@ -38,6 +38,7 @@ def test_allowance_by_allowance(web):
 
 def test_net_floor_order(web):
     c, conn, A, pe = web
+    _pol(conn, 'admin_penalty_in_cap', '0')   # الجزاء بره سقف م 38 عشان يعدّي الصافي ويختبر الترتيب
     it = conn.execute("SELECT id FROM payroll_item_types WHERE code = 'admin_penalty'").fetchone()[0]
     conn.execute('INSERT INTO payroll_transactions (employee_id, item_type_id, month, year, amount) VALUES (1, ?, ?, ?, 250)',
                  (it, MONTH, YEAR))

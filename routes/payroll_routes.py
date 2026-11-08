@@ -1642,3 +1642,17 @@ def monthly_export():
     fname = f'payroll_{year}_{month:02d}' + (f'_{dept}' if dept else '') + '.xlsx'
     return send_file(out, as_attachment=True, download_name=fname,
                      mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+
+
+@payroll_bp.route('/payroll/penalty-fund')
+@login_required
+@require_permission('salary.calculate')
+def penalty_fund_register():
+    """سجل صندوق حصيلة الجزاءات (م 40): الجزاءات التأديبية اللي اتخصمت في كشوف معتمدة."""
+    from utils import penalty_fund as PF
+    conn = get_db_connection()
+    rows = PF.listing(conn)
+    names = {r['id']: r['name'] for r in conn.execute('SELECT id, name FROM employees').fetchall()}
+    for r in rows:
+        r['employee'] = names.get(r['employee_id'], r['employee_id'])
+    return render_template('payroll_penalty_fund.html', rows=rows, balance=PF.balance(conn))
