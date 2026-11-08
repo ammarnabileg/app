@@ -1495,8 +1495,14 @@ def overtime_approvals():
                 rows.append({'employee_id': e['id'], 'employee_number': e['employee_number'],
                              'name': e['arabic_name'] or e['name'], 'date': d['date'], 'kind': d.get('ot_kind'),
                              'ot_mins': d['ot_mins'], 'approved': appr.get((e['id'], d['date']))})
-    required = str(PO.load(conn).get('overtime_requires_approval', day=pe_)) == '1'
-    return render_template('payroll_overtime_approvals.html', rows=rows, month=month, year=year, required=required)
+    _P = PO.load(conn)
+    required = str(_P.get('overtime_requires_approval', day=pe_)) == '1'
+    review = float(_P.get('overtime_review_minutes', day=pe_) or 0)
+    for r in rows:
+        r['needs_review'] = r['approved'] is None and (required or r['ot_mins'] < review)
+    rows.sort(key=lambda r: (not r['needs_review'], r['date']))
+    return render_template('payroll_overtime_approvals.html', rows=rows, month=month, year=year, required=required,
+                           review=review, pending=sum(1 for r in rows if r['needs_review']))
 
 
 @payroll_bp.route('/payroll/comp-rest')

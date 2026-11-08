@@ -419,9 +419,18 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
             return 0
         if mins < float(sd_.get('overtime_min_minutes', 0) or 0):
             return 0
+        _ap = _OTA.get((int(emp_id_), ds_))
         if str(sd_.get('overtime_requires_approval', '0')) == '1':
-            return min(mins, _OTA.get((int(emp_id_), ds_), 0))
+            return min(mins, _ap or 0)
+        # الإضافي القصير (أقل من حد المراجعة) مابيضيعش ومابيتصرفش لوحده: محتاج تصنيف/موافقة
+        # (لو التكليف ثابت). بيتصرف لو اتوافق عليه، وغير كده بيتسجل «محتاج مراجعة».
+        if mins < float(sd_.get('overtime_review_minutes', 15) or 0):
+            if _ap is not None:
+                return min(mins, _ap)
+            _OT_PEND[(int(emp_id_), ds_)] = int(mins)
+            return 0
         return mins
+    _OT_PEND = {}
     # الراتب الساري في كل يوم (سياسة «الراتب المستخدم»): معامل اليوم = راتبه ÷ متوسط الدورة.
     from utils.pay_history import salary_history as _sh_load, salary_on as _sal_on, period_salary as _psal
     _SH = _sh_load(conn, [e['id'] for e in employees])
@@ -778,6 +787,7 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
         m['hourly_perm_hours'] = round(m['hourly_perm_hours'], 2)
         m['ot_weeks_over_3d'] = sum(1 for n in _ot_week_days.values()
                                     if n > OT_WEEK_MAX_DAYS)
+        m['ot_pending_review'] = sorted((d_, n_) for (e_, d_), n_ in _OT_PEND.items() if e_ == emp_id)
         _credited_weeks = {w for (w, k, c) in _day_log if c}
         m['unentitled_rest_days'] = sum(
             1 for (w, k, c) in _day_log
@@ -1458,6 +1468,9 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
                                      'hours': round(ot_total, 2)})
             if live.get('ot_days_over_2h', 0):
                 law_warnings.append({'code': 'ot_day_2h', 'n': live['ot_days_over_2h']})
+            if live.get('ot_pending_review'):
+                law_warnings.append({'code': 'ot_pending_review', 'n': len(live['ot_pending_review']),
+                                     'mins': sum(n for _, n in live['ot_pending_review'])})
             if live.get('ot_weeks_over_3d', 0):
                 law_warnings.append({'code': 'ot_week_3d', 'n': live['ot_weeks_over_3d']})
             if wk_h > MONEY_EPS:

@@ -104,6 +104,11 @@ def test_new_installs_pay_overtime_to_the_minute(env):
     assert get_salary_settings_v2(conn)['overtime_round_to_minutes'] == '0'
     day = _workdays(pe, conn)[0]
     _punch(conn, 1, day, '08:00', '16:07')
+    m = pe.compute_month_metrics(conn, MONTH, YEAR)[1]
+    # أقل من حد المراجعة (15): مابيضيعش ومابيتصرفش لوحده — بيستنى تصنيف
+    assert m['ot_weekday_mins'] == 0 and m['ot_pending_review'] == [(day, 7)]
+    from utils.policies import approve_overtime
+    approve_overtime(conn, 1, day, 7, 1, 'تكليف ثابت')
     assert pe.compute_month_metrics(conn, MONTH, YEAR)[1]['ot_weekday_mins'] == 7
 
 

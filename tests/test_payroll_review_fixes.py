@@ -87,3 +87,18 @@ def test_admin_penalty_inside_5_day_cap_goes_to_penalty_fund_and_reverses(web):
     pe.unlock_run(conn, MONTH, YEAR, 1, 'تصحيح الجزاء')
     assert PF.listing(conn)[0]['status'] == 'reversed' and PF.balance(conn) == 0
     assert c.get('/payroll/penalty-fund').status_code == 200
+
+
+def test_short_overtime_waits_for_review_and_is_listed(web):
+    c, conn, A, pe = web
+    day = _sun(conn, pe).isoformat()
+    _punch(conn, 1, day, '08:00', '16:10')
+    conn.commit()
+    r = _row(pe, conn)
+    assert not any(a['code'] == 'overtime' for a in r['allowances'])
+    assert any(w['code'] == 'ot_pending_review' and w['mins'] == 10 for w in r['law_warnings'])
+    assert not any(w['code'] == 'ot_week_3d' for w in r['law_warnings']), 'م 66 على المعتمد بس'
+    html = c.get(f'/payroll/overtime-approvals?month={MONTH}&year={YEAR}').get_data(as_text=True)
+    assert 'محتاج مراجعة' in html
+    c.post(f'/payroll/overtime-approvals?month={MONTH}&year={YEAR}', data={f'ot_1_{day}': str(10 / 60)})
+    assert any(a['code'] == 'overtime' for a in _row(pe, conn)['allowances'])

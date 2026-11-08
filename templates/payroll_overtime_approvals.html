@@ -7,7 +7,8 @@
             <h1 class="h2"><i class="fas fa-user-clock me-2"></i>موافقات الإضافي — {{ month }}/{{ year }}</h1>
             <div class="report-desc">الإضافي اللي على البصمة لكل يوم، والساعات المعتمدة.
                 {% if required %}<b>سياسة الشركة: الإضافي محتاج موافقة</b> — اليوم من غير موافقة مالوش إضافي، واللي فيه موافقة لحد المعتمد.
-                {% else %}سياسة الشركة حاليًا: الإضافي من البصمة من غير موافقة (الموافقات هنا بتتسجل ومابتأثرش لحد ما السياسة تتغيّر).{% endif %}</div>
+                {% else %}سياسة الشركة حاليًا: الإضافي من البصمة من غير موافقة، إلا الإضافي الأقل من {{ '%g'|format(review) }} دقيقة: مابيتصرفش ولا بيضيع لحد ما يتصنف هنا (اكتب الدقايق لو التكليف ثابت، أو صفر لو مش إضافي).{% endif %}
+                {% if pending %}<div class="mt-1"><span class="badge bg-warning text-dark">{{ pending }} يوم محتاج مراجعة</span></div>{% endif %}</div>
         </div>
         <form class="d-flex gap-2" method="GET">
             <input type="number" name="month" min="1" max="12" value="{{ month }}" class="form-control" style="width:80px">
@@ -21,10 +22,10 @@
                 <thead><tr><th>الموظف</th><th>اليوم</th><th>النوع</th><th>على البصمة</th><th>المعتمد (ساعة)</th></tr></thead>
                 <tbody>
                 {% for r in rows %}
-                <tr><td>{{ r.employee_number }} — {{ r.name }}</td><td dir="ltr">{{ r.date }}</td>
+                <tr class="{{ 'table-warning' if r.needs_review }}"><td>{{ r.employee_number }} — {{ r.name }}{% if r.needs_review %} <span class="badge bg-warning text-dark">محتاج مراجعة</span>{% endif %}</td><td dir="ltr">{{ r.date }}</td>
                     <td>{{ {'weekday': 'يوم عادي', 'weekend': 'راحة', 'holiday': 'عطلة'}.get(r.kind, r.kind) }}</td>
                     <td dir="ltr">{{ '%d:%02d'|format(r.ot_mins // 60, r.ot_mins % 60) }}</td>
-                    <td><input type="number" step="0.25" min="0" name="ot_{{ r.employee_id }}_{{ r.date }}"
+                    <td><input type="number" step="any" min="0" name="ot_{{ r.employee_id }}_{{ r.date }}"
                                value="{{ '%g'|format(r.approved / 60) if r.approved is not none else '' }}"
                                placeholder="{{ '%g'|format(r.ot_mins / 60) }}" class="form-control form-control-sm" style="width:90px"></td></tr>
                 {% else %}

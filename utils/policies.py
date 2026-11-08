@@ -111,6 +111,7 @@ _R = [
     ('overtime_net_of_late', 'overtime', 'الإضافي يتخصم منه التأخير؟', 'choice',
      [('0', 'لأ'), ('1', 'أيوه')], '0', False, True),
     ('overtime_round_to_minutes', 'overtime', 'تقريب الإضافي (دقيقة)', 'number', None, '0', False, True),
+    ('overtime_review_minutes', 'overtime', 'إضافي أقل من كده محتاج مراجعة قبل الصرف (دقيقة)', 'number', None, '15', True, True),
     ('overtime_min_minutes', 'overtime', 'أقل إضافي في اليوم بيتحسب (دقيقة)', 'number', None, '0', False, True),
     ('overtime_requires_approval', 'overtime', 'الإضافي محتاج موافقة؟', 'choice',
      [('0', 'لأ — من البصمة'), ('1', 'أيوه — بحد الموافقة على اليوم')], '0', False, True),
