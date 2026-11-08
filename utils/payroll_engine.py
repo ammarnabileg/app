@@ -1539,8 +1539,19 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
                                  if d_['code'] not in _day_codes or d_['amount'] > MONEY_EPS]
 
         employer_pifss = 0.0
-        _subject = (str(sal_e.get('pifss_subject', 'kuwaiti')) == 'all'
-                    or is_kuwaiti(emp['nationality'] if 'nationality' in emp.keys() else None))
+        _nat = emp['nationality'] if 'nationality' in emp.keys() else None
+        _subj_pol = str(sal_e.get('pifss_subject', 'kuwaiti'))
+        from utils.labor_law import is_gcc as _is_gcc
+        _subject = (_subj_pol == 'all' or is_kuwaiti(_nat)
+                    or (_subj_pol == 'kuwaiti_gcc' and _is_gcc(_nat)))
+        # شهر من غير أي أجر مستحق (الأساسي والبدلات اتخصموا كلهم): سياسة «بتتحسب/مابتتحسبش».
+        _earned_any = (basic + sum(a['amount'] for a in allowances)
+                       - sum(d_['amount'] for d_ in deductions if d_['code'] in (
+                           'absence_deduction', 'unpaid_leave_deduction', 'pre_hire_days', 'post_service_days',
+                           'rest_days_unentitled'))) > MONEY_EPS
+        if not _earned_any and str(sal_e.get('pifss_zero_earned', 'charge')) == 'skip':
+            _subject = False
+            law_warnings.append({'code': 'pifss_skipped_zero', 'amount': 0})
         if _pifss_on_e and _subject:
             # الأجرُ الخاضع: الأساسي + البدلات الداخلة (سياسة الحساب أو البند)، مسقوفًا.
             _wage = basic + _fx('pifss', str(sal_e.get('pifss_wage_base', 'wage')))

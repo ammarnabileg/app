@@ -109,3 +109,23 @@ def test_journal_balanced_when_insurance_share_is_not_covered(web):
     j = build(conn, data['rows'])
     acc = {l['account']: l for l in j['lines']}
     assert j['balanced'] and acc['ذمم موظفين']['debit'] == pytest.approx(37.8, abs=0.01)
+
+
+def test_pifss_zero_month_policy_and_gcc(web):
+    c, conn, A, pe = web
+    conn.execute("UPDATE employees SET nationality = 'كويتي' WHERE id = 2")
+    conn.execute("UPDATE employees SET nationality = 'سعودي' WHERE id = 1")
+    conn.commit()
+    _pol(conn, 'pifss_enabled', '1')
+    s = _sun(conn, pe)
+    for i in range(10):
+        _punch(conn, 1, (s + timedelta(days=i)).isoformat(), '08:00', '16:00')
+    rows = {r['employee_id']: r for r in pe.compute_monthly_payroll(conn, MONTH, YEAR)['rows']}
+    assert rows[2]['employer_pifss'] > 0, 'الافتراضي: بتتحسب حتى في شهر من غير أجر'
+    assert rows[1]['employer_pifss'] == 0, 'السعودي مش خاضع للنسب الكويتية افتراضيًا'
+    _pol(conn, 'pifss_zero_earned', 'skip')
+    _pol(conn, 'pifss_subject', 'kuwaiti_gcc')
+    rows = {r['employee_id']: r for r in pe.compute_monthly_payroll(conn, MONTH, YEAR)['rows']}
+    assert rows[2]['employer_pifss'] == 0 and any(w['code'] == 'pifss_skipped_zero' for w in rows[2]['law_warnings'])
+    assert not any(u['code'] == 'social_insurance_emp' for u in rows[2]['unexecuted']), 'مفيش رصيد على الموظف'
+    assert rows[1]['employer_pifss'] > 0, 'مد الحماية لمواطني الخليج'
