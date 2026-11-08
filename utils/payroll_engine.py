@@ -195,6 +195,40 @@ def _charged_late_early(first_t, last_t, emp, sal):
     return late, early
 
 
+def _split_late_early(times, emp, sal):
+    """الشفت المقسّم: التأخير والانصراف لكل فترة من بدايتها ونهايتها (بنفس السماح والسياسة).
+
+    قبل كده كان بيتحسب من أول بصمة لبداية الشفت ومن آخر بصمة لنهاية الشفت كله — فاللي ماجاش الفترة
+    التانية كان بيتحسب عليه «انصراف بدري» من نهاية الأولى لآخر اليوم (والراحة بينهم ضمنهم)، والتأخير
+    في الفترة التانية ماكانش بيتشاف. الفترة اللي مالهاش بصمتين أصلًا = بصمة ناقصة (عقوبتها لوحدها)، مش انصراف."""
+    periods = emp['periods'] if 'periods' in emp.keys() else []
+    if not periods or not times:
+        return 0, 0
+    grace_late = int(float(sal.get('grace_late_minutes', 10) or 10))
+    grace_early = int(float(sal.get('early_departure_grace_minutes', sal.get('grace_early_minutes', 5)) or 5))
+    from_grace = str(sal.get('late_count_from', 'shift_start')) == 'grace_end'
+    to_grace = str(sal.get('early_count_from', 'shift_end')) == 'grace_end'
+    late = early = 0
+    for i, per in enumerate(periods):
+        if 2 * i + 1 >= len(times):
+            break                                   # فترة من غير بصمتين: بصمة ناقصة، مش انصراف
+        tin, tout = _t2m(times[2 * i], '00:00'), _t2m(times[2 * i + 1], '00:00')
+        ps_, pe_ = _t2m(per['start_time'], '00:00'), _t2m(per['end_time'], '00:00')
+        if tin > ps_ + grace_late:
+            late += tin - ps_ - (grace_late if from_grace else 0)
+        if tout < pe_ - grace_early:
+            early += pe_ - tout - (grace_early if to_grace else 0)
+    shift_mins = int(float(emp['hours_per_day'] or 8) * 60)
+
+    def convert(m, policy):
+        if not m:
+            return 0
+        return {'warning': 0, 'quarter_day': int(shift_mins * .25), 'half_day': int(shift_mins * .5),
+                'full_day': shift_mins}.get(policy, int(m))
+    return (convert(late, sal.get('late_arrival_policy', 'actual_time')),
+            convert(early, sal.get('early_departure_policy', 'actual_time')))
+
+
 def _actual_late(first_t, emp):
     """الدقائقُ من بداية الشفت إلى أوّل بصمة — للعرض بجوار المحتسَب."""
     if not first_t:
@@ -684,7 +718,10 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
                         m['ot_days_over_2h'] += 1
                     _ot_week_days[_wk] = _ot_week_days.get(_wk, 0) + 1
             if punched and flex == 'none':
-                lm, em = _charged_late_early(rec[1], rec[2], ev, _sd)
+                if ev['is_split'] if 'is_split' in ev.keys() else False:
+                    lm, em = _split_late_early(rec[3], ev, _sd)
+                else:
+                    lm, em = _charged_late_early(rec[1], rec[2], ev, _sd)
                 _hp_reduce = str(_sd.get('hourly_perm_effect', 'cancel')) == 'reduce'
                 _hp_m = int(round(hp[0] * 60)) if hp else 0
                 if exc_side == 'in':
@@ -2294,7 +2331,10 @@ def compute_employee_days(conn, employee_id, month, year, raw_ot=False):
         _grp = emp['branch_location'] if 'branch_location' in emp.keys() else None
         _sdd = _Pd.day_view(sal, employee_id, d, _grp)      # سياسات اليوم ده — زي حساب الشهر
         if recs and flex == 'none':
-            d_late, d_early = _charged_late_early(first_t, last_t, ev, _sdd)
+            if ev['is_split'] if 'is_split' in ev.keys() else False:
+                d_late, d_early = _split_late_early(times, ev, _sdd)
+            else:
+                d_late, d_early = _charged_late_early(first_t, last_t, ev, _sdd)
             if exc and exc.get('side') == 'in':
                 d_late = 0
             if exc and exc.get('side') == 'out':

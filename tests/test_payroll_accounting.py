@@ -139,3 +139,22 @@ def test_pifss_zero_month_policy_and_gcc(web):
     assert len(sa) == 1 and 'السعودية' in sa[0]['name_ar'] and rows[1]['employer_pifss'] > 0, 'بنسب دولته'
     page = c.get('/payroll/policies').get_data(as_text=True)
     assert 'مد الحماية' in page and 'السعودية' in page
+
+
+def test_split_shift_late_and_missing_period(web):
+    """شفت مقسوم 8-12 و 4-8: التأخير في الفترة التانية بيتحسب، والفترة اللي مالهاش بصمات = بصمة ناقصة مش انصراف."""
+    c, conn, A, pe = web
+    sid = conn.execute("INSERT INTO shift_types (name, start_time, end_time, hours_per_day, flex_mode, is_active, is_split) "
+                       "VALUES ('SPL', '08:00', '20:00', 8, 'none', 1, 1)").lastrowid
+    conn.execute("INSERT INTO shift_periods (shift_type_id, seq, start_time, end_time) VALUES (?, 1, '08:00', '12:00')", (sid,))
+    conn.execute("INSERT INTO shift_periods (shift_type_id, seq, start_time, end_time) VALUES (?, 2, '16:00', '20:00')", (sid,))
+    conn.execute("UPDATE employees SET shift_type = 'SPL' WHERE id = 1")
+    conn.commit()
+    s = _sun(conn, pe)
+    _punch(conn, 1, s.isoformat(), '08:00', '12:00', '16:30', '20:00')     # 30 دقيقة تأخير في التانية
+    _punch(conn, 1, (s + timedelta(days=1)).isoformat(), '08:00', '12:00')  # ماجاش الفترة التانية
+    m = pe.compute_month_metrics(conn, MONTH, YEAR)[1]
+    assert m['late_mins'] == 30 and m['early_mins'] == 0 and m['partial_days'] == 1
+    days = {d['date']: d for d in pe.compute_employee_days(conn, 1, MONTH, YEAR)['days']}
+    assert days[s.isoformat()]['late_mins'] == 30
+    assert days[(s + timedelta(days=1)).isoformat()]['early_mins'] == 0
