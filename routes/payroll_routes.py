@@ -377,6 +377,8 @@ def api_monthly_payroll():
             return jsonify({'success': False, 'message': 'bad period'}), 400
         conn = get_db_connection()
         data = compute_monthly_payroll(conn, month, year)
+        from utils.payroll_journal import build as _journal
+        data['journal'] = _journal(conn, data['rows'], data['period']['end'])
         saved = conn.execute('''
             SELECT r.id, r.status, r.created_at, r.employees_count, r.total_net,
                    r.period_start, r.period_end, r.approved_at,

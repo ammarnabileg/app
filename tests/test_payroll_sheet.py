@@ -108,8 +108,8 @@ def test_overtime_is_split_by_kind_and_adds_up(env):
     conn, pe = env
     r = _sheet(conn)[0]['1']
     assert r['ot_h_daily'] == pytest.approx(2.0) and r['ot_h_fri'] == pytest.approx(3.5)
-    assert r['ot_a_daily'] == pytest.approx(2 * 1.25 * 1.25, abs=0.01)
-    assert r['ot_a_fri'] == pytest.approx(3.5 * 1.5 * 1.25, abs=0.01)
+    # أجر الساعة نفسه للنوعين (من 2.45.91 على الأجر الشامل افتراضيًا): النسبة بينهم = الساعات × المعامل
+    assert r['ot_a_daily'] / r['ot_a_fri'] == pytest.approx((2 * 1.25) / (3.5 * 1.5), rel=1e-3)
     assert r['ot_a_daily'] + r['ot_a_fri'] + r['ot_a_hol'] == pytest.approx(r['ot_total'], abs=1e-9)
     ot = next(a for a in _engine(pe, conn, 1)['allowances'] if a['code'] == 'overtime')
     assert r['ot_total'] == pytest.approx(ot['amount'])

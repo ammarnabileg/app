@@ -53,6 +53,8 @@ def test_fixed_hourly_basis(web):
 
 def test_late_and_overtime_on_full_wage(web):
     c, conn, A, pe = web
+    _pol(conn, 'late_wage_base', 'basic')                               # نقطة البداية: الأساسي بس
+    _pol(conn, 'overtime_wage_base', 'basic')
     _allowance(conn, 1, 130)                                               # الأجر 390 = 1.5 × الأساسي
     sun = _sun(conn, pe)
     _punch(conn, 1, sun.isoformat(), '09:00', '17:00')                     # ساعة تأخير + ساعة إضافي

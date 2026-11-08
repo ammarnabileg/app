@@ -83,6 +83,12 @@
                 <div class="h5 mb-0 text-success" id="pmNetBox">-</div>
             </div>
         </div>
+        <div class="col-auto">
+            <div class="card text-center px-4 py-2" title="الأساسي المستحق + الإضافات + حصة الشركة في التأمينات">
+                <div class="text-muted small">تكلفة الشركة</div>
+                <div class="h5 mb-0" id="pmCostBox">-</div>
+            </div>
+        </div>
     </div>
 
     <div class="card">
@@ -95,14 +101,16 @@
                         <th class="text-center">{{ _('x.pm_required_hours') }}</th>
                         <th class="text-center">{{ _('x.pm_actual_hours') }}</th>
                         <th class="text-center">{{ _('x.pm_diff') }}</th>
-                        <th class="text-end">{{ _('x.pm_basic') }}</th>
+                        <th class="text-end" title="عن أيام الخدمة في الدورة">الأساسي المستحق</th>
                         <th class="text-end">{{ _('x.pm_allowances') }}</th>
                         <th class="text-end">{{ _('x.pm_deductions') }}</th>
                         <th class="text-end">{{ _('x.pm_net') }}</th>
+                        <th class="text-end" title="مش بتتخصم من الموظف">حصة الشركة (تأمينات)</th>
+                        <th class="text-end">تكلفة الشركة</th>
                     </tr>
                 </thead>
                 <tbody id="pmBody">
-                    <tr><td colspan="9" class="text-center py-5">
+                    <tr><td colspan="11" class="text-center py-5">
                         <div class="spinner-border text-primary" role="status"></div>
                     </td></tr>
                 </tbody>
@@ -117,8 +125,21 @@
                         <td class="text-end" id="ftAllow"></td>
                         <td class="text-end" id="ftDed"></td>
                         <td class="text-end text-success" id="ftNet"></td>
+                        <td class="text-end" id="ftEr"></td>
+                        <td class="text-end" id="ftCost"></td>
                     </tr>
                 </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="card mt-3" id="pmJournal" style="display:none">
+        <div class="card-header"><i class="fas fa-book me-2"></i>القيد المحاسبي للشهر
+            <span class="small text-muted">— أسماء الحسابات من «سياسات الحضور والرواتب ← الربط المحاسبي»</span></div>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0">
+                <thead><tr><th>الحساب</th><th class="text-end">مدين</th><th class="text-end">دائن</th></tr></thead>
+                <tbody id="pmJournalBody"></tbody>
             </table>
         </div>
     </div>
@@ -203,13 +224,25 @@
             + '</div>';
     }
 
+    function renderJournal(j) {
+        const box = document.getElementById('pmJournal');
+        if (!box) return;
+        if (!j || !j.lines || !j.lines.length) { box.style.display = 'none'; return; }
+        box.style.display = '';
+        document.getElementById('pmJournalBody').innerHTML = j.lines.map(l => `<tr><td>${esc(l.account)}</td>
+            <td class="text-end">${l.debit ? money(l.debit) : ''}</td><td class="text-end">${l.credit ? money(l.credit) : ''}</td></tr>`).join('')
+            + `<tr class="fw-bold table-light"><td>الإجمالي ${j.balanced ? '<span class="badge bg-success ms-1">متوازن</span>' : '<span class="badge bg-danger ms-1">مش متوازن</span>'}</td>
+               <td class="text-end">${money(j.debit)}</td><td class="text-end">${money(j.credit)}</td></tr>`;
+    }
+
     function detailList(items) {
         if (!items.length) return '<div class="text-muted small">' + esc(T.noItems) + '</div>';
         return items.map(i => `
             <div class="d-flex justify-content-between border-bottom py-1 small">
                 <span>${esc(itName(i))}${i.source === 'tx' ? ' <i class="fas fa-bolt text-warning" title="tx"></i>'
                     : (i.source === 'computed' ? ' <i class="fas fa-cogs text-secondary"></i>' : '')}</span>
-                <span class="fw-semibold">${money(i.amount)}</span>
+                <span class="fw-semibold">${money(i.amount)}${i.deferred > 0
+                    ? `<div class="small text-warning-emphasis fw-normal">الأصل ${money(i.amount + i.deferred)} — اترحّل ${money(i.deferred)}</div>` : ''}</span>
             </div>${(i.explain || []).length ? '<details class="small text-muted mb-1"><summary>كيف اتحسبت؟</summary>'
                 + i.explain.map(e => '<div>• ' + esc(e) + '</div>').join('') + '</details>' : ''}`).join('');
     }
@@ -218,7 +251,7 @@
         const body = document.getElementById('pmBody');
         const rows = pmData.rows;
         if (!rows.length) {
-            body.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">'
+            body.innerHTML = '<tr><td colspan="11" class="text-center text-muted py-4">'
                 + esc(T.noEmployees) + '</td></tr>';
             document.getElementById('pmFoot').style.display = 'none';
             return;
@@ -247,14 +280,17 @@
                             : '<i class="fas fa-exclamation-triangle text-warning ms-1"></i>')}
                 </td>
                 <td class="text-center"><span class="badge ${diffCls}">${diff > 0 ? '+' : ''}${hrs(diff)}</span></td>
-                <td class="text-end">${money(r.basic)}</td>
+                <td class="text-end">${money(r.basic_earned ?? r.basic)}${r.proration > 0
+                    ? `<div class="small text-muted" title="الأساسي الكامل − أيام قبل التعيين/بعد الخدمة">من ${money(r.basic)}</div>` : ''}</td>
                 <td class="text-end" style="color: var(--ledger);">${money(r.total_allowances)}</td>
-                <td class="text-end" style="color: var(--debit);">${money(r.total_deductions)}</td>
+                <td class="text-end" style="color: var(--debit);">${money(r.deductions_ex_proration ?? r.total_deductions)}</td>
                 <td class="text-end fw-bold">${money(r.net)}</td>
+                <td class="text-end text-muted">${money(r.employer_pifss || 0)}</td>
+                <td class="text-end">${money(r.company_cost ?? 0)}</td>
             </tr>
             <tr id="det-${idx}" style="display:none">
                 <td></td>
-                <td colspan="8" class="bg-body-tertiary">
+                <td colspan="10" class="bg-body-tertiary">
                     <div class="row g-3 py-2">
                         <div class="col-md-6">
                             <div class="fw-semibold small mb-1" style="color: var(--ledger);">
@@ -264,7 +300,7 @@
                         <div class="col-md-6">
                             <div class="fw-semibold small mb-1" style="color: var(--debit);">
                                 <i class="fas fa-minus-circle me-1"></i>${esc(T.deduction)}</div>
-                            ${detailList(r.deductions)}
+                            ${detailList(r.deductions.filter(d => d.code !== 'pre_hire_days' && d.code !== 'post_service_days'))}
                         </div>
                         <div class="col-12 text-end">
                             <button class="btn btn-sm btn-outline-secondary" onclick="pmPayslips(${r.employee_id})">
@@ -278,9 +314,13 @@
         const t = pmData.totals;
         document.getElementById('ftReq').textContent = hrs(t.required_hours);
         document.getElementById('ftAct').textContent = hrs(t.actual_hours);
-        document.getElementById('ftBasic').textContent = money(t.basic);
+        document.getElementById('ftBasic').textContent = money(t.basic_earned ?? t.basic);
         document.getElementById('ftAllow').textContent = money(t.allowances);
-        document.getElementById('ftDed').textContent = money(t.deductions);
+        document.getElementById('ftDed').textContent = money(t.deductions_ex_proration ?? t.deductions);
+        document.getElementById('ftEr').textContent = money(t.employer_pifss || 0);
+        document.getElementById('ftCost').textContent = money(t.company_cost || 0);
+        document.getElementById('pmCostBox').textContent = money(t.company_cost || 0);
+        renderJournal(pmData.journal);
         document.getElementById('ftNet').textContent = money(t.net);
         document.getElementById('pmFoot').style.display = '';
         document.getElementById('pmCountBox').textContent = rows.length;
@@ -380,7 +420,7 @@
         const m = document.getElementById('pmMonth').value;
         const y = document.getElementById('pmYear').value;
         document.getElementById('pmBody').innerHTML =
-            '<tr><td colspan="9" class="text-center py-5"><div class="spinner-border text-primary"></div></td></tr>';
+            '<tr><td colspan="11" class="text-center py-5"><div class="spinner-border text-primary"></div></td></tr>';
         document.getElementById('pmFoot').style.display = 'none';
         fetch(`${PM_API}?month=${m}&year=${y}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
             .then(r => r.json())
@@ -388,7 +428,7 @@
                 pmLoading = false;
                 if (!d.success) {
                     document.getElementById('pmBody').innerHTML =
-                        '<tr><td colspan="9" class="text-center text-danger py-4">' + esc(d.message || 'Error') + '</td></tr>';
+                        '<tr><td colspan="11" class="text-center text-danger py-4">' + esc(d.message || 'Error') + '</td></tr>';
                     return;
                 }
                 pmData = d.data;
@@ -402,7 +442,7 @@
             .catch(e => {
                 pmLoading = false;
                 document.getElementById('pmBody').innerHTML =
-                    '<tr><td colspan="9" class="text-center text-danger py-4">' + esc(String(e)) + '</td></tr>';
+                    '<tr><td colspan="11" class="text-center text-danger py-4">' + esc(String(e)) + '</td></tr>';
             });
     }
 

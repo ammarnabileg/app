@@ -23,6 +23,8 @@ def _work(conn, pe, eid=1, n=20):
 
 def test_allowance_by_allowance(web):
     c, conn, A, pe = web
+    _pol(conn, 'late_wage_base', 'basic')                               # نقطة البداية: الأساسي بس
+    _pol(conn, 'overtime_wage_base', 'basic')
     _item(conn, 1, 'housing', 100)
     _item(conn, 1, 'transport', 40)
     _punch(conn, 1, _sun(conn, pe).isoformat(), '09:00', '16:00')        # ساعة تأخير

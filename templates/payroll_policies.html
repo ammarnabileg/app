@@ -62,6 +62,8 @@
                             <select name="value" class="form-select form-select-sm" style="max-width:170px">
                                 {% for c, l in it.choices %}<option value="{{ c }}" {{ 'selected' if c == it.value }}>{{ l }}</option>{% endfor %}
                             </select>
+                            {% elif it.type == 'text' %}
+                            <input name="value" type="text" maxlength="120" value="{{ it.value }}" class="form-control form-control-sm" style="width:220px">
                             {% else %}
                             <input name="value" type="number" step="any" min="0" value="{{ it.value }}" class="form-control form-control-sm" style="width:90px">
                             {% endif %}

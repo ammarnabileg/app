@@ -1,0 +1,111 @@
+# -*- coding: utf-8 -*-
+"""المنطق المحاسبي لكشف الرواتب الشهري: الأساسي المستحق، وتكلفة الشركة، والمرحّل، والقيد المتوازن،
+وموظف مداومش ولا يوم."""
+from datetime import timedelta
+
+import pytest
+
+from tests.test_hours_export import MONTH, YEAR, _punch, web  # noqa: F401
+from tests.test_policies_wage import _pol, _sun  # noqa: F401
+
+
+def _tx(conn, eid, code, amt):
+    it = conn.execute('SELECT id FROM payroll_item_types WHERE code = ?', (code,)).fetchone()[0]
+    conn.execute('INSERT INTO payroll_transactions (employee_id, item_type_id, month, year, amount) VALUES (?, ?, ?, ?, ?)',
+                 (eid, it, MONTH, YEAR, amt))
+
+
+def _fixed(conn, eid, code, amt):
+    it = conn.execute('SELECT id FROM payroll_item_types WHERE code = ?', (code,)).fetchone()[0]
+    conn.execute("INSERT INTO employee_salary_items (employee_id, item_type_id, calc_method, amount, start_date) "
+                 "VALUES (?, ?, 'fixed', ?, '2000-01-01')", (eid, it, amt))
+
+
+def _setup(conn, pe):
+    _fixed(conn, 1, 'housing', 100)
+    conn.execute("UPDATE employees SET nationality = 'كويتي' WHERE id = 1")
+    conn.execute("INSERT INTO employee_loans (employee_id, principal, monthly_installment, start_month, start_year, status) "
+                 "VALUES (1, 300, 25, ?, ?, 'active')", (MONTH, YEAR))
+    _tx(conn, 1, 'commission', 15)
+    _tx(conn, 1, 'admin_penalty', 5)
+    _tx(conn, 1, 'court_garnishment', 12)
+    conn.commit()
+    _pol(conn, 'pifss_enabled', '1')
+    s = _sun(conn, pe)
+    for i in range(20):
+        _punch(conn, 1, (s + timedelta(days=i)).isoformat(), '08:10', '17:00')
+    return pe.compute_monthly_payroll(conn, MONTH, YEAR)
+
+
+def test_company_cost_and_balanced_journal(web):
+    c, conn, A, pe = web
+    data = _setup(conn, pe)
+    r = next(x for x in data['rows'] if x['employee_id'] == 1)
+    assert r['employer_pifss'] > 0
+    assert r['company_cost'] == pytest.approx(r['basic_earned'] + r['total_allowances'] + r['employer_pifss'], abs=0.002)
+    assert r['net'] == pytest.approx(r['basic_earned'] + r['total_allowances'] - r['deductions_ex_proration'], abs=0.002)
+    from utils.payroll_journal import build
+    j = build(conn, data['rows'])
+    assert j['balanced'] and j['debit'] == pytest.approx(j['credit'], abs=0.002)
+    acc = {l['account']: l for l in j['lines']}
+    assert acc['رواتب مستحقة الدفع']['credit'] == pytest.approx(data['totals']['net'], abs=0.002)
+    assert acc['سلف الموظفين']['credit'] == pytest.approx(25)
+    assert acc['إيرادات جزاءات الموظفين']['credit'] >= 5
+    assert acc['خصومات موظفين أخرى']['credit'] == pytest.approx(12)
+    resp = c.get(f'/api/payroll/monthly?month={MONTH}&year={YEAR}').get_json()
+    assert resp['data']['journal']['balanced'] and resp['data']['totals']['company_cost'] > 0
+    page = c.get('/payroll/monthly').get_data(as_text=True)
+    assert 'تكلفة الشركة' in page and 'القيد المحاسبي' in page and 'الأساسي المستحق' in page
+
+
+def test_earned_basic_for_mid_month_hire(web):
+    c, conn, A, pe = web
+    ps, _ = pe.resolve_period(conn, MONTH, YEAR)
+    conn.execute('UPDATE employees SET hire_date = ? WHERE id = 2', ((ps + timedelta(days=10)).isoformat(),))
+    conn.commit()
+    r = next(x for x in pe.compute_monthly_payroll(conn, MONTH, YEAR)['rows'] if x['employee_id'] == 2)
+    assert r['proration'] > 0 and r['basic_earned'] == pytest.approx(r['basic'] - r['proration'])
+    assert r['net'] == pytest.approx(r['basic_earned'] + r['total_allowances'] - r['deductions_ex_proration'], abs=0.002)
+
+
+def test_employee_with_zero_attendance(web):
+    """مداومش ولا يوم ومالوش إجازة: الأساسي والبدلات الثابتة صفر، والعمولة (بند متسجل) بتتصرف، والسلفة
+    والتأمينات بتتأجل/تتخصم في حدود اللي ليه، والصافي عمره ما بيبقى سالب."""
+    c, conn, A, pe = web
+    _fixed(conn, 2, 'housing', 100)
+    conn.execute("UPDATE employees SET nationality = 'كويتي' WHERE id = 2")
+    conn.execute("INSERT INTO employee_loans (employee_id, principal, monthly_installment, start_month, start_year, status) "
+                 "VALUES (2, 300, 25, ?, ?, 'active')", (MONTH, YEAR))
+    conn.commit()
+    _pol(conn, 'pifss_enabled', '1')
+    r = next(x for x in pe.compute_monthly_payroll(conn, MONTH, YEAR)['rows'] if x['employee_id'] == 2)
+    print('\nZERO', r['net'], [(d['code'], d['amount'], d.get('deferred')) for d in r['deductions']],
+          [(a['code'], a['amount']) for a in r['allowances']], r['employer_pifss'], r['law_warnings'])
+    assert r['net'] == 0
+    absence = next(d for d in r['deductions'] if d['code'] == 'absence_deduction')
+    assert absence['amount'] == pytest.approx(260 + 100), 'الأساسي والسكن كلهم'
+    assert any(w['code'] == 'nothing_earned' for w in r['law_warnings'])
+    assert not any(d['code'] == 'loan_installment' and d['amount'] > 0 for d in r['deductions']), 'السلفة اتأجلت'
+    assert not absence.get('deferred'), 'الغياب عمره ما يترحّل'
+    ins = next((d for d in r['deductions'] if d['code'] == 'social_insurance_emp'), None)
+    assert ins is None or ins['amount'] == 0, 'حصة الموظف في التأمينات اترحّلت كلها (رصيد عليه)'
+    assert any(u['code'] == 'social_insurance_emp' and u['reason'] == 'net_floor' for u in r['unexecuted'])
+    # مع عمولة متسجلة: بتتصرف لوحدها
+    _tx(conn, 2, 'commission', 40)
+    conn.commit()
+    r = next(x for x in pe.compute_monthly_payroll(conn, MONTH, YEAR)['rows'] if x['employee_id'] == 2)
+    print('ZERO+COMM', r['net'], [(d['code'], d['amount'], d.get('deferred')) for d in r['deductions']], r['employer_pifss'])
+    assert 0 <= r['net'] <= 40
+
+
+def test_journal_balanced_when_insurance_share_is_not_covered(web):
+    c, conn, A, pe = web
+    from utils.payroll_journal import build
+    _fixed(conn, 2, 'housing', 100)
+    conn.execute("UPDATE employees SET nationality = 'كويتي' WHERE id = 2")
+    conn.commit()
+    _pol(conn, 'pifss_enabled', '1')
+    data = pe.compute_monthly_payroll(conn, MONTH, YEAR)
+    j = build(conn, data['rows'])
+    acc = {l['account']: l for l in j['lines']}
+    assert j['balanced'] and acc['ذمم موظفين']['debit'] == pytest.approx(37.8, abs=0.01)

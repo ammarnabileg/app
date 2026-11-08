@@ -1185,7 +1185,8 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
     rows = []
     totals = {'basic': 0.0, 'allowances': 0.0, 'deductions': 0.0,
               'net': 0.0, 'required_hours': 0.0, 'actual_hours': 0.0,
-              'employer_pifss': 0.0}
+              'employer_pifss': 0.0, 'basic_earned': 0.0, 'deductions_ex_proration': 0.0,
+              'company_cost': 0.0}
     n_approved = n_stale = 0
 
     for emp in employees:
@@ -1277,10 +1278,13 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
         # سياسات الأجر (utils/policies): راتب اليوم نفسه أو متوسط الدورة، وأساس التأخير والإضافي.
         _day_mode = str(sal_e.get('salary_day_basis', 'period_average')) == 'day'
         _wk = '_ws' if _day_mode else '_w'
-        _late_f = ((basic + _fx('late', str(sal_e.get('late_wage_base', 'basic')), True)) / basic
+        _late_f = ((basic + _fx('late', str(sal_e.get('late_wage_base', 'wage')), True)) / basic
                    if basic > MONEY_EPS else 1.0)
-        _ot_f = ((basic + _fx('overtime', str(sal_e.get('overtime_wage_base', 'basic')), True)) / basic
+        _ot_f = ((basic + _fx('overtime', str(sal_e.get('overtime_wage_base', 'wage')), True)) / basic
                  if basic > MONEY_EPS else 1.0)
+        # الجزاءات بالأيام (البصمة الناقصة، التواجد) وشرائح المرضية: بأجر اليوم الشامل زي الغياب (سياسة).
+        _pen_f = ((basic + _fx('absence', str(sal_e.get('penalty_wage_base', 'wage')), True)) / basic
+                  if basic > MONEY_EPS else 1.0)
 
         def _days_of(n, f_key):
             """أيام (غياب/بدون راتب) — براتب كل يوم لو السياسة كده والأرقام هي الحية."""
@@ -1330,7 +1334,7 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
                                    + (p3 * max(0, n - 2))
                 else:  # 'invalid' or 'zero_hours': the day is not a valid workday
                     charged_days = float(n)
-                mp_amount = round(charged_days * daily_rate, 3)
+                mp_amount = round(charged_days * daily_rate * _pen_f, 3)
                 if mp_amount > MONEY_EPS:
                     _e = {'code': 'missing_punch_penalty',
                           'name_ar': f"عقوبة بصمة ناقصة ({n} يوم)",
@@ -1353,7 +1357,7 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
                 cap = float(sal_e.get('presence_penalty_monthly_cap_days', 5) or 0)
                 if cap > 0:
                     charged_days = min(charged_days, cap)
-                pp_amount = round(charged_days * daily_rate, 3)
+                pp_amount = round(charged_days * daily_rate * _pen_f, 3)
                 if pp_amount > MONEY_EPS:
                     _e = {'code': 'presence_penalty',
                           'name_ar': f"جزاء بصمة تواجد ({n} يوم)",
@@ -1366,7 +1370,7 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
             # أوّلًا (التواجد، ثم البصمة الناقصة، ثم الانصراف، ثم التأخير)
             # ولا يُمسّ أجرُ الوقت الذي لم يُعمل.
             _pen_total = sum(p for _, p in penalties)
-            _pen_cap = _pen_cap_days * daily_rate
+            _pen_cap = _pen_cap_days * daily_rate * _pen_f
             if _pen_cap_days > 0 and _pen_total > _pen_cap + MONEY_EPS:
                 _excess = _pen_total - _pen_cap
                 _order = {'presence_penalty': 0, 'missing_punch_penalty': 1,
@@ -1442,7 +1446,7 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
                 unpaid_fraction = 0.0
                 for i in range(1, int(att['sick_days']) + 1):
                     unpaid_fraction += (1.0 - _tier_pct(sick_tiers, prior + i))
-                sick_ded = round(unpaid_fraction * daily_rate, 3)
+                sick_ded = round(unpaid_fraction * daily_rate * _pen_f, 3)
                 if sick_ded > MONEY_EPS:
                     deductions.append({'code': 'sick_tier_deduction',
                                        'name_ar': f"خصم شرائح الإجازة المرضية ({att['sick_days']} يوم)",
@@ -1588,10 +1592,14 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
                                                                      ('loan', 'tx', 'pen'))
             def _rank(d_):
                 g = ('loan' if d_.get('source') == 'loan' else 'tx' if d_.get('source') == 'tx'
-                     else 'pen' if d_['code'] in ('lateness_deduction', 'early_leave_deduction',
-                                                  'missing_punch_penalty', 'presence_penalty') else None)
+                     else 'pen' if d_['code'] in ('missing_punch_penalty', 'presence_penalty') else None)
                 return _ord.index(g) if g in _ord else 3
-            for d_ in sorted(deductions, key=_rank):
+            # خصومات الوقت (غياب، بدون راتب، تأخير/انصراف، أيام خارج الخدمة، راحة غير مستحقة، شرائح المرضية)
+            # معناها إن الأجر ده مااستُحقش أصلًا — عمرها ما تترحّل ولا تبقى دين. اللي بيترحّل بس البنود اللي
+            # بتتحصّل: السلف، واليدوي، والجزاءات، وحصة الموظف في التأمينات (بتبقى رصيد عليه).
+            _time = ('absence_deduction', 'unpaid_leave_deduction', 'lateness_deduction', 'early_leave_deduction',
+                     'pre_hire_days', 'post_service_days', 'rest_days_unentitled', 'sick_tier_deduction')
+            for d_ in sorted((x for x in deductions if x['code'] not in _time), key=_rank):
                 if _short <= MONEY_EPS:
                     break
                 _cut = min(_short, d_['amount'])
@@ -1621,6 +1629,10 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
         total_allow = _rnd(sum(a['amount'] for a in allowances))
         total_ded = _rnd(sum(d['amount'] for d in deductions))
         net = _rnd(basic + total_allow - total_ded)
+        # للعرض المحاسبي (الصافي هو هو): الأساسي المستحق عن أيام الخدمة، وخصومات من غير بنود التناسب،
+        # وتكلفة الشركة = الإجمالي المستحق + حصة الشركة في التأمينات.
+        _prorate = _rnd(sum(d_['amount'] for d_ in deductions if d_['code'] in ('pre_hire_days', 'post_service_days')))
+        basic_earned = _rnd(basic - _prorate)
 
         rows.append({'employee_id': emp_id,
                      'employee_number': emp['employee_number'],
@@ -1635,6 +1647,9 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
                      'total_allowances': total_allow,
                      'total_deductions': total_ded, 'net': net,
                      'employer_pifss': _rnd(employer_pifss),
+                     'basic_earned': basic_earned, 'proration': _prorate,
+                     'deductions_ex_proration': _rnd(total_ded - _prorate),
+                     'company_cost': _rnd(basic_earned + total_allow + employer_pifss),
                      'daily_rate': round(daily_rate, 6),
                      'salary_parts': salary_parts,
                      'pay_type': (emp['pay_type'] if 'pay_type' in emp.keys() else None) or 'monthly',
@@ -1644,6 +1659,9 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
         totals['employer_pifss'] += employer_pifss
 
         totals['basic'] += basic
+        totals['basic_earned'] += basic_earned
+        totals['deductions_ex_proration'] += total_ded - _prorate
+        totals['company_cost'] += basic_earned + total_allow + employer_pifss
         totals['allowances'] += total_allow
         totals['deductions'] += total_ded
         totals['net'] += net
@@ -1651,7 +1669,8 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
         totals['actual_hours'] += actual_hours
 
     for k in totals:
-        if k in ('basic', 'allowances', 'deductions', 'net', 'employer_pifss'):
+        if k in ('basic', 'allowances', 'deductions', 'net', 'employer_pifss', 'basic_earned',
+                 'deductions_ex_proration', 'company_cost'):
             totals[k] = _rnd(totals[k])
         else:
             totals[k] = round(totals[k], 2)

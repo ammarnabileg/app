@@ -39,6 +39,7 @@ SECTIONS = [
     ('leave', 'الإجازات'),
     ('deductions', 'الخصومات والسلف'),
     ('insurance', 'التأمينات'),
+    ('accounting', 'الربط المحاسبي (القيد)'),
 ]
 
 _UNEXEC = [('pending_review', 'بانتظار المراجعة (يتجدول بقرار)'), ('court_review', 'حجز قضائي — مراجعة'),
@@ -58,10 +59,13 @@ _R = [
     ('hourly_rate_fixed_hours', 'wage', 'ساعات اليوم لأجر الساعة (لو «ثابت»)', 'number', None, '8', False, False),
     ('salary_day_basis', 'wage', 'الراتب المستخدم في خصم/إضافي اليوم', 'choice',
      [('period_average', 'متوسط راتب الدورة'), ('day', 'الراتب الساري في اليوم نفسه')], 'period_average', False, False),
+    # الافتراضي موحّد على الأجر الشامل زي الغياب (2.45.91): قبل كده التأخير والإضافي والجزاءات كانوا على الأساسي بس.
     ('late_wage_base', 'wage', 'أساس خصم التأخير والانصراف', 'choice',
-     [('basic', 'الأساسي بس'), ('wage', 'الأساسي + البدلات الثابتة')], 'basic', False, False),
+     [('wage', 'الأساسي + البدلات الثابتة'), ('basic', 'الأساسي بس')], 'wage', True, False),
     ('overtime_wage_base', 'wage', 'أساس أجر الإضافي', 'choice',
-     [('basic', 'الأساسي بس'), ('wage', 'الأساسي + البدلات الثابتة')], 'basic', False, False),
+     [('wage', 'الأساسي + البدلات الثابتة'), ('basic', 'الأساسي بس')], 'wage', True, False),
+    ('penalty_wage_base', 'wage', 'أساس جزاء البصمة الناقصة والتواجد وشرائح المرضية', 'choice',
+     [('wage', 'الأساسي + البدلات الثابتة'), ('basic', 'الأساسي بس')], 'wage', True, False),
     ('loan_cap_wage_base', 'wage', 'الأجر لحد أقساط السلف', 'choice',
      [('wage', 'الأساسي + البدلات الثابتة'), ('basic', 'الأساسي بس')], 'wage', False, False),
     ('pifss_wage_base', 'wage', 'الأجر الخاضع للتأمينات', 'choice',
@@ -143,6 +147,14 @@ _R = [
     ('item_in_loan_cap', 'deductions', 'البند في أجر حد السلف', 'choice', _ITEM_IN, 'follow', False, False),
     ('loan_deduction_cap_pct', 'deductions', 'حد أقساط السلف (% من الأجر)', 'number', None, '10', True, False),
     # --- التأمينات
+    ('gl_salaries_expense', 'accounting', 'حساب مصروف الرواتب (مدين)', 'text', None, 'مصروف الرواتب والأجور', False, False),
+    ('gl_pifss_expense', 'accounting', 'حساب مصروف التأمينات — حصة الشركة (مدين)', 'text', None, 'مصروف التأمينات الاجتماعية', False, False),
+    ('gl_salaries_payable', 'accounting', 'حساب الرواتب المستحقة — الصافي (دائن)', 'text', None, 'رواتب مستحقة الدفع', False, False),
+    ('gl_pifss_payable', 'accounting', 'حساب التأمينات المستحقة (دائن)', 'text', None, 'التأمينات الاجتماعية المستحقة', False, False),
+    ('gl_employee_loans', 'accounting', 'حساب سلف الموظفين (دائن)', 'text', None, 'سلف الموظفين', False, False),
+    ('gl_penalties_income', 'accounting', 'حساب إيرادات الجزاءات (دائن)', 'text', None, 'إيرادات جزاءات الموظفين', False, False),
+    ('gl_employee_receivables', 'accounting', 'حساب ذمم الموظفين — تأمينات ماتخصمتش (مدين)', 'text', None, 'ذمم موظفين', False, False),
+    ('gl_other_deductions', 'accounting', 'حساب الخصومات الأخرى (حجز/عهدة/استرداد — دائن)', 'text', None, 'خصومات موظفين أخرى', False, False),
     ('pifss_enabled', 'insurance', 'تفعيل التأمينات', 'choice', [('0', 'مقفول'), ('1', 'مفعّل')], '0', True, False),
     ('pifss_subject', 'insurance', 'مين خاضع للتأمينات', 'choice',
      [('kuwaiti', 'الكويتيين (من الجنسية)'), ('all', 'كل الموظفين')], 'kuwaiti', True, False),
@@ -293,6 +305,10 @@ def validate(key, value):
     if not meta:
         raise ValueError('سياسة غير معروفة')
     v = str(value if value is not None else '').strip()
+    if meta['type'] == 'text':
+        if not v or len(v) > 120:
+            raise ValueError(f"«{meta['label']}» نص (لحد 120 حرف)")
+        return v
     if meta['type'] == 'choice':
         if v not in {c for c, _ in meta['choices']}:
             raise ValueError(f"قيمة غير مسموحة لـ «{meta['label']}»")

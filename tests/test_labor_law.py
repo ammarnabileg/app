@@ -185,11 +185,14 @@ def test_pifss_is_deducted_for_kuwaitis_only(env):
     _emp(conn, 2, '2020-01-01', nationality='kuwait')
     _set(conn, pifss_enabled=1)
     kw, eg = _row(pe, conn, 2), _row(pe, conn, 1)
-    assert _item(kw['deductions'], 'social_insurance_emp')['amount'] == pytest.approx(27.3)
+    # الموظف ده مالوش حضور: حصته مابتتخصمش من أجر مااستحقهوش — بتبقى رصيد عليه (unexecuted)، والمجموع هو هو.
+    share = lambda r: ((_item(r['deductions'], 'social_insurance_emp') or {}).get('amount', 0)
+                       + sum(u['remaining'] for u in r.get('unexecuted', []) if u['code'] == 'social_insurance_emp'))
+    assert share(kw) == pytest.approx(27.3)
     assert kw['employer_pifss'] == pytest.approx(29.9)
-    assert _item(eg['deductions'], 'social_insurance_emp') is None and eg['employer_pifss'] == 0
+    assert share(eg) == 0 and eg['employer_pifss'] == 0
     _set(conn, pifss_salary_cap=200)
-    assert _item(_row(pe, conn, 2)['deductions'], 'social_insurance_emp')['amount'] == pytest.approx(21.0)
+    assert share(_row(pe, conn, 2)) == pytest.approx(21.0)
 
 
 def test_pifss_is_off_until_enabled(env):
