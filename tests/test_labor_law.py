@@ -574,14 +574,18 @@ def test_a_compliant_setup_shows_no_banner(web):
 
 
 def test_the_settings_page_saves_the_law_settings(web):
+    """الإعدادات دي اتنقلت لصفحة «سياسات الحضور والرواتب» (بتاريخ سريان)."""
     c, conn, A = web
     body = c.get('/settings').get_data(as_text=True)
-    assert 'حصة الموظف %' in body and '%%' not in body
+    assert 'اتنقلت' in body and '%%' not in body
+    page = c.get('/payroll/policies').get_data(as_text=True)
     for name in ('penalty_monthly_cap_days', 'pifss_enabled', 'pifss_employee_pct',
                  'pifss_employer_pct', 'pifss_salary_cap'):
-        assert f'name="{name}"' in body, name
+        assert f'value="{name}"' in page, name
     from utils.settings_utils import get_salary_settings_v2
-    c.post('/settings/update', data={'penalty_monthly_cap_days': '3', 'pifss_enabled': '1'})
+    for k, v in (('penalty_monthly_cap_days', '3'), ('pifss_enabled', '1')):
+        c.post('/payroll/policies', data={'key': k, 'value': v, 'effective_from': '2000-01-01',
+                                          'scope': 'company', 'note': 'نقل', 'confirm': '1'})
     s = get_salary_settings_v2(conn)
     assert (s['penalty_monthly_cap_days'], s['pifss_enabled']) == ('3', '1')
 

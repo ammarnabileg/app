@@ -3,9 +3,9 @@
 {% block title %}سياسات الحضور والرواتب{% endblock %}
 
 {% block content %}
-{% set SRC = {'legacy': ('صفحة الإعدادات', 'secondary'), 'system': ('افتراضي النظام', 'light text-dark border'),
+{% set SRC = {'legacy': ('القيمة الأساسية', 'secondary'), 'system': ('افتراضي النظام', 'light text-dark border'),
               'company': ('سياسة الشركة', 'primary'), 'group': ('مجموعة', 'info'), 'employee': ('استثناء موظف', 'warning text-dark')} %}
-<div class="container-fluid">
+<div class="container-fluid" data-no-grid>
     <div class="pt-3 pb-2 mb-3 border-bottom">
         <h1 class="h2"><i class="fas fa-sliders-h me-2"></i>سياسات الحضور والرواتب</h1>
         <div class="report-desc">المعادلات في البرنامج، والقيم هنا. كل تغيير له <b>تاريخ سريان</b>: الأيام قبله بالقديم وبعده بالجديد،
@@ -39,8 +39,11 @@
     </div>
     {% endif %}
 
+    <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="أقسام السياسات">
+        {% for sec, sec_label in sections %}<a class="btn btn-sm btn-outline-secondary" href="#sec-{{ sec }}">{{ sec_label }}</a>{% endfor %}
+    </nav>
     {% for sec, sec_label in sections %}
-    <div class="card mb-3">
+    <div class="card mb-3" id="sec-{{ sec }}" style="scroll-margin-top: 1rem">
         <div class="card-header fw-bold">{{ sec_label }}</div>
         <div class="table-responsive">
             <table class="table table-sm align-middle mb-0">
@@ -62,18 +65,24 @@
                             <select name="value" class="form-select form-select-sm" style="max-width:170px">
                                 {% for c, l in it.choices %}<option value="{{ c }}" {{ 'selected' if c == it.value }}>{{ l }}</option>{% endfor %}
                             </select>
+                            {% elif it.type == 'date' %}
+                            <input name="value" type="date" value="{{ it.value }}" class="form-control form-control-sm" style="width:150px">
                             {% elif it.type == 'text' %}
                             <input name="value" type="text" maxlength="120" value="{{ it.value }}" class="form-control form-control-sm" style="width:220px">
                             {% else %}
                             <input name="value" type="number" step="any" min="0" value="{{ it.value }}" class="form-control form-control-sm" style="width:90px">
                             {% endif %}
-                            <input name="effective_from" type="date" value="{{ today }}" class="form-control form-control-sm" style="width:140px" required>
-                            <select name="scope" class="form-select form-select-sm" style="width:110px">
-                                <option value="company">الشركة</option><option value="group">مجموعة</option><option value="employee">موظف (رقم داخلي)</option><option value="leave_kind">نوع إجازة</option><option value="item">بند</option>
-                            </select>
-                            <input name="scope_id" class="form-control form-control-sm" style="width:90px" placeholder="المجموعة/الموظف" list="polGroups">
+                            <input name="effective_from" type="date" value="{{ today }}" class="form-control form-control-sm pol-eff" style="width:140px" required>
+                            <label class="small text-nowrap align-self-center"><input type="checkbox" class="pol-start" onchange="polStart(this)"> من البداية</label>
                             <input name="note" class="form-control form-control-sm" style="width:150px" placeholder="سبب التغيير" required>
                             <button class="btn btn-sm btn-outline-primary">تطبيق</button>
+                            <button type="button" class="btn btn-sm btn-link px-1" onclick="this.nextElementSibling.hidden = !this.nextElementSibling.hidden">لموظف أو فرع؟</button>
+                            <span class="pol-adv" hidden>
+                                <select name="scope" class="form-select form-select-sm" style="width:110px">
+                                    <option value="company">الشركة كلها</option><option value="group">فرع</option><option value="employee">موظف (رقم داخلي)</option>
+                                </select>
+                                <input name="scope_id" class="form-control form-control-sm" style="width:110px" placeholder="الفرع/رقم الموظف" list="polGroups">
+                            </span>
                         </form>
                     </td>
                 </tr>
@@ -211,4 +220,13 @@
         </div>
     </div>
 </div>
+<script>
+// «من البداية»: القيمة تسري على كل الأيام (بدل صفحة الإعدادات القديمة).
+function polStart(cb) {
+    const eff = cb.closest('form').querySelector('.pol-eff');
+    if (cb.checked) { eff.dataset.prev = eff.value; eff.value = '2000-01-01'; eff.readOnly = true; }
+    else { eff.value = eff.dataset.prev || eff.value; eff.readOnly = false; }
+}
+</script>
+<style>.pol-adv:not([hidden]) { display: inline-flex; gap: .25rem; flex-wrap: wrap; }</style>
 {% endblock %}

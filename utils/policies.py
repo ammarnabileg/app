@@ -85,12 +85,17 @@ _R = [
     ('missing_punch_penalty_3', 'attendance', 'البصمة الناقصة — من التالتة (يوم لكل مرة)', 'number', None, '1.0', False, False),
     ('presence_missing_policy', 'attendance', 'سياسة بصمة التواجد', 'choice',
      [('warning', 'إنذار'), ('deduct_fraction', 'جزء من يوم'), ('penalty_tiered', 'متدرج')], 'warning', False, False),
+    ('presence_penalty_day_fraction', 'attendance', 'جزاء التواجد — جزء اليوم لكل مرة (لو «جزء من يوم»)', 'number', None, '0.25', False, False),
+    ('presence_penalty_1', 'attendance', 'جزاء التواجد — أول مرة (يوم، لو متدرج)', 'number', None, '0', False, False),
+    ('presence_penalty_2', 'attendance', 'جزاء التواجد — تاني مرة (يوم)', 'number', None, '0.25', False, False),
+    ('presence_penalty_3', 'attendance', 'جزاء التواجد — من التالتة (يوم لكل مرة)', 'number', None, '0.5', False, False),
     ('presence_penalty_monthly_cap_days', 'attendance', 'حد جزاء التواجد في الشهر (يوم)', 'number', None, '5', False, False),
     # --- التأخير (يوم بيوم)
     ('grace_late_minutes', 'late', 'سماح التأخير (دقيقة)', 'number', None, '10', False, True),
     ('late_arrival_policy', 'late', 'سياسة التأخير', 'choice',
      [('actual_time', 'بالدقيقة'), ('quarter_day', 'ربع يوم'), ('half_day', 'نص يوم'),
       ('full_day', 'يوم كامل'), ('warning', 'إنذار')], 'actual_time', False, True),
+    ('grace_early_minutes', 'late', 'سماح الدخول بدري (قديم — بيستخدم لو سماح الانصراف فاضي)', 'number', None, '5', False, True),
     ('early_departure_grace_minutes', 'late', 'سماح الانصراف بدري (دقيقة)', 'number', None, '5', False, True),
     ('early_departure_policy', 'late', 'سياسة الانصراف بدري', 'choice',
      [('actual_time', 'بالدقيقة'), ('quarter_day', 'ربع يوم'), ('half_day', 'نص يوم'),
@@ -129,7 +134,11 @@ _R = [
      [('keep_leave', 'اليوم يفضل إجازة (والساعات بتتسجل)'), ('count_as_work', 'اليوم يتحسب شغل، مش إجازة')],
      'keep_leave', False, True),
     ('sick_tier_year_basis', 'leave', 'سنة شرائح المرضية', 'choice',
-     [('calendar', 'السنة الميلادية'), ('service', 'سنة الخدمة')], 'calendar', True, False),
+     [('calendar', 'السنة الميلادية'), ('hire', 'سنة الخدمة (من تاريخ التعيين)')], 'calendar', True, False),
+    ('leave_earned_per_month', 'leave', 'أيام الإجازة السنوية المكتسبة في الشهر', 'number', None, '2.5', True, False),
+    ('leave_migration_cutoff_date', 'leave', 'تاريخ ترحيل أرصدة الإجازات (اختياري)', 'date', None, '', False, False),
+    ('hourly_perm_max_hours_per_day', 'leave', 'أقصى ساعات استئذان في اليوم', 'number', None, '2', False, False),
+    ('hourly_perm_max_days_per_month', 'leave', 'أقصى أيام استئذان في الشهر', 'number', None, '4', False, False),
     # --- الخصومات
     ('net_floor_order', 'deductions', 'أولوية الترحيل لما الصافي مايكفيش', 'choice',
      [('loans_tx_penalties', 'السلف ← البنود اليدوية ← الجزاءات'), ('penalties_tx_loans', 'الجزاءات ← البنود اليدوية ← السلف'),
@@ -226,7 +235,7 @@ class Policies:
         ensure_schema(conn)
         if legacy is None:
             from utils.settings_utils import get_salary_settings_v2
-            legacy = get_salary_settings_v2(conn) or {}
+            legacy = get_salary_settings_v2(conn, with_policies=False) or {}
         self.legacy = dict(legacy)
         self.rows = {}
         for r in conn.execute('''SELECT key, value, scope, scope_id, effective_from, id FROM payroll_policies
@@ -313,6 +322,13 @@ def validate(key, value):
     if not meta:
         raise ValueError('سياسة غير معروفة')
     v = str(value if value is not None else '').strip()
+    if meta['type'] == 'date':
+        if not v:
+            return ''
+        try:
+            return datetime.strptime(v[:10], '%Y-%m-%d').date().isoformat()
+        except ValueError:
+            raise ValueError(f"«{meta['label']}» تاريخ (سنة-شهر-يوم)")
     if meta['type'] == 'text':
         if not v or len(v) > 120:
             raise ValueError(f"«{meta['label']}» نص (لحد 120 حرف)")
@@ -544,3 +560,18 @@ def end_pifss_fund(conn, fund_id, effective_to):
     ensure_schema(conn)
     to = datetime.strptime(str(effective_to)[:10], '%Y-%m-%d').date().isoformat()
     conn.execute('UPDATE pifss_funds SET effective_to = ? WHERE id = ?', (to, int(fund_id)))
+
+
+def overlay_today(conn, sal):
+    """القيم السارية النهارده على مستوى الشركة فوق الإعدادات — للشاشات اللي بتقرا الإعداد مرة واحدة
+    (رصيد الإجازات، حدود الاستئذان…). محرك الرواتب مابيستخدمهاش: بيسأل عن كل يوم بقيمته."""
+    try:
+        P = Policies(conn, legacy=dict(sal))
+    except Exception:
+        return sal
+    out = dict(sal)
+    for k in P.rows:
+        v, src, _ = P.resolve(k)
+        if src == 'company':
+            out[k] = v
+    return out

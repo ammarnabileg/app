@@ -297,5 +297,5 @@ def test_overtime_net_of_late_is_optional(web):
     # التأخير أكتر من الإضافي: صفر، مش بالسالب
     _punch(conn, 1, (sun + timedelta(days=2)).isoformat(), '10:00', '17:00')
     assert pe.compute_month_metrics(conn, MONTH, YEAR)[1]['ot_weekday_mins'] == 120
-    page = c.get('/settings').get_data(as_text=True)
+    page = c.get('/payroll/policies').get_data(as_text=True)
     assert 'overtime_net_of_late' in page

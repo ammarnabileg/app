@@ -406,7 +406,7 @@ def compute_month_metrics(conn, month, year, employees=None, day_sink=None, peri
 
     if employees is None:
         employees = fetch_payroll_employees(conn, period=(p_start, p_end))
-    sal = get_salary_settings_v2(conn)
+    sal = get_salary_settings_v2(conn, with_policies=False)
     from utils.policies import load as _load_policies
     _P = _load_policies(conn, sal)          # سياسات بتاريخ سريان: لكل يوم قيمته (utils/policies)
     _WO = _WeeklyOff(conn, _P.get('default_weekly_off', day=p_end))
@@ -1071,7 +1071,7 @@ def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
 
     p_start, p_end = period or resolve_period(conn, month, year)
     employees = fetch_payroll_employees(conn, period=(p_start, p_end))
-    sal = get_salary_settings_v2(conn)
+    sal = get_salary_settings_v2(conn, with_policies=False)
     from utils.policies import load as _load_policies
     _P = _load_policies(conn, sal)
     # قيم الفلوس (القاسم، المعاملات، السقوف، التأمينات): الساري آخر يوم في الدورة — للموظف لو ليه استثناء.
@@ -2221,7 +2221,7 @@ def compute_employee_days(conn, employee_id, month, year, raw_ot=False):
     emp = rows[0] if rows else None
     if not emp:
         return None
-    sal = get_salary_settings_v2(conn)
+    sal = get_salary_settings_v2(conn, with_policies=False)
 
     p_start, p_end = resolve_period(conn, month, year)
     start_iso, end_iso = p_start.isoformat(), p_end.isoformat()

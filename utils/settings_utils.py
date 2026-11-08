@@ -55,7 +55,7 @@ def get_currency_settings(conn):
             'name': 'دينار كويتي'
         }
 
-def get_salary_settings_v2(conn):
+def get_salary_settings_v2(conn, with_policies=True):
     """جلب إعدادات الراتب المحسنة من قاعدة البيانات"""
     try:
         settings = conn.execute('''
@@ -110,7 +110,14 @@ def get_salary_settings_v2(conn):
         for key, default_value in default_settings.items():
             if key not in settings_dict:
                 settings_dict[key] = default_value
-        
+        # سياسات الشركة السارية النهارده (utils/policies) — الإعدادات اتنقلت لصفحة السياسات. محرك الرواتب
+        # بيطلب with_policies=False ويسأل عن كل يوم بقيمته، عشان الأيام اللي قبل تاريخ السياسة تفضل على القديم.
+        if with_policies:
+            try:
+                from utils.policies import overlay_today
+                settings_dict = overlay_today(conn, settings_dict)
+            except Exception:
+                pass
         return settings_dict
         
     except Exception as e:
