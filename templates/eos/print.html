@@ -103,6 +103,9 @@
             <td class="n pos">{{ '%.3f'|format(r.leave_amount or 0) }}</td></tr>
         <tr><td class="neg">{{ _('x.eosp_loans') }}</td>
             <td class="n neg">− {{ '%.3f'|format(r.loans_deducted or 0) }}</td></tr>
+        {% if c and c.balances_total %}<tr><td class="neg">أرصدة مستحقة على الموظف ({% for b in c.balances %}{{ b.name }}{% if not loop.last %}، {% endif %}{% endfor %})</td>
+            <td class="n neg">− {{ '%.3f'|format(c.balances_total) }}</td></tr>{% endif %}
+        {% if c and c.balances_review %}<tr><td colspan="2" class="small">محتاج قرار ومااتخصمش: {% for b in c.balances_review %}{{ b.name }} {{ '%.3f'|format(b.remaining) }}{% if not loop.last %}، {% endif %}{% endfor %}</td></tr>{% endif %}
         {% if c.notice_amount %}
         <tr><td class="{{ 'pos' if c.notice_amount > 0 else 'neg' }}">{{ _('x.eosp_notice') }} ({{ c.notice_short_days }} {{ _('x.day_unit_pl') }})</td>
             <td class="n {{ 'pos' if c.notice_amount > 0 else 'neg' }}">{{ '%.3f'|format(c.notice_amount) }}</td></tr>

@@ -181,7 +181,20 @@ def compute_kuwait_eos(conn, employee_id, termination_date, reason,
                                              waived=notice_waived,
                                              in_probation=probation)
 
-    net = gratuity + leave_amount - loans_total + notice_amt
+    # الأرصدة المفتوحة (utils/deduction_balances): الدين المستحق (استرداد صرف زائد، تأمينات مرحّلة…)
+    # بيتخصم من التصفية؛ والمحتاج قرار (جزاء إداري، حجز قضائي) بيظهر للمراجعة ومابيتخصمش لوحده.
+    from utils import deduction_balances as _DB
+    balances, balances_review, balances_total = [], [], 0.0
+    for b in _DB.listing(conn, 'open', employee_id):
+        item = {'balance_id': b['id'], 'code': b['code'], 'name': b['name'], 'remaining': round(float(b['remaining'] or 0), 3),
+                'status': b['status']}
+        if b['status'] == 'pending_review':
+            balances.append(item)
+            balances_total += item['remaining']
+        else:
+            balances_review.append(item)
+
+    net = gratuity + leave_amount - loans_total - balances_total + notice_amt
     return {'employee_id': employee_id,
             'wage_lines': wage_lines,
             'monthly_wage': round(wage, 3),
@@ -206,6 +219,9 @@ def compute_kuwait_eos(conn, employee_id, termination_date, reason,
             'leave_amount': round(leave_amount, 3),
             'loans': loans,
             'loans_total': round(loans_total, 3),
+            'balances': balances,
+            'balances_total': round(balances_total, 3),
+            'balances_review': balances_review,
             'in_probation': probation,
             'notice_served_days': notice_served_days,
             'notice_short_days': notice_short,
@@ -295,6 +311,10 @@ def terminate_employee():
                           session.get('user_id')))
             conn.execute("UPDATE employee_loans SET status = 'settled' "
                          "WHERE id = ?", (ln['loan_id'],))
+        for b in calc.get('balances', []):
+            conn.execute("""UPDATE payroll_deduction_balances SET status = 'settled_eos', decided_by = ?,
+                            decided_at = CURRENT_TIMESTAMP, note = TRIM(COALESCE(note, '') || ' [اتخصم من التصفية #' || ? || ']')
+                            WHERE id = ?""", (session.get('user_id'), cur.lastrowid, b['balance_id']))
         conn.execute("UPDATE employees SET is_active = 0, "
                      "end_of_service_date = ? WHERE id = ?",
                      (termination_date, employee_id))

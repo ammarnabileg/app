@@ -41,6 +41,10 @@ def build(conn, rows, day=None):
                 a -= pp
             if c in TIME:
                 time_d += a
+            elif c in PIFSS and d.get('source') == 'tx':
+                # متأخرات حصة الموظف (رصيد اتجدول): الالتزام للمؤسسة اتسجل وقت الترحيل، فالتحصيل بيقفل
+                # الذمة على الموظف — مش التزام تأمينات جديد.
+                s['recv'] += a
             elif c in PIFSS:
                 s['pifss_emp'] += a
             elif c in LOANS:

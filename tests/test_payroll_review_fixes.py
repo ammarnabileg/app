@@ -201,3 +201,61 @@ def test_locked_month_shows_saved_numbers_and_ledger_posts_once_and_reverses(web
     pe.post_to_ledger(conn, MONTH, YEAR, 1)
     assert _row(pe, conn)['net'] > saved, 'بعد الحفظ والقفل التاني: الرقم الجديد'
     assert pe.verify_ledger(conn)[0]
+
+
+def test_scheduled_pifss_arrears_close_the_receivable_not_a_new_liability(web):
+    c, conn, A, pe = web
+    from utils import payroll_journal as J
+    row = {'basic': 100, 'total_allowances': 0, 'net': 70, 'employer_pifss': 0, 'unexecuted': [],
+           'deductions': [{'code': 'social_insurance_emp', 'amount': 20, 'source': 'computed'},
+                          {'code': 'social_insurance_emp', 'amount': 10, 'source': 'tx'}]}
+    j = J.build(conn, [row])
+    acc = {l['account']: l for l in j['lines']}
+    from utils.policies import load
+    P = load(conn)
+    assert acc[P.get('gl_pifss_payable')]['credit'] == pytest.approx(20)
+    assert acc[P.get('gl_employee_receivables')]['credit'] == pytest.approx(10)
+    assert j['balanced']
+
+
+def test_final_settlement_deducts_open_debt_balances(web):
+    c, conn, A, pe = web
+    from tests.test_deduction_balances import _approve, _work, _tx
+    from utils import deduction_balances as DB
+    from routes.eos_routes import compute_kuwait_eos
+    _pol(conn, 'debt_cap_includes_overpayment', '0')
+    _work(conn, pe)
+    _tx(conn, 1, 'overpayment_recovery', 300)
+    _approve(conn, pe)
+    conn.commit()
+    open_ = [b for b in DB.listing(conn, 'open', 1) if b['status'] == 'pending_review']
+    assert open_
+    ps, pend = pe.resolve_period(conn, MONTH, YEAR)
+    calc = compute_kuwait_eos(conn, 1, (pend + timedelta(days=5)).isoformat(), 'resignation')
+    assert calc['balances_total'] == pytest.approx(sum(b['remaining'] for b in open_), abs=0.001)
+    base = compute_kuwait_eos.__wrapped__ if hasattr(compute_kuwait_eos, '__wrapped__') else None
+    assert calc['net'] == pytest.approx(calc['gratuity'] + calc['leave_amount'] - calc['loans_total']
+                                        - calc['balances_total'] + calc['notice_amount'], abs=0.01)
+
+
+def test_explanation_shows_the_wage_the_deduction_actually_used(web):
+    c, conn, A, pe = web
+    import re
+    from tests.test_policies_deductions import _item
+    _item(conn, 1, 'housing', 120)                                    # الأجر 260 + 120
+    ps, pend = pe.resolve_period(conn, MONTH, YEAR)
+    d, first = ps, True
+    while d <= pend:
+        if d.isoweekday() not in (5, 6):
+            if first:
+                _punch(conn, 1, d.isoformat(), '08:00', None) if False else None
+                first = False                                          # أول يوم شغل: غياب
+            else:
+                _punch(conn, 1, d.isoformat(), '08:00', '16:00')
+        d += timedelta(days=1)
+    conn.commit()
+    r = _row(pe, conn)
+    ab = next(x for x in r['deductions'] if x['code'] == 'absence_deduction')
+    shown = float(re.search(r'أجر يوم ([0-9.]+)', ab['explain'][0]).group(1))
+    assert shown * ab['days'] == pytest.approx(ab['amount'] + float(ab.get('deferred') or 0), abs=0.01)
+    assert shown == pytest.approx(380 / 26, abs=0.002), 'الأساسي + البدلات، مش الأساسي بس'

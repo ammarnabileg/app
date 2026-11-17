@@ -1014,18 +1014,30 @@ def policy_source(P, key, emp, day):
 
 
 def _explain_items(allowances, deductions, P, emp, day, basic, daily_rate, day_wage, att, ot_detail,
-                   late_f, ot_f, basis, custom_div, sal):
+                   late_f, ot_f, basis, custom_div, sal, pen_f=1.0):
     """«كيف اتحسبت؟» لكل بند محسوب: المعادلة بالأرقام، والسياسات اللي اتطبقت ومصدرها وتاريخها."""
     div = {'26': '26', '30': '30', 'working': 'أيام الجدول', 'custom': f'{custom_div:g}'}.get(basis, basis)
     rate = f"الأجر اليومي {daily_rate:.3f} = الأساسي {basic:.3f} ÷ {div}"
     src = lambda k: policy_source(P, k, emp, day)
+    # الأجر المكتوب هو اللي اتحسب بيه البند فعلًا (من مبلغه وأيامه)، مش حساب تاني — عشان التفسير
+    # مايقولش رقم والخصم بيقول رقم تاني.
+    def _per(d):
+        n = float(d.get('days') or 0)
+        a = float(d.get('amount') or 0) + float(d.get('deferred') or 0) + float(d.get('capped_by_law') or 0)
+        return a / n if n else day_wage
+    def _base_note(f):
+        return (f" = الأجر اليومي {daily_rate:.3f} × {f:.4f} (الأساسي + البدلات الداخلة ÷ الأساسي)"
+                if abs(f - 1) > 1e-9 else '')
     for d in deductions + allowances:
         c, ex = d.get('code'), None
         if c == 'absence_deduction':
-            ex = [f"{d.get('days', att.get('absent_days', 0))} يوم × أجر يوم {day_wage:.3f}", rate,
+            _p = _per(d)
+            ex = [f"{d.get('days', att.get('absent_days', 0))} يوم × أجر يوم {_p:.3f}" + _base_note(_p / daily_rate if daily_rate else 1), rate,
                   src('absence_deduction_base'), src('daily_rate_basis'), src('salary_day_basis')]
         elif c == 'unpaid_leave_deduction':
-            ex = [f"{d.get('days')} يوم × أجر يوم {day_wage:.3f}", rate, src('absence_deduction_base')]
+            _p = _per(d)
+            ex = [f"{d.get('days')} يوم × أجر يوم {_p:.3f}" + _base_note(_p / daily_rate if daily_rate else 1), rate,
+                  src('absence_deduction_base')]
         elif c in ('lateness_deduction', 'early_leave_deduction'):
             late = c == 'lateness_deduction'
             ex = [f"{att.get('late_mins' if late else 'early_mins', 0)} دقيقة ÷ 60 × أجر ساعة كل يوم (الأجر اليومي ÷ ساعات شفت اليوم)"
@@ -1036,7 +1048,8 @@ def _explain_items(allowances, deductions, P, emp, day, basic, daily_rate, day_w
             if d.get('capped_by_law'):
                 ex.append(f"اتخفض {d['capped_by_law']:.3f} بسقف الجزاءات — " + src('penalty_monthly_cap_days'))
         elif c == 'missing_punch_penalty':
-            ex = [f"{d.get('days')} يوم ناقص البصمة ← أيام خصم حسب السياسة × الأجر اليومي {daily_rate:.3f}",
+            ex = [f"{d.get('days')} يوم ناقص البصمة ← أيام خصم حسب السياسة × أجر يوم {daily_rate * pen_f:.3f}"
+                  + _base_note(pen_f), src('penalty_wage_base'),
                   src('missing_punch_policy'), src('missing_punch_penalty_1'), src('missing_punch_penalty_2'),
                   src('missing_punch_penalty_3')]
         elif c == 'overtime' and ot_detail:
@@ -1054,7 +1067,7 @@ def _explain_items(allowances, deductions, P, emp, day, basic, daily_rate, day_w
             ex = ['قسط السلفة الشهري' + (f" — اتأجل منه {d['deferred']:.3f} بحد السلف" if d.get('deferred') else ''),
                   src('loan_deduction_cap_pct'), src('loan_cap_wage_base')]
         elif c in ('pre_hire_days', 'post_service_days'):
-            ex = [f"{d.get('days')} يوم × الأجر اليومي {daily_rate:.3f}", rate]
+            ex = [f"{d.get('days')} يوم × أجر يوم {_per(d):.3f}", rate, src('proration_basis')]
         if ex:
             if d.get('deferred') and c != 'loan_installment':
                 ex.append(f"اترحّل منه {d['deferred']:.3f} (الصافي مايكفيش) — " + src('net_floor_order'))
@@ -1766,7 +1779,8 @@ def _compute_monthly_payroll_live(conn, month, year, day_sink=None, period=None)
 
         _explain_items(allowances, deductions, _P, emp, p_end, basic, daily_rate,
                        locals().get('_day_wage', daily_rate), att if 'att' in locals() else {},
-                       ot_detail, locals().get('_late_f', 1.0), locals().get('_ot_f', 1.0), _basis, _custom_div, sal_e)
+                       ot_detail, locals().get('_late_f', 1.0), locals().get('_ot_f', 1.0), _basis, _custom_div, sal_e,
+                       pen_f=locals().get('_pen_f', 1.0))
         for _it in allowances:
             _it['amount'] = _rnd(_it['amount'])
         if ot_detail:

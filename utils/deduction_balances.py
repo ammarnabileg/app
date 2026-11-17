@@ -66,6 +66,7 @@ STATUS_LABELS = {
     'scheduled': 'اتجدول',
     'waived': 'اتسقط',
     'reversed': 'اتعكس (الشهر اتفتح)',
+    'settled_eos': 'اتخصم من التصفية النهائية',
 }
 REASON_LABELS = {'net_floor': 'الصافي مايكفيش', 'penalty_cap': 'سقف الجزاءات', 'loan_cap': 'حد خصم السلف',
                  'debt_cap': 'حد خصم الديون (م 59)'}
