@@ -313,3 +313,13 @@ def test_manual_publish_keeps_the_payslip_hidden_until_published(web):
     pe.unlock_run(conn, MONTH, YEAR, 1, 'تصحيح أرقام الشهر')
     conn.commit()
     assert 'اتسحبت' in p.get(f'/portal/payslip?month={MONTH}&year={YEAR}').get_data(as_text=True)
+
+
+def test_a_single_evening_punch_is_a_missing_check_in_not_nine_hours_late(web):
+    c, conn, A, pe = web
+    day = _sun(conn, pe)
+    _punch(conn, 1, day.isoformat(), '17:00')
+    m = pe.compute_month_metrics(conn, MONTH, YEAR)[1]
+    assert m['partial_days'] == 1 and m['late_mins'] == 0
+    d = next(x for x in pe.compute_employee_days(conn, 1, MONTH, YEAR)['days'] if x['date'] == day.isoformat())
+    assert not d.get('late_mins')

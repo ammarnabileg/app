@@ -186,6 +186,13 @@ def _charged_late_early(first_t, last_t, emp, sal):
     early_to = sh_end - (grace_early if str(sal.get('early_count_from', 'shift_end')) == 'grace_end' else 0)
     if first_t:
         fin = _t2m(first_t, '00:00')
+        # بصمة واحدة بعد نص الشفت = بصمة انصراف والدخول هو الناقص — مش «دخول متأخر 9 ساعات».
+        # عقوبتها «البصمة الناقصة» لوحدها، من غير تأخير فوقها.
+        _end = sh_end + (24 * 60 if sh_end <= sh_start else 0)
+        _fin = fin + (24 * 60 if sh_end <= sh_start and fin < sh_start - 6 * 60 else 0)
+        if not last_t and _fin >= (sh_start + _end) / 2:
+            first_t = None
+    if first_t:
         if fin > sh_start + grace_late:
             late = convert(fin - late_from, pol_late)
     if last_t:
