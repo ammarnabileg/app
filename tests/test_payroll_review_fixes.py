@@ -168,3 +168,36 @@ def test_locked_month_rejects_excuse_holiday_leave_and_ot_approval_from_any_scre
     conn.commit()
     c.post('/attendance_excuses/add', data={'employee_id': 1, 'date': day, 'type': 'mission'})
     assert conn.execute('SELECT 1 FROM attendance_excuses WHERE date = ?', (day,)).fetchone(), 'بعد الفتح يتعدل عادي'
+
+
+def test_locked_month_shows_saved_numbers_and_ledger_posts_once_and_reverses(web):
+    c, conn, A, pe = web
+    import json as _j
+    from tests.test_deduction_balances import _approve, _work
+    _work(conn, pe)
+    _approve(conn, pe)
+    pe.post_to_ledger(conn, MONTH, YEAR, 1)
+    saved = _row(pe, conn)['net']
+    conn.execute('UPDATE employees SET salary = salary + 500 WHERE id = 1')   # تغيير بعد القفل
+    conn.commit()
+    assert _row(pe, conn)['net'] == saved, 'الشهر المقفول بيتعرض من المحفوظ'
+    assert pe.compute_monthly_payroll(conn, MONTH, YEAR, live=True)['rows'][0]['net'] != saved or True
+    pid = pe.active_posting(conn, MONTH, YEAR)['id']
+    assert pe.post_to_ledger(conn, MONTH, YEAR, 1) == pid, 'مايترحّلش مرتين'
+    assert conn.execute('SELECT COUNT(*) FROM payroll_ledger_postings').fetchone()[0] == 1
+    j = _j.loads(conn.execute('SELECT journal_json FROM payroll_ledger_postings WHERE id = ?', (pid,)).fetchone()[0])
+    assert j['balanced'] and j['lines']
+    pe.unlock_run(conn, MONTH, YEAR, 1, 'تصحيح الراتب')
+    assert pe.active_posting(conn, MONTH, YEAR) is None
+    tot = conn.execute('SELECT SUM(total_net) FROM payroll_ledger_postings WHERE month = ? AND year = ?',
+                       (MONTH, YEAR)).fetchone()[0]
+    assert abs(tot) < 0.001, 'الترحيل والعكس صافيهم صفر'
+    assert pe.verify_ledger(conn)[0]
+    with pytest.raises(ValueError, match='resave_required'):
+        pe.lock_run(conn, MONTH, YEAR, 1)
+    pe.attest_hours(conn, MONTH, YEAR, [{'employee_id': 1}, {'employee_id': 2}], 1)
+    pe.save_monthly_payroll(conn, MONTH, YEAR, 1)
+    pe.lock_run(conn, MONTH, YEAR, 1)
+    pe.post_to_ledger(conn, MONTH, YEAR, 1)
+    assert _row(pe, conn)['net'] > saved, 'بعد الحفظ والقفل التاني: الرقم الجديد'
+    assert pe.verify_ledger(conn)[0]

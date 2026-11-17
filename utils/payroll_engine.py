@@ -1074,7 +1074,31 @@ def _day_units(mins, live, mins_key, w_key, hpd_now):
     return mins / 60.0 / (hpd_now or 8.0)
 
 
-def compute_monthly_payroll(conn, month, year, day_sink=None, period=None):
+def compute_monthly_payroll(conn, month, year, day_sink=None, period=None, live=False):
+    """الشهر المعتمد (المقفول) بيرجع **المحفوظ** وقت الحفظ (payroll_runs.frozen_json) — نفس اللي
+    في القسيمة وملف البنك — مش حساب جديد من بيانات اتغيرت بعدها. `live=True` (أو day_sink/period)
+    = حساب من البيانات الحالية."""
+    if not live and day_sink is None and period is None:
+        _fz = frozen_payroll(conn, month, year)
+        if _fz is not None:
+            return _fz
+    return _compute_monthly_payroll_live(conn, month, year, day_sink=day_sink, period=period)
+
+
+def frozen_payroll(conn, month, year):
+    try:
+        r = conn.execute("SELECT status, frozen_json FROM payroll_runs WHERE month = ? AND year = ?",
+                         (int(month), int(year))).fetchone()
+    except Exception:
+        return None
+    if not r or r['status'] != 'approved' or not r['frozen_json']:
+        return None
+    d = json.loads(r['frozen_json'])
+    d['frozen'] = True
+    return d
+
+
+def _compute_monthly_payroll_live(conn, month, year, day_sink=None, period=None):
     """
     Returns {month, year, rows, totals, hours_approval:{approved, stale, total}}.
     Hours shown for an APPROVED employee come from the attested snapshot;
@@ -1907,6 +1931,9 @@ def save_monthly_payroll(conn, month, year, user_id):
                      t['deductions'], t['net'],
                      data['period']['start'], data['period']['end'], user_id))
         run_id = cur.lastrowid
+    # نسخة الكشف كاملة زي ما اتحفظ: الشهر المعتمد بيتعرض منها في كل الصفحات (compute_monthly_payroll).
+    cur.execute('UPDATE payroll_runs SET frozen_json = ?, needs_resave = 0 WHERE id = ?',
+                (json.dumps(data, default=str), run_id))
 
     for row in data['rows']:
         cur.execute('''INSERT INTO payroll_run_lines
@@ -2000,6 +2027,10 @@ def post_to_ledger(conn, month, year, user_id, note=None):
                        (int(month), int(year))).fetchone()
     if not run or run['status'] != 'approved':
         raise ValueError('post_requires_locked_run')
+    # ترحيل واحد ساري للشهر: لو اترحّل ومااتعكسش، مايترحّلش تاني (الرواتب المستحقة ماتتضاعفش).
+    act = active_posting(conn, month, year)
+    if act:
+        return act['id']
     lines = conn.execute(
         """SELECT l.*, e.employee_number, e.name, e.arabic_name
            FROM payroll_run_lines l
@@ -2046,8 +2077,64 @@ def post_to_ledger(conn, month, year, user_id, note=None):
                (posting_id, employee_id, employee_number, name, arabic_name,
                 basic, total_allowances, total_deductions, net, details_json, line_hash)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""", (pid,) + r)
+    # القيد المحاسبي نفسه (الحسابات والمدين والدائن) بيتحفظ مع الترحيل — من نفس الكشف المحفوظ.
+    try:
+        from utils.payroll_journal import build as _jb
+        fz = frozen_payroll(conn, month, year)
+        if fz:
+            conn.execute('UPDATE payroll_ledger_postings SET journal_json = ? WHERE id = ?',
+                         (json.dumps(_jb(conn, fz['rows'], run['period_end']), ensure_ascii=False), pid))
+    except Exception:
+        pass
     conn.commit()
     return pid
+
+
+def active_posting(conn, month, year):
+    """آخر ترحيل للشهر لسه ماتعكسش (أو None)."""
+    for p in conn.execute('SELECT * FROM payroll_ledger_postings WHERE month = ? AND year = ? ORDER BY id DESC',
+                          (int(month), int(year))).fetchall():
+        if p['reverses_id']:
+            return None                     # آخر حركة عكس → مفيش ترحيل ساري
+        return p
+    return None
+
+
+def reverse_posting(conn, month, year, user_id, reason=''):
+    """فتح الشهر: قيد عكسي في نفس السلسلة (بالسالب)، مش مسح — والدفتر يفضل متحقق منه."""
+    p = active_posting(conn, month, year)
+    if not p:
+        return None
+    prev = conn.execute('SELECT chain_hash FROM payroll_ledger_postings ORDER BY id DESC LIMIT 1').fetchone()
+    prev_hash = prev['chain_hash'] if prev else ''
+    neg = lambda v: (-float(v or 0)) + 0.0          # + 0.0: مايطلعش -0.0 فيبوّظ الهاش
+    note = f"عكس ترحيل #{p['id']}: {reason}".strip()
+    line_rows, hashes = [], []
+    for l in conn.execute('SELECT * FROM payroll_ledger_lines WHERE posting_id = ? ORDER BY id', (p['id'],)).fetchall():
+        payload = _canon({'emp': l['employee_id'], 'no': l['employee_number'], 'basic': neg(l['basic']),
+                          'allow': neg(l['total_allowances']), 'ded': neg(l['total_deductions']),
+                          'net': neg(l['net']), 'details': l['details_json']})
+        h = _sha(payload)
+        hashes.append(h)
+        line_rows.append((l['employee_id'], l['employee_number'], l['name'], l['arabic_name'], neg(l['basic']),
+                          neg(l['total_allowances']), neg(l['total_deductions']), neg(l['net']), l['details_json'], h))
+    entry = _canon({'m': p['month'], 'y': p['year'], 'ps': p['period_start'], 'pe': p['period_end'],
+                    'n': p['employees_count'], 'basic': neg(p['total_basic']), 'allow': neg(p['total_allowances']),
+                    'ded': neg(p['total_deductions']), 'net': neg(p['total_net']), 'lines': hashes, 'note': note})
+    eh = _sha(entry)
+    cur = conn.execute("""INSERT INTO payroll_ledger_postings
+           (month, year, period_start, period_end, run_id, note, employees_count, total_basic, total_allowances,
+            total_deductions, total_net, entry_hash, prev_hash, chain_hash, posted_by, reverses_id)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (p['month'], p['year'], p['period_start'], p['period_end'], p['run_id'], note, p['employees_count'],
+         neg(p['total_basic']), neg(p['total_allowances']), neg(p['total_deductions']), neg(p['total_net']),
+         eh, prev_hash, _sha(prev_hash + eh), user_id, p['id']))
+    rid = cur.lastrowid
+    for r in line_rows:
+        conn.execute("""INSERT INTO payroll_ledger_lines (posting_id, employee_id, employee_number, name, arabic_name,
+                        basic, total_allowances, total_deductions, net, details_json, line_hash)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""", (rid,) + r)
+    return rid
 
 
 def verify_ledger(conn):
@@ -2086,6 +2173,9 @@ def lock_run(conn, month, year, user_id):
         raise ValueError('run_not_found')
     if run['status'] == 'approved':
         raise RunLockedError(run)
+    # اتفتح بعد آخر حفظ؟ لازم يتحفظ تاني (بالتصحيح) قبل القفل — وإلا هيتقفل على الأرقام القديمة.
+    if 'needs_resave' in run.keys() and run['needs_resave']:
+        raise ValueError('resave_required')
     conn.execute("""UPDATE payroll_runs
                     SET status = 'approved', approved_by = ?, approved_at = CURRENT_TIMESTAMP
                     WHERE id = ?""", (user_id, run['id']))
@@ -2118,12 +2208,13 @@ def unlock_run(conn, month, year, user_id, reason):
         raise ValueError('not_locked')
     conn.execute("""UPDATE payroll_runs
                     SET status = 'saved', unlocked_by = ?, unlocked_at = CURRENT_TIMESTAMP,
-                        unlock_reason = ?
+                        unlock_reason = ?, needs_resave = 1
                     WHERE id = ?""", (user_id, reason, run['id']))
     from utils.deduction_balances import reverse_for_run
     reverse_for_run(conn, run['id'], user_id, reason)
     from utils import penalty_fund
     penalty_fund.reverse_for_run(conn, run['id'], user_id, reason)
+    reverse_posting(conn, month, year, user_id, reason)
     return run['id']
 
 

@@ -51,6 +51,9 @@ def test_the_uncovered_part_becomes_a_balance_on_approval_only(web):
     # فتح الشهر: عكس واضح، واعتماد تاني = رصيد جديد واحد بس
     pe.unlock_run(conn, MONTH, YEAR, 1, 'تصحيح')
     assert [x['status'] for x in DB.listing(conn)] == ['reversed']
+    with pytest.raises(ValueError, match='resave_required'):
+        pe.lock_run(conn, MONTH, YEAR, 1)              # فتح ثم قفل من غير حفظ = ممنوع
+    pe.save_monthly_payroll(conn, MONTH, YEAR, 1)
     pe.lock_run(conn, MONTH, YEAR, 1)
     st = sorted(x['status'] for x in DB.listing(conn))
     assert st == ['pending_review', 'reversed']
