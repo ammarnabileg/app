@@ -1,3 +1,4 @@
+import sqlite3
 from flask import Flask, render_template
 import os
 from datetime import datetime, timedelta
@@ -469,6 +470,19 @@ def format_currency_filter(amount):
 @app.errorhandler(404)
 def page_not_found(e):
     return "الصفحة غير موجودة", 404
+
+@app.errorhandler(sqlite3.IntegrityError)
+def period_locked_error(e):
+    """تعديل جوه شهر معتمد اترفض من القاعدة (utils/period_lock) — رسالة واضحة بدل خطأ 500."""
+    from utils.period_lock import is_lock_error
+    if not is_lock_error(e):
+        return internal_server_error(e)
+    from flask import request, flash, redirect, jsonify
+    msg = 'الشهر ده معتمد ومقفول — افتح الشهر بسبب الأول من شاشة الرواتب، وبعدين عدّل.'
+    if request.is_json or request.accept_mimetypes.best == 'application/json' or request.path.startswith('/api'):
+        return jsonify({'success': False, 'message': msg, 'code': 'period_locked'}), 409
+    flash(msg, 'error')
+    return redirect(request.referrer or '/')
 
 @app.errorhandler(500)
 def internal_server_error(e):

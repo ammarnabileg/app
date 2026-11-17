@@ -141,3 +141,30 @@ def test_sick_tier_count_basis_is_an_option_default_unchanged():
     from utils.policies import REGISTRY
     r = REGISTRY['sick_tier_count_basis'] if isinstance(REGISTRY, dict) else next(x for x in REGISTRY if x[0] == 'sick_tier_count_basis')
     assert 'working' in str(r)
+
+
+def test_locked_month_rejects_excuse_holiday_leave_and_ot_approval_from_any_screen(web):
+    c, conn, A, pe = web
+    import sqlite3
+    from tests.test_deduction_balances import _approve, _work
+    from tests.test_policies_leave import _type, _leave
+    from utils.policies import approve_overtime
+    _work(conn, pe)
+    tid = _type(conn, 'سنوية', 'annual')
+    _approve(conn, pe)
+    conn.commit()
+    day = _sun(conn, pe).isoformat()
+    c.post('/attendance_excuses/add', data={'employee_id': 1, 'date': day, 'type': 'mission'})
+    c.post('/official_holidays/add', data={'name': 'عطلة متأخرة', 'date': day})
+    assert not conn.execute('SELECT 1 FROM attendance_excuses WHERE date = ?', (day,)).fetchone()
+    assert not conn.execute('SELECT 1 FROM official_holidays WHERE date = ?', (day,)).fetchone()
+    with pytest.raises(sqlite3.IntegrityError, match='period_locked'):
+        _leave(conn, 1, tid, _sun(conn, pe), _sun(conn, pe))
+    conn.rollback()
+    with pytest.raises(sqlite3.IntegrityError, match='period_locked'):
+        approve_overtime(conn, 1, day, 30, 1)
+    conn.rollback()
+    pe.unlock_run(conn, MONTH, YEAR, 1, 'تصحيح العذر')
+    conn.commit()
+    c.post('/attendance_excuses/add', data={'employee_id': 1, 'date': day, 'type': 'mission'})
+    assert conn.execute('SELECT 1 FROM attendance_excuses WHERE date = ?', (day,)).fetchone(), 'بعد الفتح يتعدل عادي'
