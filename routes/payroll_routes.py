@@ -668,25 +668,33 @@ def day_action_leave():
                                (emp_id, d, d)).fetchone()
         if overlap:
             return jsonify({'success': False, 'code': 'leave_exists'}), 400
+        # النوع بتصنيفه (law_kind) مش باسمه، وبعدين نفس تحقق شاشة الإجازات الأساسية (utils/labor_law).
         if kind == 'sick':
-            lt = conn.execute("SELECT id FROM leave_types WHERE name = 'إجازة مرضية'").fetchone() \
-                 or conn.execute("SELECT id FROM leave_types WHERE name LIKE '%مرض%' OR LOWER(name) LIKE '%sick%'").fetchone()
-            is_paid = 1
+            lt = conn.execute("SELECT * FROM leave_types WHERE law_kind = 'sick' AND COALESCE(is_deleted,0) = 0 "
+                              "ORDER BY id LIMIT 1").fetchone() \
+                 or conn.execute("SELECT * FROM leave_types WHERE name = 'إجازة مرضية'").fetchone()
         else:
-            lt = conn.execute("SELECT id FROM leave_types WHERE name = 'إجازة بدون راتب'").fetchone() \
-                 or conn.execute("SELECT id FROM leave_types WHERE COALESCE(is_paid,1) = 0").fetchone()
-            is_paid = 0
+            lt = conn.execute("SELECT * FROM leave_types WHERE law_kind = 'unpaid' AND COALESCE(is_deleted,0) = 0 "
+                              "ORDER BY id LIMIT 1").fetchone() \
+                 or conn.execute("SELECT * FROM leave_types WHERE name = 'إجازة بدون راتب'").fetchone() \
+                 or conn.execute("SELECT * FROM leave_types WHERE COALESCE(is_paid,1) = 0").fetchone()
         if not lt:
             return jsonify({'success': False, 'code': 'leave_type_missing'}), 400
+        from utils.labor_law import leave_decision, decision_message
+        dec = leave_decision(conn, emp_id, lt, d, d, 1)
+        if dec['error']:
+            return jsonify({'success': False, 'code': 'leave_rule', 'message': decision_message(dec['error'])}), 400
+        is_paid = 1 if dec['paid'] else 0
         conn.execute('''INSERT INTO leave_requests
                         (employee_id, leave_type_id, start_date, end_date, days_count,
                          leave_duration_type, reason, status, current_step,
-                         is_paid_leave, is_deleted, updated_at)
-                        VALUES (?, ?, ?, ?, 1, 'full_day', ?, 'approved', 1, ?, 0,
+                         is_paid_leave, is_deleted, created_by, created_source, updated_at)
+                        VALUES (?, ?, ?, ?, 1, 'full_day', ?, 'approved', 1, ?, 0, ?, 'hours_approval',
                                 CURRENT_TIMESTAMP)''',
-                     (emp_id, lt['id'], d, d, reason, is_paid))
+                     (emp_id, lt['id'], d, d, reason, is_paid, session.get('user_id')))
         conn.commit()
-        return jsonify({'success': True})
+        return jsonify({'success': True, 'paid': bool(is_paid),
+                        'warning': decision_message(dec['warning']) if dec['warning'] else None})
     except Exception as e:
         try:
             conn.rollback()
@@ -921,7 +929,7 @@ def day_action_hourly_perm():
                          leave_duration_type, start_time, end_time, reason, status,
                          current_step, is_paid_leave, is_deleted, created_by, updated_at)
                         VALUES (?, ?, ?, ?, 0, 'hourly', ?, ?, ?, 'approved', 1, 1, 0, ?,
-                                CURRENT_TIMESTAMP)''',
+                                CURRENT_TIMESTAMP)''',  # created_source تحت
                      (emp_id, lt['id'], d, d, f_t, t_t, reason, session.get('user_id')))
         conn.commit()
         return jsonify({'success': True, 'hours': round(hours, 2)})

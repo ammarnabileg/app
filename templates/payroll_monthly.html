@@ -342,6 +342,13 @@
         chip.classList.remove('d-none', 'bg-secondary', 'bg-success', 'bg-dark', 'text-white', 'text-dark');
         const lockBtn = document.getElementById('pmLockBtn');
         lockBtn.classList.add('d-none');
+        // الشهر المقفول: زرار الحفظ متعطل وعليه السبب (والخادم بيرفض الحفظ برضه — RunLockedError).
+        const saveBtn = document.getElementById('pmSaveBtn');
+        if (saveBtn) {
+            const locked = !!(pmSavedRun && pmSavedRun.status === 'approved');
+            saveBtn.disabled = locked;
+            saveBtn.title = locked ? 'الشهر معتمد ومقفول — افتحه بسبب الأول عشان تحفظ' : '';
+        }
         if (pmSavedRun && pmSavedRun.status === 'approved') {
             chip.classList.add('bg-dark', 'text-white');
             chip.innerHTML = '<i class="fas fa-lock me-1"></i>' + esc(T.lockedTitle) + ' — '

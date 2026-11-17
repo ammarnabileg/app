@@ -49,7 +49,7 @@ def test_the_uncovered_part_becomes_a_balance_on_approval_only(web):
     DB.record_for_run(conn, run)
     assert len(DB.listing(conn)) == 1, 'مايتسجلش مرتين'
     # فتح الشهر: عكس واضح، واعتماد تاني = رصيد جديد واحد بس
-    pe.unlock_run(conn, MONTH, YEAR, 1, 'تصحيح')
+    pe.unlock_run(conn, MONTH, YEAR, 1, 'تصحيح أرقام الشهر')
     assert [x['status'] for x in DB.listing(conn)] == ['reversed']
     with pytest.raises(ValueError, match='resave_required'):
         pe.lock_run(conn, MONTH, YEAR, 1)              # فتح ثم قفل من غير حفظ = ممنوع

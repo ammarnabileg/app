@@ -2212,7 +2212,12 @@ def lock_run(conn, month, year, user_id):
 def unlock_run(conn, month, year, user_id, reason):
     """Documented un-approval: reason is mandatory and recorded."""
     reason = (reason or '').strip()
-    if len(reason) < 3:
+    try:
+        from utils.policies import load as _ld
+        _min = int(float(_ld(conn).get('unlock_reason_min_chars') or 10))
+    except Exception:
+        _min = 10
+    if len(reason) < _min:
         raise ValueError('reason_required')
     run = conn.execute('SELECT * FROM payroll_runs WHERE month = ? AND year = ?',
                        (int(month), int(year))).fetchone()

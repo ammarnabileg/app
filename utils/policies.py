@@ -162,6 +162,7 @@ _R = [
     ('item_in_loan_cap', 'deductions', 'البند في أجر حد السلف', 'choice', _ITEM_IN, 'follow', False, False),
     ('admin_penalty_in_cap', 'deductions', 'الجزاء الإداري داخل سقف الجزاءات (م 38)', 'choice',
      [('1', 'أيوه — مع جزاءات الحضور تحت أجر 5 أيام'), ('0', 'لأ — بره السقف')], '1', True, False),
+    ('unlock_reason_min_chars', 'deductions', 'أقل عدد حروف لسبب فتح الشهر المعتمد', 'number', None, '10', False, False),
     ('debt_cap_includes_overpayment', 'deductions', 'استرداد الصرف الزائد داخل حد الديون (م 59)', 'choice',
      [('1', 'أيوه — مع السلف في نفس الحد'), ('0', 'لأ — من غير حد')], '1', True, False),
     ('loan_deduction_cap_pct', 'deductions', 'حد خصم الديون والسلف (% من الأجر — م 59)', 'number', None, '10', True, False),
