@@ -36,7 +36,7 @@
 <body>
 <button class="noprint" onclick="window.print()" style="float:{{ 'left' if lang == 'ar' else 'right' }}">🖨 {{ _('x.eh_print') }}</button>
 {% if not slips %}
-<div class="slip"><b>{{ _('x.ps_none') }}</b></div>
+<div class="slip"><b>{{ notice or _('x.ps_none') }}</b></div>
 {% endif %}
 {% for s in slips %}
 <div class="slip" data-emp="{{ s.employee_number }}">
@@ -59,7 +59,8 @@
         <div>{{ _('x.hire_date') }}: {{ s.hire_date }}</div>
         <div>{{ _('x.ps_bank') }}: {{ s.bank }} {{ s.account }}</div>
         <div>{{ _('x.hx_required') }}: {{ s.required_hours|hm }} · {{ _('x.hx_actual') }}: {{ s.actual_hours|hm }}</div>
-        {% if s.leave_balance is not none %}<div>{{ _('x.ps_leave_balance') }}: {{ '%.2f'|format(s.leave_balance) }}</div>{% endif %}
+        {% if s.leave_balance is not none %}<div>{{ _('x.ps_leave_balance') }}: <b>{{ '%.2f'|format(s.leave_balance) }} يوم</b>
+            <span class="muted">(حتى <bdi>{{ s.period.end }}</bdi> — المكتسب ناقص المستهلك)</span></div>{% endif %}
     </div>
     <div class="cols">
         <table>
@@ -80,6 +81,28 @@
             <tr><th>{{ _('x.ps_total_deductions') }}</th><th class="n">{{ '%.3f'|format(s.total_deductions or 0) }}</th></tr>
         </table>
     </div>
+    {% if s.loans %}
+    <table style="margin-top:10px">
+        <tr><th>السلفة / الدين</th><th class="n">القسط المجدول</th><th class="n">اتخصم</th><th class="n">اترحّل</th><th class="n">الرصيد بعد الشهر</th></tr>
+        {% for l in s.loans %}
+        <tr><td>{{ l.name }} <span class="muted">(الأصل {{ '%.3f'|format(l.principal) }})</span></td>
+            <td class="n">{{ '%.3f'|format(l.scheduled) }}</td><td class="n">{{ '%.3f'|format(l.deducted) }}</td>
+            <td class="n">{{ '%.3f'|format(l.carried) }}</td><td class="n">{{ '%.3f'|format(l.balance_after) }}</td></tr>
+        {% endfor %}
+        <tr><td colspan="5" class="muted">الرصيد بعد الشهر = الأصل − كل اللي اتخصم لحد الشهر ده. المرحّل جزء منه، مش زيادة عليه.</td></tr>
+    </table>
+    {% endif %}
+    {% set other = s.carried|selectattr('code', 'ne', 'loan_installment')|selectattr('code', 'ne', 'overpayment_installment')|list if s.carried else [] %}
+    {% if other %}
+    <table style="margin-top:10px">
+        <tr><th>اتحسب وماتخصمش الشهر ده</th><th class="n">المستحق</th><th class="n">اتخصم</th><th class="n">اترحّل</th><th>السبب</th></tr>
+        {% for c in other %}
+        <tr><td>{{ c.name }}</td><td class="n">{{ '%.3f'|format(c.due or 0) }}</td><td class="n">{{ '%.3f'|format(c.deducted or 0) }}</td>
+            <td class="n">{{ '%.3f'|format(c.carried or 0) }}</td><td>{{ c.reason }}</td></tr>
+        {% endfor %}
+        <tr><td colspan="5" class="muted">المرحّل مش هيتخصم لوحده: بيتراجع ويتجدول بقرار، وهيظهر في قسيمة الشهر اللي يتخصم فيه.</td></tr>
+    </table>
+    {% endif %}
     <div class="net"><span>{{ _('x.hx_net') }}</span><span dir="ltr">{{ '%.3f'|format(s.net or 0) }} {{ currency }}</span></div>
     <div class="sig"><div>{{ _('x.ps_employee_sig') }}</div><div>{{ _('x.ps_hr_sig') }}</div></div>
 </div>

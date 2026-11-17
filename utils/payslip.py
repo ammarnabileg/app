@@ -33,6 +33,7 @@ def _emp_rows(conn, ids):
 
 
 def _leave_balance(conn, emp_id, as_of):
+    """رصيد الإجازة السنوية بالأيام حتى `as_of` (آخر يوم في دورة القسيمة)."""
     try:
         from utils.leave_balance import compute_leave_balance
         b = compute_leave_balance(conn, emp_id, as_of=as_of)
@@ -82,11 +83,51 @@ def slips_saved(conn, month, year, employee_id=None):
     out = []
     for ln in lines:
         det = json.loads(ln['details_json'] or '{}')
-        out.append(_slip(conn, emps.get(ln['employee_id']), period, ln['basic'],
-                         det.get('allowances', []), det.get('deductions', []),
-                         ln['total_allowances'], ln['total_deductions'], ln['net'],
-                         ln['required_hours'], ln['actual_hours'], saved=True,
-                         status=run['status']))
+        sl = _slip(conn, emps.get(ln['employee_id']), period, ln['basic'],
+                   det.get('allowances', []), det.get('deductions', []),
+                   ln['total_allowances'], ln['total_deductions'], ln['net'],
+                   ln['required_hours'], ln['actual_hours'], saved=True,
+                   status=run['status'])
+        sl['carried'] = carried_items(det.get('unexecuted') or [])
+        sl['loans'] = loan_lines(conn, det.get('deductions', []), det.get('unexecuted') or [], month, year)
+        out.append(sl)
+    return out
+
+
+REASONS = {'net_floor': 'الصافي ماكفاش', 'penalty_cap': 'سقف الجزاءات (م 38)', 'loan_cap': 'حد خصم السلف (م 59)',
+           'debt_cap': 'حد خصم الديون (م 59)'}
+
+
+def carried_items(unexecuted):
+    """اللي اتحسب وماتخصمش الشهر ده: المستحق، والمخصوم فعلًا، والمرحّل، وسببه."""
+    return [{'name': u.get('name_ar') or u.get('code'), 'code': u.get('code'), 'due': u.get('original'),
+             'deducted': u.get('deducted'), 'carried': u.get('remaining'),
+             'reason': REASONS.get(u.get('reason'), u.get('reason') or '')}
+            for u in unexecuted if float(u.get('remaining') or 0) > 0.0005]
+
+
+def loan_lines(conn, deductions, unexecuted, month, year):
+    """كل سلفة بأرقامها بالاسم: القسط المجدول، والمخصوم، والمرحّل، والرصيد القائم **بعد** خصم الشهر.
+    المرحّل جزء من الرصيد القائم (مش زيادة عليه) — الرصيد = الأصل − كل المدفوع لحد الشهر ده."""
+    out = []
+    unx = {u.get('loan_id'): u for u in unexecuted if u.get('loan_id')}
+    seen = set()
+    for d in deductions:
+        lid = d.get('loan_id')
+        if not lid or lid in seen:
+            continue
+        seen.add(lid)
+        ln = conn.execute('SELECT principal, kind FROM employee_loans WHERE id = ?', (lid,)).fetchone()
+        if not ln:
+            continue
+        paid = conn.execute('SELECT COALESCE(SUM(amount), 0) FROM loan_payments WHERE loan_id = ? '
+                            'AND (year < ? OR (year = ? AND month <= ?))', (lid, year, year, month)).fetchone()[0]
+        u = unx.get(lid) or {}
+        ded = float(d.get('amount') or 0)
+        out.append({'name': d.get('name_ar'), 'scheduled': round(ded + float(u.get('remaining') or 0), 3),
+                    'deducted': round(ded, 3), 'carried': round(float(u.get('remaining') or 0), 3),
+                    'principal': float(ln['principal'] or 0),
+                    'balance_after': round(float(ln['principal'] or 0) - float(paid or 0), 3)})
     return out
 
 

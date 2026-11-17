@@ -489,6 +489,10 @@ def test_the_portal_payslip_is_the_saved_one_and_only_ones_own(web):
         conn.execute("INSERT INTO payroll_run_lines (run_id, employee_id, basic, net, details_json)"
                      " VALUES (?, ?, 260, ?, ?)", (rid, eid, net, json.dumps({'allowances': [], 'deductions': []})))
     conn.commit()
+    body = p.get(f'/portal/payslip?month={MONTH}&year={YEAR}').get_data(as_text=True)
+    assert 'data-emp=' not in body and 'لسه ماتعتمدش' in body, 'المحفوظ بس مابيتنشرش — بعد الاعتماد'
+    conn.execute("UPDATE payroll_runs SET status = 'approved' WHERE id = ?", (rid,))
+    conn.commit()
     body = p.get(f'/portal/payslip?month={MONTH}&year={YEAR}&employee_id=2').get_data(as_text=True)
     assert 'data-emp="1"' in body and '111.500' in body
     assert 'name="viewport"' in body, 'تُفتح من الجوّال: بلا viewport تُصغَّر الصفحةُ حتى لا تُقرأ'

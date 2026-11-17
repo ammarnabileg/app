@@ -259,3 +259,24 @@ def test_explanation_shows_the_wage_the_deduction_actually_used(web):
     shown = float(re.search(r'أجر يوم ([0-9.]+)', ab['explain'][0]).group(1))
     assert shown * ab['days'] == pytest.approx(ab['amount'] + float(ab.get('deferred') or 0), abs=0.01)
     assert shown == pytest.approx(380 / 26, abs=0.002), 'الأساسي + البدلات، مش الأساسي بس'
+
+
+def test_portal_attendance_lists_every_day_and_late_days_say_so(web):
+    c, conn, A, pe = web
+    from tests.test_payroll_engine_v2 import _portal_client
+    day = _sun(conn, pe)
+    _punch(conn, 1, day.isoformat(), '09:00', '16:00')                  # ساعة تأخير
+    conn.commit()
+    p = _portal_client(conn, A, 1)
+    j = p.get(f'/portal/api/attendance?month={MONTH}&year={YEAR}').get_json()
+    by = {r['date']: r for r in j['records']}
+    assert by[day.isoformat()]['status'].startswith('حاضر — تأخير 60 دقيقة')
+    assert any(r['status_code'] == 'absent' for r in j['records']), 'أيام الغياب بتظهر'
+    assert any(r['status_code'] == 'weekly_off' for r in j['records']), 'والراحة كمان'
+
+
+def test_payslip_loan_lines_explain_scheduled_deducted_carried_and_balance():
+    from utils.payslip import carried_items, REASONS
+    c = carried_items([{'code': 'loan_installment', 'name_ar': 'قسط سلفة', 'original': 120, 'deducted': 57,
+                        'remaining': 63, 'reason': 'net_floor', 'loan_id': 2}])
+    assert c[0]['due'] == 120 and c[0]['deducted'] == 57 and c[0]['carried'] == 63 and c[0]['reason'] == REASONS['net_floor']

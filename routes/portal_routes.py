@@ -349,8 +349,21 @@ def payslip():
     except (TypeError, ValueError):
         return jsonify({'success': False, 'message': 'bad period'}), 400
     sysx = get_system_settings() or {}
-    slips = slips_saved(get_db_connection(), month, year, emp_id)
-    return render_template('payslip.html', slips=slips, month=month, year=year,
+    conn = get_db_connection()
+    from utils.payslip import saved_run
+    run = saved_run(conn, month, year)
+    # القسيمة بتتنشر للموظف بعد الاعتماد النهائي بس — مش بمجرد الحفظ. لو الشهر اتفتح للتعديل،
+    # النسخة القديمة بتتسحب لحد ما النسخة المعدلة تتعتمد.
+    notice = None
+    if run and run['status'] == 'approved':
+        slips = slips_saved(conn, month, year, emp_id)
+    else:
+        slips = []
+        if run is not None and run['unlocked_at']:
+            notice = 'قسيمة الشهر ده اتسحبت للتعديل — النسخة المعدلة هتظهر هنا بعد اعتمادها.'
+        elif run is not None:
+            notice = 'كشف الشهر ده لسه ماتعتمدش — القسيمة هتظهر هنا بعد الاعتماد.'
+    return render_template('payslip.html', slips=slips, month=month, year=year, notice=notice,
                            company=sysx.get('company_name', ''),
                            currency=sysx.get('currency_symbol', ''), lang=str(get_locale()))
 
@@ -479,29 +492,34 @@ def api_attendance():
     month = request.args.get('month', type=int) or now.month
     year = request.args.get('year', type=int) or now.year
     
-    # Fetch punches for this month
-    records = conn.execute('''
-        SELECT DATE(check_time) as date, GROUP_CONCAT(TIME(check_time)) as punches
-        FROM attendance_records
-        WHERE employee_id = ? AND strftime('%m', check_time) = ? AND strftime('%Y', check_time) = ?
-        GROUP BY DATE(check_time)
-        ORDER BY date DESC
-    ''', (emp_id, f'{month:02d}', str(year))).fetchall()
-    
+    # كل أيام الدورة من نفس حساب الكشف (compute_employee_days): الغياب، والإجازات، والراحة، والعطلات —
+    # مش أيام البصمة بس. واليوم المتأخر بيقول «حاضر — تأخير N دقيقة» زي القسيمة.
+    from utils.payroll_engine import compute_employee_days
+    from utils.explain import _STATUS
+    res = compute_employee_days(conn, int(emp_id), month, year) or {}
+    fmt = lambda t: t.strftime('%H:%M') if hasattr(t, 'strftime') else (str(t)[:5] if t else '-')
     data = []
-    for r in records:
-        all_p = r['punches'].split(',') if r['punches'] else []
-        t_in = all_p[0][:5] if all_p else '-'
-        t_out = all_p[-1][:5] if len(all_p) > 1 else '-'
-        data.append({
-            'date': r['date'],
-            'check_in': t_in,
-            'check_out': t_out,
-            'punches_count': len(all_p),
-            'status': 'حاضر' if len(all_p) >= 2 else ('بصمة واحدة' if len(all_p) == 1 else 'غياب')
-        })
-    
-    return jsonify({'success': True, 'month': month, 'year': year, 'records': data})
+    for d in reversed(res.get('days', [])):
+        st = d.get('status')
+        if st in ('not_hired', 'ended'):
+            continue
+        label = _STATUS.get(st, st or '')
+        if st and st.startswith('leave') and d.get('leave_type'):
+            label += f" — {d['leave_type']}"
+        if st == 'holiday' and d.get('holiday_name'):
+            label += f" — {d['holiday_name']}"
+        extra = []
+        if d.get('late_mins'):
+            extra.append(f"تأخير {d['late_mins']} دقيقة")
+        if d.get('early_mins'):
+            extra.append(f"انصراف بدري {d['early_mins']} دقيقة")
+        if extra:
+            label += ' — ' + '، '.join(extra)
+        data.append({'date': d['date'], 'check_in': fmt(d.get('check_in')), 'check_out': fmt(d.get('check_out')),
+                     'punches_count': d.get('punch_count') or 0, 'status': label, 'status_code': st,
+                     'late_mins': d.get('late_mins') or 0})
+    per = res.get('period') or {}
+    return jsonify({'success': True, 'month': month, 'year': year, 'period': per, 'records': data})
 
 @portal_bp.route('/api/request-leave', methods=['POST'])
 @login_required

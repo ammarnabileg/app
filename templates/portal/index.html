@@ -48,7 +48,8 @@
             background-color: var(--ios-bg);
             color: var(--ios-text);
             min-height: 100vh;
-            padding-bottom: calc(90px + var(--safe-bottom));
+            /* مساحة تحت المحتوى أكبر من شريط التنقل نفسه، عشان آخر كارت مايتغطاش على الموبايل */
+            padding-bottom: calc(130px + var(--safe-bottom));
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
         }
@@ -1282,12 +1283,12 @@
                 <div class="kpi-box">
                     <div class="kpi-ico"><i class="fas fa-calendar-check"></i></div>
                     <div class="kpi-val" id="kpiWorkedDays">--</div>
-                    <div class="kpi-title">أيام الحضور</div>
+                    <div class="kpi-title" id="kpiWorkedTitle">أيام الحضور</div>
                 </div>
                 <div class="kpi-box">
                     <div class="kpi-ico"><i class="fas fa-hand-holding-dollar"></i></div>
                     <div class="kpi-val" id="kpiLoans">--</div>
-                    <div class="kpi-title">سلف قائمة</div>
+                    <div class="kpi-title">رصيد السلف القائم</div>
                 </div>
             </div>
 
@@ -1467,6 +1468,10 @@
             <div class="section-header">
                 <h3 class="section-title">سجل الحضور والانصراف</h3>
                 <span class="badge-tag approved" id="attMonthBadge">هذا الشهر</span>
+            </div>
+            <div style="display:flex; gap:8px; margin-bottom:12px">
+                <select id="attMonth" class="form-select" style="flex:1" onchange="loadAttendanceLog()"></select>
+                <select id="attYear" class="form-select" style="width:110px" onchange="loadAttendanceLog()"></select>
             </div>
             <div id="attendanceListContainer">
                 <div style="text-align: center; color: var(--ios-subtext); padding: 30px;">
@@ -1964,8 +1969,11 @@
                 document.getElementById('heroPunchesCount').textContent = today.punches_count || 0;
 
                 // KPIs
-                document.getElementById('kpiLeaveBal').textContent = data.stats.annual_balance + ' د';
+                document.getElementById('kpiLeaveBal').textContent = data.stats.annual_balance + ' يوم';
                 document.getElementById('kpiWorkedDays').textContent = data.stats.days_worked;
+                const _mn = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+                const _now = new Date();
+                document.getElementById('kpiWorkedTitle').textContent = 'أيام الحضور — ' + _mn[_now.getMonth()] + ' ' + _now.getFullYear();
                 document.getElementById('kpiLoans').textContent = data.stats.loan_remaining > 0 ? (data.stats.loan_remaining + ' د.ك') : 'لا يوجد';
 
                 // Leaves view elements
@@ -2024,16 +2032,27 @@
             container.innerHTML = '<div style="text-align: center; color: var(--ios-subtext); padding: 30px;"><i class="fas fa-spinner fa-spin me-2"></i> جاري تحميل السجل...</div>';
             
             try {
-                const res = await fetch('/portal/api/attendance');
+                const mSel = document.getElementById('attMonth'), ySel = document.getElementById('attYear');
+                const MN = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+                if (!mSel.options.length) {
+                    const n = new Date();
+                    MN.forEach((t, i) => mSel.add(new Option(t, i + 1, false, i === n.getMonth())));
+                    for (let y = n.getFullYear(); y >= n.getFullYear() - 3; y--) ySel.add(new Option(y, y));
+                }
+                const res = await fetch(`/portal/api/attendance?month=${mSel.value}&year=${ySel.value}`);
                 const data = await res.json();
+                const badge = document.getElementById('attMonthBadge');
+                if (badge) badge.textContent = MN[data.month - 1] + ' ' + data.year +
+                    (data.period && data.period.start ? ` (${data.period.start} → ${data.period.end})` : '');
                 if (!data.success || !data.records.length) {
-                    container.innerHTML = '<div style="text-align: center; color: var(--ios-subtext); padding: 30px;">لا توجد حركات مسجلة لهذا الشهر</div>';
+                    container.innerHTML = '<div style="text-align: center; color: var(--ios-subtext); padding: 30px;">مفيش أيام في الدورة دي</div>';
                     return;
                 }
 
                 let html = '';
                 data.records.forEach(r => {
-                    const isOk = (r.check_in !== '-');
+                    const bad = ['absent', 'partial', 'leave_unpaid'].includes(r.status_code) || r.late_mins > 0;
+                    const isOk = !bad;
                     html += `
                         <div class="list-card">
                             <div class="list-info">
