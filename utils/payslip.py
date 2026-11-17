@@ -117,7 +117,7 @@ def loan_lines(conn, deductions, unexecuted, month, year):
         if not lid or lid in seen:
             continue
         seen.add(lid)
-        ln = conn.execute('SELECT principal, kind FROM employee_loans WHERE id = ?', (lid,)).fetchone()
+        ln = conn.execute('SELECT principal FROM employee_loans WHERE id = ?', (lid,)).fetchone()
         if not ln:
             continue
         paid = conn.execute('SELECT COALESCE(SUM(amount), 0) FROM loan_payments WHERE loan_id = ? '

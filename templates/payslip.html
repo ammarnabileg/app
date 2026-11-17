@@ -54,12 +54,12 @@
     <div class="grid">
         <div>{{ _('x.hx_file_no') }}: <b>{{ s.employee_number }}</b></div>
         <div>{{ _('x.hx_name') }}: <b>{{ s.name }}</b></div>
-        <div>{{ _('x.hx_department') }}: {{ s.department }}</div>
-        <div>{{ _('x.hx_position') }}: {{ s.position }}</div>
-        <div>{{ _('x.hire_date') }}: {{ s.hire_date }}</div>
-        <div>{{ _('x.ps_bank') }}: {{ s.bank }} {{ s.account }}</div>
+        {% if s.department %}<div>{{ _('x.hx_department') }}: {{ s.department }}</div>{% endif %}
+        {% if s.position %}<div>{{ _('x.hx_position') }}: {{ s.position }}</div>{% endif %}
+        {% if s.hire_date %}<div>{{ _('x.hire_date') }}: {{ s.hire_date }}</div>{% endif %}
+        <div>{{ _('x.ps_bank') }}: {% if s.bank or s.account %}{{ s.bank }} {{ s.account }}{% else %}<span class="muted">{{ s.payment }} — مفيش حساب بنكي متسجل</span>{% endif %}</div>
         <div>{{ _('x.hx_required') }}: {{ s.required_hours|hm }} · {{ _('x.hx_actual') }}: {{ s.actual_hours|hm }}</div>
-        {% if s.leave_balance is not none %}<div>{{ _('x.ps_leave_balance') }}: <b>{{ '%.2f'|format(s.leave_balance) }} يوم</b>
+        {% if s.leave_balance is not none %}<div>{{ _('x.ps_leave_balance') }}: <b>{{ '%.2f'|format(s.leave_balance) }}</b>
             <span class="muted">(حتى <bdi>{{ s.period.end }}</bdi> — المكتسب ناقص المستهلك)</span></div>{% endif %}
     </div>
     <div class="cols">

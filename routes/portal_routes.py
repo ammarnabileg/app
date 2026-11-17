@@ -430,9 +430,19 @@ def api_my_data():
     ''', (emp_id, f'{cur_month:02d}', str(cur_year))).fetchone()[0]
     
     # 4. Leave Balance
+    # نفس دالة القسيمة (utils/leave_balance.compute_leave_balance) — بتاريخ النهارده. القسيمة بتاريخ آخر
+    # يوم في دورتها، فالفرق بينهم فرق تاريخ بس، مش طريقة حساب.
+    leave_as_of = today_str
+    try:
+        from utils.leave_balance import compute_leave_balance
+        _b = compute_leave_balance(conn, emp_id, as_of=today_str)
+    except Exception:
+        _b = None
     try:
         bal = calculate_leave_balance(conn, emp_id, cur_month, cur_year)
-        annual_balance = bal.get('closing_balance', 0) if bal else 30
+        annual_balance = (_b['balance'] if _b else None)
+        if annual_balance is None:
+            annual_balance = bal.get('closing_balance', 0) if bal else 30
         annual_accrued = bal.get('accrued_days', 0) if bal else 30
         annual_taken = bal.get('consumed_days', 0) if bal else 0
     except Exception:
@@ -471,7 +481,8 @@ def api_my_data():
         },
         'stats': {
             'days_worked': month_days_worked,
-            'annual_balance': round(annual_balance, 1),
+            'annual_balance': round(annual_balance, 2),
+            'annual_balance_as_of': leave_as_of,
             'annual_accrued': round(annual_accrued, 1),
             'annual_taken': round(annual_taken, 1),
             'loan_remaining': round(total_loan_remaining, 2),
