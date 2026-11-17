@@ -355,12 +355,15 @@ def payslip():
     # القسيمة بتتنشر للموظف بعد الاعتماد النهائي بس — مش بمجرد الحفظ. لو الشهر اتفتح للتعديل،
     # النسخة القديمة بتتسحب لحد ما النسخة المعدلة تتعتمد.
     notice = None
-    if run and run['status'] == 'approved':
+    from utils.payroll_engine import is_published
+    if is_published(conn, run):
         slips = slips_saved(conn, month, year, emp_id)
     else:
         slips = []
         if run is not None and run['unlocked_at']:
             notice = 'قسيمة الشهر ده اتسحبت للتعديل — النسخة المعدلة هتظهر هنا بعد اعتمادها.'
+        elif run is not None and run['status'] == 'approved':
+            notice = 'كشف الشهر ده اتعتمد — القسيمة هتظهر هنا لما تتنشر.'
         elif run is not None:
             notice = 'كشف الشهر ده لسه ماتعتمدش — القسيمة هتظهر هنا بعد الاعتماد.'
     return render_template('payslip.html', slips=slips, month=month, year=year, notice=notice,

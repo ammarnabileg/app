@@ -1620,6 +1620,8 @@ def init_db():
             ('payroll_runs', 'frozen_json', 'TEXT'),
             ('payroll_runs', 'needs_resave', 'INTEGER DEFAULT 0'),
             ('leave_requests', 'created_source', 'TEXT'),
+            ('payroll_runs', 'published_at', 'DATETIME'),
+            ('payroll_runs', 'published_by', 'INTEGER'),
             ('payroll_ledger_postings', 'reverses_id', 'INTEGER'),
             ('payroll_ledger_postings', 'journal_json', 'TEXT'),
             # الراتب الساري وأساس أجر الساعة لكل يوم في الكشف المعتمد (الإضافي بيتحسب بيهم).

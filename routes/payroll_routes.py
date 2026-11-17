@@ -366,7 +366,11 @@ def monthly_sheet():
     except Exception as _e:
         print(f'labor law checks failed: {_e}')
         law_issues = 0
+    from utils.payroll_engine import publish_mode as _pm
+    from utils.policies import load as _pl
     return render_template('payroll_monthly.html', month=month, year=year,
+                           publish_manual=_pm(get_db_connection()) == "manual",
+                           unlock_min=int(float(_pl(get_db_connection()).get("unlock_reason_min_chars") or 10)),
                            law_issues=law_issues)
 
 
@@ -701,6 +705,23 @@ def day_action_leave():
         except Exception:
             pass
         return jsonify({'success': False, 'message': str(e)}), 500
+
+
+@payroll_bp.route('/api/payroll/monthly/publish', methods=['POST'])
+@login_required
+@require_permission('salary.approve_run')
+def api_run_publish():
+    """نشر القسائم للموظفين بعد الاعتماد (سياسة «بزرار نشر»)."""
+    from utils.payroll_engine import publish_run
+    conn = get_db_connection()
+    try:
+        p = request.get_json(silent=True) or {}
+        publish_run(conn, int(p.get('month')), int(p.get('year')), _uid())
+        conn.commit()
+        return jsonify({'success': True})
+    except (ValueError, TypeError) as e:
+        conn.rollback()
+        return jsonify({'success': False, 'code': str(e)}), 400
 
 
 # ================= Final Run Approval (lock) =================

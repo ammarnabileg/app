@@ -1559,7 +1559,9 @@ def _compute_monthly_payroll_live(conn, month, year, day_sink=None, period=None)
                                        'name_ar': f"العمل الإضافي ({round(ot_total, 2)} س)",
                                        'name_en': f"Overtime ({round(ot_total, 2)} h)",
                                        'amount': ot_amount, 'source': 'computed'})
-            if att['sick_days'] > 0 and sick_tiers:
+            # حالة مرض مزمن (سياسة على الموظف بقرار مكتوب): الأيام بتتعد ومابيتخصمش عنها.
+            _chronic = str(_P.get('sick_chronic_case', emp_id, p_end) or 'none') == 'no_deduction'
+            if att['sick_days'] > 0 and sick_tiers and not _chronic:
                 prior = prior_sick.get(emp_id, 0)
                 unpaid_fraction = 0.0
                 _cal_days = _sick_cal.get(emp_id)
@@ -2206,7 +2208,37 @@ def lock_run(conn, month, year, user_id):
     record_for_run(conn, run['id'], user_id)
     from utils import penalty_fund
     penalty_fund.record_for_run(conn, run['id'], user_id)
+    if publish_mode(conn) == 'on_lock':
+        conn.execute('UPDATE payroll_runs SET published_at = CURRENT_TIMESTAMP, published_by = ? WHERE id = ?',
+                     (user_id, run['id']))
     return run['id']
+
+
+def publish_mode(conn):
+    try:
+        from utils.policies import load as _ld
+        return str(_ld(conn).get('payslip_publish') or 'on_lock')
+    except Exception:
+        return 'on_lock'
+
+
+def publish_run(conn, month, year, user_id):
+    """نشر القسائم للموظفين (سياسة «بزرار نشر»): الكشف لازم يكون معتمد ومقفول."""
+    run = conn.execute('SELECT * FROM payroll_runs WHERE month = ? AND year = ?', (int(month), int(year))).fetchone()
+    if not run or run['status'] != 'approved':
+        raise ValueError('publish_requires_locked_run')
+    conn.execute('UPDATE payroll_runs SET published_at = CURRENT_TIMESTAMP, published_by = ? WHERE id = ?',
+                 (user_id, run['id']))
+    return run['id']
+
+
+def is_published(conn, run):
+    """القسيمة ظاهرة للموظف؟ معتمد + (منشور، أو سياسة «مع الاعتماد» لكشوف قديمة قبل عمود النشر)."""
+    if not run or run['status'] != 'approved':
+        return False
+    if 'published_at' in run.keys() and run['published_at']:
+        return True
+    return publish_mode(conn) == 'on_lock'
 
 
 def unlock_run(conn, month, year, user_id, reason):
@@ -2227,7 +2259,7 @@ def unlock_run(conn, month, year, user_id, reason):
         raise ValueError('not_locked')
     conn.execute("""UPDATE payroll_runs
                     SET status = 'saved', unlocked_by = ?, unlocked_at = CURRENT_TIMESTAMP,
-                        unlock_reason = ?, needs_resave = 1
+                        unlock_reason = ?, needs_resave = 1, published_at = NULL, published_by = NULL
                     WHERE id = ?""", (user_id, reason, run['id']))
     from utils.deduction_balances import reverse_for_run
     reverse_for_run(conn, run['id'], user_id, reason)

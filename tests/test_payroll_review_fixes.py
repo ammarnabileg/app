@@ -280,3 +280,36 @@ def test_payslip_loan_lines_explain_scheduled_deducted_carried_and_balance():
     c = carried_items([{'code': 'loan_installment', 'name_ar': 'قسط سلفة', 'original': 120, 'deducted': 57,
                         'remaining': 63, 'reason': 'net_floor', 'loan_id': 2}])
     assert c[0]['due'] == 120 and c[0]['deducted'] == 57 and c[0]['carried'] == 63 and c[0]['reason'] == REASONS['net_floor']
+
+
+def test_chronic_case_policy_stops_sick_tier_deduction_for_that_employee_only(web):
+    c, conn, A, pe = web
+    from tests.test_policies_leave import _type, _leave
+    conn.execute('DELETE FROM leave_tiers')
+    tid = _type(conn, 'مرضية', 'sick')
+    conn.execute('INSERT INTO leave_tiers (leave_type_id, start_day, end_day, payment_percentage) VALUES (?, 1, 999, 0.5)', (tid,))
+    mon = _sun(conn, pe) + timedelta(days=1)
+    _leave(conn, 1, tid, mon, mon)
+    sick = lambda: next((d['amount'] for d in _row(pe, conn)['deductions'] if d['code'] == 'sick_tier_deduction'), 0)
+    assert sick() > 0
+    _pol(conn, 'sick_chronic_case', 'no_deduction', scope='employee', scope_id='1')
+    assert sick() == 0
+
+
+def test_manual_publish_keeps_the_payslip_hidden_until_published(web):
+    c, conn, A, pe = web
+    from tests.test_deduction_balances import _approve, _work
+    from tests.test_payroll_engine_v2 import _portal_client
+    _pol(conn, 'payslip_publish', 'manual')
+    _work(conn, pe)
+    _approve(conn, pe)
+    conn.commit()
+    p = _portal_client(conn, A, 1)
+    body = p.get(f'/portal/payslip?month={MONTH}&year={YEAR}').get_data(as_text=True)
+    assert 'data-emp=' not in body and 'لما تتنشر' in body
+    r = c.post('/api/payroll/monthly/publish', json={'month': MONTH, 'year': YEAR})
+    assert r.get_json()['success']
+    assert 'data-emp=' in p.get(f'/portal/payslip?month={MONTH}&year={YEAR}').get_data(as_text=True)
+    pe.unlock_run(conn, MONTH, YEAR, 1, 'تصحيح أرقام الشهر')
+    conn.commit()
+    assert 'اتسحبت' in p.get(f'/portal/payslip?month={MONTH}&year={YEAR}').get_data(as_text=True)

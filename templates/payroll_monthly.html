@@ -13,6 +13,9 @@
         <div class="d-flex align-items-center gap-2">
             <a id="pmApprovalChip" href="#" class="badge rounded-pill bg-secondary text-decoration-none d-none"></a>
             <span id="pmStatusChip" class="badge rounded-pill bg-secondary d-none"></span>
+            <button id="pmPublishBtn" class="btn btn-outline-success d-none" onclick="pmPublish()">
+                <i class="fas fa-paper-plane me-2"></i>نشر القسائم للموظفين
+            </button>
             <button id="pmLockBtn" class="btn btn-outline-dark d-none" onclick="pmLock()">
                 <i class="fas fa-lock me-2"></i>{{ _('x.pm_lock_run') }}
             </button>
@@ -148,6 +151,8 @@
 <script>
     const PM_API = {{ url_for('payroll.api_monthly_payroll')|tojson }};
     const PM_SAVE_API = {{ url_for('payroll.api_monthly_payroll_save')|tojson }};
+    const PM_PUBLISH_MANUAL = {{ (publish_manual or false)|tojson }};
+    const PM_UNLOCK_MIN = {{ (unlock_min or 10)|tojson }};
     const PM_AR = {{ (L == 'ar')|tojson }};
     const PM_CUR = {{ settings.get('currency_symbol', 'د.ك')|tojson }};
     const PM_DEC = parseInt({{ settings.get('rounding_display_decimals', 2)|tojson }}) || 2;
@@ -349,6 +354,9 @@
             saveBtn.disabled = locked;
             saveBtn.title = locked ? 'الشهر معتمد ومقفول — افتحه بسبب الأول عشان تحفظ' : '';
         }
+        const pubBtn = document.getElementById('pmPublishBtn');
+        pubBtn.classList.toggle('d-none', !(PM_PUBLISH_MANUAL && PM_CAN_LOCK && pmSavedRun
+                                            && pmSavedRun.status === 'approved' && !pmSavedRun.published_at));
         if (pmSavedRun && pmSavedRun.status === 'approved') {
             chip.classList.add('bg-dark', 'text-white');
             chip.innerHTML = '<i class="fas fa-lock me-1"></i>' + esc(T.lockedTitle) + ' — '
@@ -393,11 +401,26 @@
         });
     }
 
+    function pmPublish() {
+        Swal.fire({ icon: 'question', title: 'نشر القسائم؟', text: 'الموظفين هيشوفوا قسائم الشهر ده في البوابة.',
+                    showCancelButton: true, confirmButtonText: T.confirmBtn, cancelButtonText: T.cancelBtn
+        }).then(res => {
+            if (!res.isConfirmed) return;
+            fetch({{ url_for('payroll.api_run_publish')|tojson }}, {
+                method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ month: +document.getElementById('pmMonth').value, year: +document.getElementById('pmYear').value })
+            }).then(r => r.json()).then(d => {
+                if (d.success) { Swal.fire({ icon: 'success', title: 'اتنشرت', timer: 1400, showConfirmButton: false }); pmLoad(); }
+                else Swal.fire({ icon: 'error', title: d.code || 'Error' });
+            });
+        });
+    }
+
     function pmUnlock() {
         Swal.fire({
             title: T.unlockBtn, input: 'text', inputLabel: T.unlockReason,
             showCancelButton: true, confirmButtonText: T.confirmBtn, cancelButtonText: T.cancelBtn,
-            inputValidator: v => (!v || v.trim().length < 3) ? T.reasonRequired : undefined
+            inputValidator: v => (!v || v.trim().length < PM_UNLOCK_MIN) ? (T.reasonRequired + ` (${PM_UNLOCK_MIN} حروف على الأقل)`) : undefined
         }).then(res => {
             if (!res.isConfirmed) return;
             fetch(PM_UNLOCK_API, {
