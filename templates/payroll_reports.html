@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}تقارير الرواتب{% endblock %}
+{% block content %}
+{% set f3 = '%.3f' %}
+<style>
+    .pr-num { font-variant-numeric: tabular-nums; direction: ltr; text-align: left; white-space: nowrap; }
+    .pr-tabs .nav-link { cursor: pointer; }
+    .pr-card { min-width: 0; }
+    .pr-card b { font-size: 1.15rem; }
+    .pr-tbl tfoot td { font-weight: 700; background: var(--bs-success-bg-subtle, #e3f0ea); }
+    .pr-how { max-width: 520px; white-space: normal; font-size: .85rem; color: var(--bs-secondary-color, #666); }
+</style>
+<div class="container-fluid">
+    <div class="pt-3 pb-2 mb-3 border-bottom d-flex flex-wrap justify-content-between gap-2 align-items-end">
+        <div>
+            <h1 class="h2"><i class="fas fa-file-invoice-dollar me-2"></i>تقارير الرواتب</h1>
+            <div class="report-desc">الرواتب والإضافي والخصومات — إجمالي وتفصيلي، من نفس كشف الرواتب.
+                {% if rep.frozen %}<span class="badge bg-dark">الشهر مقفول — الأرقام من الكشف المعتمد</span>{% endif %}
+                {% if rep.period %}<span class="text-muted">الفترة <bdi>{{ rep.period.start }}</bdi> → <bdi>{{ rep.period.end }}</bdi></span>{% endif %}</div>
+        </div>
+        <form class="d-flex flex-wrap gap-2" method="GET">
+            <input type="hidden" name="tab" value="{{ tab }}" id="prTabInput">
+            <input type="number" name="month" min="1" max="12" value="{{ rep.month }}" class="form-control" style="width:80px" aria-label="الشهر">
+            <input type="number" name="year" value="{{ rep.year }}" class="form-control" style="width:100px" aria-label="السنة">
+            <select name="dept" class="form-select" style="width:180px" aria-label="القسم">
+                <option value="">كل الأقسام</option>
+                {% for d in rep.departments %}<option value="{{ d }}" {{ 'selected' if d == rep.dept }}>{{ d }}</option>{% endfor %}
+            </select>
+            <button class="btn btn-primary">عرض</button>
+            <a class="btn btn-success" href="{{ url_for('payroll.payroll_reports_export', month=rep.month, year=rep.year, dept=rep.dept) }}">
+                <i class="fas fa-file-excel me-1"></i>Excel (كل التقارير)</a>
+        </form>
+    </div>
+
+    <div class="row g-2 mb-3">
+        {% for lbl, v in [('الأساسي', rep.totals.basic), ('الأساسي المستحق', rep.totals.basic_earned), ('البدلات', rep.totals.allowances),
+                           ('الإضافي', rep.totals.overtime), ('الخصومات', rep.totals.deductions), ('الصافي', rep.totals.net)] %}
+        <div class="col-6 col-md-4 col-xl-2"><div class="card pr-card"><div class="card-body py-2">
+            <div class="small text-muted">{{ lbl }}</div><b class="pr-num d-block">{{ f3|format(v) }}</b></div></div></div>
+        {% endfor %}
+    </div>
+
+    <ul class="nav nav-tabs pr-tabs mb-3" role="tablist">
+        {% for k, lbl in [('salaries', 'الرواتب'), ('ot_sum', 'الإضافي — إجمالي'), ('ot_days', 'الإضافي — تفصيلي'),
+                           ('ded_sum', 'الخصومات — إجمالي'), ('ded_det', 'الخصومات — تفصيلي')] %}
+        <li class="nav-item"><a class="nav-link {{ 'active' if tab == k }}" data-tab="{{ k }}"
+            href="{{ url_for('payroll.payroll_reports', month=rep.month, year=rep.year, dept=rep.dept, tab=k) }}">{{ lbl }}</a></li>
+        {% endfor %}
+    </ul>
+
+    {% if tab == 'salaries' %}
+    <h2 class="h6">حسب القسم</h2>
+    <div class="table-responsive mb-4"><table class="table table-sm table-bordered pr-tbl" data-no-grid>
+        <thead class="table-light"><tr><th>القسم</th><th>الموظفين</th><th>الأساسي</th><th>الأساسي المستحق</th><th>البدلات</th><th>الإضافي</th><th>الخصومات</th><th>الصافي</th></tr></thead>
+        <tbody>{% for d in rep.by_dept %}<tr><td>{{ d.department }}</td><td>{{ d.count }}</td>
+            {% for k in ('basic','basic_earned','allowances','overtime','deductions','net') %}<td class="pr-num">{{ f3|format(d[k]) }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+        <tfoot><tr><td>الإجمالي</td><td>{{ rep.salaries|length }}</td>
+            {% for k in ('basic','basic_earned','allowances','overtime','deductions','net') %}<td class="pr-num">{{ f3|format(rep.totals[k]) }}</td>{% endfor %}</tr></tfoot>
+    </table></div>
+    <h2 class="h6">لكل موظف</h2>
+    <div class="table-responsive"><table class="table table-sm table-hover table-bordered pr-tbl" data-no-grid>
+        <thead class="table-light"><tr><th>رقم</th><th>الاسم</th><th>القسم</th><th>الأساسي</th><th>الأساسي المستحق</th><th>البدلات</th><th>الإضافي</th><th>الخصومات</th><th>الصافي</th></tr></thead>
+        <tbody>{% for s in rep.salaries %}<tr><td>{{ s.no }}</td><td>{{ s.name }}</td><td>{{ s.department }}</td>
+            {% for k in ('basic','basic_earned','allowances','overtime','deductions','net') %}<td class="pr-num">{{ f3|format(s[k]) }}</td>{% endfor %}</tr>
+        {% else %}<tr><td colspan="9" class="text-muted text-center">مفيش موظفين في الشهر ده</td></tr>{% endfor %}</tbody>
+        <tfoot><tr><td></td><td>الإجمالي</td><td></td>
+            {% for k in ('basic','basic_earned','allowances','overtime','deductions','net') %}<td class="pr-num">{{ f3|format(rep.totals[k]) }}</td>{% endfor %}</tr></tfoot>
+    </table></div>
+    <p class="small text-muted">الصافي = الأساسي المستحق + البدلات + الإضافي − الخصومات. «الأساسي المستحق» = الأساسي عن أيام الخدمة (لو اتعيّن أو ساب في نص الشهر).</p>
+
+    {% elif tab == 'ot_sum' %}
+    {% set o = rep.ot_totals %}
+    <div class="table-responsive"><table class="table table-sm table-hover table-bordered pr-tbl" data-no-grid>
+        <thead class="table-light"><tr><th rowspan="2">رقم</th><th rowspan="2">الاسم</th><th rowspan="2">القسم</th>
+            <th colspan="2">يوم عادي</th><th colspan="2">راحة</th><th colspan="2">عطلة رسمية</th><th colspan="2">الإجمالي</th></tr>
+            <tr><th>ساعات</th><th>مبلغ</th><th>ساعات</th><th>مبلغ</th><th>ساعات</th><th>مبلغ</th><th>ساعات</th><th>مبلغ</th></tr></thead>
+        <tbody>{% for r in rep.ot_summary %}<tr><td>{{ r.no }}</td><td>{{ r.name }}</td><td>{{ r.department }}</td>
+            <td class="pr-num">{{ '%g'|format(r.weekday_hours) }}</td><td class="pr-num">{{ f3|format(r.weekday_amount) }}</td>
+            <td class="pr-num">{{ '%g'|format(r.weekend_hours) }}</td><td class="pr-num">{{ f3|format(r.weekend_amount) }}</td>
+            <td class="pr-num">{{ '%g'|format(r.holiday_hours) }}</td><td class="pr-num">{{ f3|format(r.holiday_amount) }}</td>
+            <td class="pr-num fw-bold">{{ '%g'|format(r.hours) }}</td><td class="pr-num fw-bold">{{ f3|format(r.amount) }}</td></tr>
+        {% else %}<tr><td colspan="11" class="text-muted text-center">مفيش إضافي في الشهر ده</td></tr>{% endfor %}</tbody>
+        <tfoot><tr><td></td><td>الإجمالي</td><td></td>
+            <td class="pr-num">{{ '%g'|format(o.weekday_hours) }}</td><td class="pr-num">{{ f3|format(o.weekday_amount) }}</td>
+            <td class="pr-num">{{ '%g'|format(o.weekend_hours) }}</td><td class="pr-num">{{ f3|format(o.weekend_amount) }}</td>
+            <td class="pr-num">{{ '%g'|format(o.holiday_hours) }}</td><td class="pr-num">{{ f3|format(o.holiday_amount) }}</td>
+            <td class="pr-num">{{ '%g'|format(o.hours) }}</td><td class="pr-num">{{ f3|format(o.amount) }}</td></tr></tfoot>
+    </table></div>
+    <p class="small text-muted">الإضافي = ساعات بعد نهاية الشفت × أجر الساعة × معامل اليوم (من صفحة السياسات). الإضافي اللي لسه محتاج مراجعة مش هنا — شوفه في «موافقات الإضافي».</p>
+
+    {% elif tab == 'ot_days' %}
+    <div class="table-responsive"><table class="table table-sm table-hover table-bordered pr-tbl" data-no-grid>
+        <thead class="table-light"><tr><th>رقم</th><th>الاسم</th><th>اليوم</th><th>النوع</th><th>الخروج</th><th>الدقايق</th><th>الساعات</th><th>المبلغ</th></tr></thead>
+        <tbody>{% for x in rep.ot_days %}<tr><td>{{ x.no }}</td><td>{{ x.name }}</td><td><bdi>{{ x.date }}</bdi></td><td>{{ x.kind }}</td>
+            <td class="pr-num">{{ x.check_out }}</td><td class="pr-num">{{ x.minutes }}</td><td class="pr-num">{{ '%g'|format(x.hours) }}</td><td class="pr-num">{{ f3|format(x.amount) }}</td></tr>
+        {% else %}<tr><td colspan="8" class="text-muted text-center">مفيش أيام إضافي في الشهر ده</td></tr>{% endfor %}</tbody>
+        {% if rep.ot_days %}<tfoot><tr><td></td><td>الإجمالي</td><td></td><td></td><td></td>
+            <td class="pr-num">{{ rep.ot_days|sum(attribute='minutes') }}</td>
+            <td class="pr-num">{{ '%g'|format((rep.ot_days|sum(attribute='hours'))|round(2)) }}</td>
+            <td class="pr-num">{{ f3|format(rep.ot_days|sum(attribute='amount')) }}</td></tr></tfoot>{% endif %}
+    </table></div>
+    <p class="small text-muted">مبلغ كل يوم = نصيبه من إضافي الموظف بدقايقه، فمجموع الأيام = إضافي الكشف بالظبط.</p>
+
+    {% elif tab == 'ded_sum' %}
+    <div class="table-responsive"><table class="table table-sm table-hover table-bordered pr-tbl" data-no-grid>
+        <thead class="table-light"><tr><th>رقم</th><th>الاسم</th><th>القسم</th>
+            {% for c, lbl in rep.ded_codes.items() %}<th>{{ lbl }}</th>{% endfor %}<th>الإجمالي</th></tr></thead>
+        <tbody>{% for r in rep.ded_summary %}<tr><td>{{ r.no }}</td><td>{{ r.name }}</td><td>{{ r.department }}</td>
+            {% for c in rep.ded_codes %}<td class="pr-num">{{ f3|format(r['items'].get(c, 0)) if r['items'].get(c) else '' }}</td>{% endfor %}
+            <td class="pr-num fw-bold">{{ f3|format(r.total) }}</td></tr>
+        {% else %}<tr><td colspan="{{ 4 + rep.ded_codes|length }}" class="text-muted text-center">مفيش خصومات في الشهر ده</td></tr>{% endfor %}</tbody>
+        <tfoot><tr><td></td><td>الإجمالي</td><td></td>
+            {% for c in rep.ded_codes %}<td class="pr-num">{{ f3|format(rep.ded_totals[c]) }}</td>{% endfor %}
+            <td class="pr-num">{{ f3|format(rep.ded_total) }}</td></tr></tfoot>
+    </table></div>
+
+    {% else %}
+    <div class="table-responsive"><table class="table table-sm table-hover table-bordered pr-tbl align-middle" data-no-grid>
+        <thead class="table-light"><tr><th>رقم</th><th>الاسم</th><th>البند</th><th>المخصوم</th><th>المرحّل</th><th>اتحسب إزاي</th></tr></thead>
+        <tbody>{% for x in rep.ded_detail %}<tr><td>{{ x.no }}</td><td>{{ x.name }}</td><td>{{ x.item }}</td>
+            <td class="pr-num">{{ f3|format(x.amount) }}</td><td class="pr-num">{{ f3|format(x.carried) if x.carried else '' }}</td>
+            <td class="pr-how">{{ x.how }}</td></tr>
+        {% else %}<tr><td colspan="6" class="text-muted text-center">مفيش خصومات في الشهر ده</td></tr>{% endfor %}</tbody>
+        {% if rep.ded_detail %}<tfoot><tr><td></td><td>الإجمالي</td><td></td>
+            <td class="pr-num">{{ f3|format(rep.ded_detail|sum(attribute='amount')) }}</td>
+            <td class="pr-num">{{ f3|format(rep.ded_detail|sum(attribute='carried')) }}</td><td></td></tr></tfoot>{% endif %}
+    </table></div>
+    <p class="small text-muted">«المرحّل» = جزء اتحسب وماتخصمش الشهر ده (الصافي ماكفاش، أو سقف الجزاءات، أو حد السلف) — بيتسجل رصيد في «خصومات ماتنفّذتش».</p>
+    {% endif %}
+</div>
+{% endblock %}

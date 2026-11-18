@@ -1691,3 +1691,38 @@ def penalty_fund_register():
     for r in rows:
         r['employee'] = names.get(r['employee_id'], r['employee_id'])
     return render_template('payroll_penalty_fund.html', rows=rows, balance=PF.balance(conn))
+
+
+@payroll_bp.route('/payroll/reports')
+@login_required
+@require_permission('salary.calculate')
+def payroll_reports():
+    """تقارير الرواتب: إجمالي وتفصيلي للرواتب والإضافي والخصومات (utils/payroll_reports)."""
+    from utils import payroll_reports as PR
+    per = _sheet_period()
+    if not per:
+        return jsonify({'success': False, 'message': 'bad period'}), 400
+    month, year = per
+    rep = PR.build(get_db_connection(), month, year, dept=request.args.get('dept') or None)
+    return render_template('payroll_reports.html', rep=rep, tab=request.args.get('tab', 'salaries'))
+
+
+@payroll_bp.route('/payroll/reports/export')
+@login_required
+@require_permission('salary.calculate')
+def payroll_reports_export():
+    import io
+    from flask import send_file
+    from utils import payroll_reports as PR
+    from utils.settings_utils import get_system_settings
+    per = _sheet_period()
+    if not per:
+        return jsonify({'success': False, 'message': 'bad period'}), 400
+    month, year = per
+    rep = PR.build(get_db_connection(), month, year, dept=request.args.get('dept') or None)
+    wb = PR.workbook(rep, (get_system_settings() or {}).get('company_name', ''))
+    buf = io.BytesIO()
+    wb.save(buf)
+    buf.seek(0)
+    return send_file(buf, as_attachment=True, download_name=f'payroll_reports_{year}_{month:02d}.xlsx',
+                     mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')

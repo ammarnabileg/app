@@ -970,6 +970,10 @@
                         {% endif %}
                         {% if has_permission('salary.calculate') %}
                         <li class="nav-item">
+                            <a class="nav-link {% if request.endpoint == 'payroll.payroll_reports' %}active{% endif %}"
+                                href="{{ url_for('payroll.payroll_reports') }}"><i class="fas fa-file-invoice-dollar"></i> تقارير الرواتب</a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link {% if request.endpoint == 'payroll.overtime_approvals' %}active{% endif %}"
                                 href="{{ url_for('payroll.overtime_approvals') }}"><i class="fas fa-user-clock"></i> موافقات الإضافي</a>
                         </li>

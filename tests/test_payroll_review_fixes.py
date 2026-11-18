@@ -363,3 +363,32 @@ def test_policies_page_links_to_a_help_page_for_every_section(web):
         assert f'help/policies/{sec}.html' in html
         assert os.path.exists(os.path.join(root, f'{sec}.html'))
     assert c.get('/static/help/policies/index.html').status_code == 200
+
+
+def test_payroll_reports_match_the_payroll_and_add_up(web):
+    c, conn, A, pe = web
+    from tests.test_deduction_balances import _work, _tx
+    from utils import payroll_reports as PR
+    _work(conn, pe)
+    s = _sun(conn, pe)
+    for i in (0, 1, 2):
+        _punch(conn, 1, (s + timedelta(days=i)).isoformat(), '08:00', '18:00')    # إضافي
+    conn.commit()
+    _tx(conn, 1, 'admin_penalty', 5)
+    rep = PR.build(conn, MONTH, YEAR)
+    rows = {r['employee_id']: r for r in pe.compute_monthly_payroll(conn, MONTH, YEAR)['rows']}
+    for sr in rep['salaries']:
+        assert sr['net'] == pytest.approx(rows[sr['employee_id']]['net'], abs=0.001)
+        assert sr['basic_earned'] + sr['allowances'] + sr['overtime'] - sr['deductions'] == pytest.approx(sr['net'], abs=0.01)
+    ot1 = next(r for r in rep['ot_summary'] if r['no'] == rows[1]['employee_number'])
+    assert ot1['amount'] > 0
+    assert sum(x['amount'] for x in rep['ot_days'] if x['no'] == ot1['no']) == pytest.approx(ot1['amount'], abs=0.001)
+    assert rep['ded_total'] == pytest.approx(sum(r['total'] for r in rep['ded_summary']), abs=0.001)
+    assert any(d['code'] == 'admin_penalty' for d in rep['ded_detail'])
+    for tab in ('salaries', 'ot_sum', 'ot_days', 'ded_sum', 'ded_det'):
+        assert c.get(f'/payroll/reports?month={MONTH}&year={YEAR}&tab={tab}').status_code == 200
+    r = c.get(f'/payroll/reports/export?month={MONTH}&year={YEAR}')
+    from openpyxl import load_workbook
+    import io
+    wb = load_workbook(io.BytesIO(r.data))
+    assert wb.sheetnames == ['الرواتب', 'الرواتب حسب القسم', 'الإضافي إجمالي', 'الإضافي تفصيلي', 'الخصومات إجمالي', 'الخصومات تفصيلي']
