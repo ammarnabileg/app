@@ -278,3 +278,36 @@ def test_delete_a_whole_day_from_oracle_and_it_does_not_come_back(env, monkeypat
                                                      'month': '10', 'year': '2026', 'day': '2026-10-05', 'book_no': '8'})
     assert r.status_code == 302
     assert all(not (u == '365' and t.date() == D(2026, 10, 5).date()) for u, t, _ in ora.rows)
+
+
+def test_clearing_a_ticked_cell_removes_the_punch_here_and_in_oracle(env, monkeypatch):
+    """في التسوية: خانة متعلّم عليها وفاضية = بصمة النافذة دي تتشال عندنا وتتمسح من أوراكل، بالكتاب.
+    والخانة الفاضية من غير علامة (الشكل القديم) مابتمسحش حاجة."""
+    from datetime import datetime as D
+    db, pr, con = env
+    import utils.oracle_db as odb
+    importlib.reload(odb)
+    db.set_setting('oracle_enabled', '1')
+    db.set_setting('oracle_host', '10.0.0.50')
+    odb.refresh_state()
+    ora = _Ora([('365', D(2026, 10, 4, 7, 55), '0'), ('365', D(2026, 10, 4, 12, 10), '0'),
+                ('365', D(2026, 10, 4, 16, 5), '1'), ('999', D(2026, 10, 4, 12, 10), '0')])
+    monkeypatch.setattr(odb, 'get_oracle_connection', lambda: ora)
+    d = pr.build(con, '365', 10, 2026, W)
+    # الشكل القديم (من غير clear_empty): الفاضي مابيمسحش
+    res = pr.save(con, '365', ['2026-10-04'], {'pres_2026-10-04': ''}, W, d['codes'], 'ك-1')
+    assert res['cleared'] == 0 and res['oracle_deleted'] == 0
+    # الجديد: خانة التواجد متعلّم عليها وفاضية
+    res = pr.save(con, '365', ['2026-10-04'], {'pres_2026-10-04': ''}, W, d['codes'], 'ك-2', by_user=1,
+                  clear_empty=True)
+    assert res['cleared'] == 1 and res['oracle_deleted'] == 1 and not res['errors'], res
+    assert not con.execute("SELECT 1 FROM attendance_records WHERE check_time = '2026-10-04 12:10:00'").fetchone()
+    left = sorted((u, t) for u, t, _ in ora.rows)
+    assert ('365', D(2026, 10, 4, 12, 10)) not in left
+    assert ('365', D(2026, 10, 4, 7, 55)) in left and ('365', D(2026, 10, 4, 16, 5)) in left, 'الدخول والخروج ماتلمسوش'
+    assert ('999', D(2026, 10, 4, 12, 10)) in left, 'موظف تاني ماتلمسش'
+    fields = [h['field'] for h in pr.history(con, '365')]
+    assert 'pres' in fields and 'oracle_del' in fields
+    # ومابترجعش مع «فحص أوراكل»
+    cmp_ = odb.compare_with_oracle('2026-10-04', '2026-10-04', conn=con)
+    assert all(m['check_time'] != '2026-10-04 12:10:00' for m in cmp_['missing'])

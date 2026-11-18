@@ -174,7 +174,8 @@
             </div>
             <button class="btn btn-success"><i class="fas fa-save me-1"></i>حفظ الخانات المحددة</button>
             <small class="text-muted">بيتحفظ بس الخانة اللي عليها علامة (دخول أو تواجد أو خروج) — الباقي في اليوم مابيتلمسش.
-                علامة اليوم بتعلّم الخانات الناقصة فيه، وتقدر تشيل منها. الحفظ بيستبدل اللي في نفس النافذة (والقديم متسجّل في السجل).</small>
+                علامة اليوم بتعلّم الخانات الناقصة فيه، وتقدر تشيل منها. الحفظ بيستبدل اللي في نفس النافذة (والقديم متسجّل في السجل).
+                <b>خانة متعلّم عليها وفاضية = بصمتها بتتشال عندنا وبتتمسح من أوراكل.</b></small>
         </div>
     </div>
 </form>
@@ -336,7 +337,12 @@ var f = document.getElementById('rcSave');
 if (f) f.addEventListener('submit', function (e) {
     var n = document.querySelectorAll('.rc-cell:checked').length;
     if (!n) { e.preventDefault(); alert('علّم خانة واحدة على الأقل (دخول أو تواجد أو خروج) قبل الحفظ.'); return; }
-    if (!confirm(n + ' خانة هتتسوّى بكتاب رقم ' + f.book_no.value + '. تكمل؟')) e.preventDefault();
+    var empty = Array.prototype.filter.call(document.querySelectorAll('.rc-cell:checked'), function (c) {
+        var i = c.closest('td').querySelector('.rc-time'); return i && !i.value.trim();
+    }).length;
+    var msg = n + ' خانة هتتسوّى بكتاب رقم ' + f.book_no.value + '.';
+    if (empty) msg += '\n' + empty + ' خانة فاضية: بصمتها هتتشال عندنا وتتمسح من أوراكل.';
+    if (!confirm(msg + ' تكمل؟')) e.preventDefault();
 });
 </script>
 {% endblock %}

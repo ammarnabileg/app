@@ -1309,11 +1309,14 @@ def punch_reconcile_page():
             values = {k: v for k, v in request.form.items() if k.startswith(('entry_', 'pres_', 'exit_'))}
         built = pr.build(conn, user_id, month, year, windows, codes, suggest)
         res = pr.save(conn, user_id, days, values, windows, built.get('codes', codes),
-                      request.form.get('book_no'), session.get('user_id'))
+                      request.form.get('book_no'), session.get('user_id'), clear_empty=bool(picks))
         if res.get('saved'):
             flash(f"اتحفظ {res['saved']} بصمة (اتشال {res['replaced']} قديمة) — كتاب رقم {request.form.get('book_no')}. "
                   f"بتتبعت لأوراكل في ثواني.", 'success')
-        elif not res.get('errors'):
+        if res.get('cleared') or res.get('oracle_deleted'):
+            flash(f"الخانات اللي اتفضّت: اتشال {res.get('cleared', 0)} بصمة عندنا، واتمسح {res.get('oracle_deleted', 0)} "
+                  f"من أوراكل — كتاب رقم {request.form.get('book_no')}.", 'success')
+        if not (res.get('saved') or res.get('cleared') or res.get('oracle_deleted') or res.get('errors')):
             flash('مفيش تغيير يتحفظ', 'warning')
         if res.get('locked'):
             flash('أيام في شهر كشفه اتقفل ماتلمستش: ' + '، '.join(res['locked']), 'warning')

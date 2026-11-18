@@ -168,9 +168,10 @@ def ensure_schema(conn):
     )''')
 
 
-def save(conn, user_id, days, values, windows, codes, book_no, by_user=None):
+def save(conn, user_id, days, values, windows, codes, book_no, by_user=None, clear_empty=False, oracle_conn=None):
     """يحفظ الأيام المحددة. values: {'entry_2026-10-05': '08:03', ...}.
-    يُرجع {'saved', 'replaced', 'locked': [days], 'errors': [..], 'batch'}."""
+    clear_empty: الخانة المتعلّم عليها وفاضية = امسح بصمتها (عندنا ومن أوراكل)، بنفس الكتاب.
+    يُرجع {'saved', 'replaced', 'cleared', 'oracle_deleted', 'locked': [days], 'errors': [..], 'batch'}."""
     ensure_schema(conn)
     book_no = str(book_no or '').strip()
     if not book_no:
@@ -183,7 +184,7 @@ def save(conn, user_id, days, values, windows, codes, book_no, by_user=None):
     except Exception:
         date_period_locked = None
     batch = datetime.now().strftime('%Y%m%d%H%M%S') + f'-{emp["id"]}'
-    out = {'saved': 0, 'replaced': 0, 'locked': [], 'errors': [], 'batch': batch}
+    out = {'saved': 0, 'replaced': 0, 'cleared': 0, 'oracle_deleted': 0, 'locked': [], 'errors': [], 'batch': batch}
     for d in sorted(set(days)):
         try:
             datetime.strptime(d, '%Y-%m-%d')
@@ -199,6 +200,9 @@ def save(conn, user_id, days, values, windows, codes, book_no, by_user=None):
         for field, key, label in FIELDS:
             raw = values.get(f'{field}_{d}')
             t = _norm_time(raw)
+            if t is None and clear_empty and f'{field}_{d}' in values:
+                _clear_slot(conn, emp, d, key, label, windows, book_no, by_user, batch, out, oracle_conn)
+                continue
             if t is None:
                 continue                    # فاضية: مابتتحفظش ومابتلغيش اللي موجود
             if t is False or window_of(t, windows) != key:
@@ -230,6 +234,43 @@ def save(conn, user_id, days, values, windows, codes, book_no, by_user=None):
     except Exception:
         pass
     return out
+
+
+def _clear_slot(conn, emp, d, key, label, windows, book_no, by_user, batch, out, oracle_conn=None):
+    """خانة اتفضّت بقصد: البصمات اللي في نافذتها اليوم ده تتشال عندنا، وتتمسح من أوراكل (كل اللي هناك في
+    نفس النافذة، حتى اللي ماتبعتتش مننا) — بالكتاب، ومتسجّلة."""
+    existing = conn.execute('''SELECT id, check_time FROM attendance_records
+                               WHERE employee_id = ? AND check_time >= ? AND check_time <= ?''',
+                            (emp['id'], f'{d} 00:00:00', f'{d} 23:59:59')).fetchall()
+    olds = [r for r in existing if window_of(str(r['check_time']).replace('T', ' ')[11:19], windows) == key]
+    for r in olds:
+        conn.execute('DELETE FROM attendance_records WHERE id = ?', (r['id'],))
+    if olds:
+        conn.execute('''INSERT INTO punch_adjustments (batch, employee_id, day, field, old_times, new_time, check_type,
+                                                      book_no, user_id) VALUES (?, ?, ?, ?, ?, '', '', ?, ?)''',
+                     (batch, emp['id'], d, key, json.dumps([str(r['check_time']) for r in olds]), book_no, by_user))
+        out['cleared'] += len(olds)
+    try:
+        from utils import oracle_db
+        if not oracle_db.is_oracle_enabled():
+            return
+        d0 = datetime.strptime(d, '%Y-%m-%d')
+        from datetime import timedelta as _T
+        got = oracle_db.oracle_punches(emp['employee_number'], d0, d0 + _T(days=1), oracle_conn=oracle_conn)
+    except Exception as e:
+        out['errors'].append(f'{d} {label}: ماقدرناش نقرا أوراكل — {e}')
+        return
+    if not got.get('ok'):
+        out['errors'].append(f"{d} {label}: اتشالت عندنا، بس أوراكل: {got.get('error')}")
+        return
+    for row in got['rows']:
+        if window_of(row['time'][11:19], windows) != key:
+            continue
+        r = delete_from_oracle(conn, emp['employee_number'], row['time'], book_no, by_user, oracle_conn=oracle_conn)
+        if r.get('ok'):
+            out['oracle_deleted'] += 1
+        else:
+            out['errors'].append(f"{d} {label}: أوراكل — {r.get('error')}")
 
 
 def delete_from_oracle(conn, user_id, check_time, book_no, by_user=None, oracle_conn=None):
