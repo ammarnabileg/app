@@ -1620,6 +1620,7 @@ def init_db():
             ('payroll_runs', 'frozen_json', 'TEXT'),
             ('payroll_runs', 'needs_resave', 'INTEGER DEFAULT 0'),
             ('leave_requests', 'created_source', 'TEXT'),
+            ('shift_types', 'auto_break', 'INTEGER DEFAULT 0'),
             ('payroll_runs', 'published_at', 'DATETIME'),
             ('payroll_runs', 'published_by', 'INTEGER'),
             ('payroll_ledger_postings', 'reverses_id', 'INTEGER'),

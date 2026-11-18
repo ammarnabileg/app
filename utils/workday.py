@@ -33,7 +33,8 @@ from datetime import date, datetime, timedelta
 # حقولُ الشفت في صفّ الموظّف كما يقرؤها المحرّك ← أعمدةُ shift_types
 SHIFT_SQL = ('SELECT id, name, start_time, end_time, COALESCE(hours_per_day, 8) AS hpd, '
              'description, presence_start_time, presence_end_time, flex_mode, '
-             'COALESCE(is_split, 0) AS is_split, COALESCE(break_minutes, 0) AS break_minutes '
+             'COALESCE(is_split, 0) AS is_split, COALESCE(break_minutes, 0) AS break_minutes, '
+             'COALESCE(auto_break, 0) AS auto_break '
              'FROM shift_types')
 WINDOW_BEFORE = 240     # دقائقُ قبل بداية الشفت الليليّ
 WINDOW_AFTER = 240      # وبعد نهايته
@@ -115,6 +116,7 @@ def _view(emp, sh):
               'presence_end_time': sh['presence_end_time'], 'flex_mode': sh['flex_mode'],
               'shift_name': sh['name'], 'shift_notes': sh['description'],
               'is_split': sh['is_split'], 'break_minutes': sh['break_minutes'],
+              'auto_break': sh.get('auto_break', 0) if hasattr(sh, 'get') else 0,
               'shift_type': sh['name'], 'periods': sh['periods']})
     night = (not sh['is_split']) and is_overnight(sh['start_time'], sh['end_time'])
     v['_overnight'] = night
@@ -210,8 +212,15 @@ def build(conn, employees, p_start, p_end, net_span_hours):
             l_t = times[-1] if len(mins) >= 2 and mins[-1] > mins[0] else None
             split_incomplete = False
             if v.get('is_split') and v.get('periods'):
-                from utils.payroll_engine import compute_split_day
+                from utils.payroll_engine import compute_split_day, auto_break_times
                 span, pairs, need = compute_split_day(times, v['periods'])
+                if pairs < need and v.get('auto_break'):
+                    # «خصم الراحة تلقائي»: دخول في أول فترة وخروج في آخر فترة = يوم كامل، والراحة
+                    # بتتخصم لوحدها من غير بصمات البريك (البصمات الحقيقية فاضلة في real).
+                    _t = auto_break_times(times, v['periods'])
+                    if _t:
+                        times = _t
+                        span, pairs, need = compute_split_day(times, v['periods'])
                 split_incomplete = pairs < need
             elif l_t:
                 span = (mins[-1] - mins[0]) / 60.0

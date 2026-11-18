@@ -323,3 +323,31 @@ def test_a_single_evening_punch_is_a_missing_check_in_not_nine_hours_late(web):
     assert m['partial_days'] == 1 and m['late_mins'] == 0
     d = next(x for x in pe.compute_employee_days(conn, 1, MONTH, YEAR)['days'] if x['date'] == day.isoformat())
     assert not d.get('late_mins')
+
+
+def test_split_shift_auto_break_counts_a_full_day_from_in_and_out_only(web):
+    c, conn, A, pe = web
+    sid = conn.execute("INSERT INTO shift_types (name, start_time, end_time, hours_per_day, flex_mode, is_active, is_split) "
+                       "VALUES ('JW', '07:30', '17:00', 8.5, 'none', 1, 1)").lastrowid
+    conn.execute("INSERT INTO shift_periods (shift_type_id, seq, start_time, end_time) VALUES (?, 1, '07:30', '12:00')", (sid,))
+    conn.execute("INSERT INTO shift_periods (shift_type_id, seq, start_time, end_time) VALUES (?, 2, '13:00', '17:00')", (sid,))
+    conn.execute("UPDATE employees SET shift_type = 'JW' WHERE id = 1")
+    conn.commit()
+    s = _sun(conn, pe)
+    _punch(conn, 1, s.isoformat(), '07:55', '19:00')                          # دخول وخروج بس
+    _punch(conn, 1, (s + timedelta(days=1)).isoformat(), '07:30', '12:00')    # مشي بعد الفترة الأولى
+    day = lambda: {d['date']: d for d in pe.compute_employee_days(conn, 1, MONTH, YEAR)['days']}
+    assert day()[s.isoformat()]['status'] == 'partial', 'من غير الإعداد: البريك ناقص'
+    conn.execute('UPDATE shift_types SET auto_break = 1 WHERE id = ?', (sid,))
+    conn.commit()
+    d = day()
+    assert d[s.isoformat()]['status'] == 'present'
+    assert d[s.isoformat()]['hours'] == pytest.approx(10.08, abs=0.02)        # 4:05 + 6:00 — الساعة بتاعة البريك اتخصمت
+    assert d[s.isoformat()]['late_mins'] == 25 and d[s.isoformat()]['ot_mins'] == 120
+    assert d[(s + timedelta(days=1)).isoformat()]['status'] == 'partial', 'اللي ماجاش الفترة التانية لسه ناقص'
+    r = c.post('/api/shifts/update', json={'id': sid, 'name': 'JW', 'start_time': '07:30', 'end_time': '17:00',
+                                           'hours_per_day': 8.5, 'is_split': True, 'auto_break': False,
+                                           'periods': [{'start_time': '07:30', 'end_time': '12:00'},
+                                                       {'start_time': '13:00', 'end_time': '17:00'}]})
+    assert r.get_json()['success']
+    assert conn.execute('SELECT auto_break FROM shift_types WHERE id = ?', (sid,)).fetchone()[0] == 0

@@ -131,6 +131,8 @@ def add_shift_type():
             INSERT INTO shift_types (name, start_time, end_time, hours_per_day, description, is_split)
             VALUES (?, ?, ?, ?, ?, ?)
         ''', (name, start_time, end_time, hours_per_day, description, is_split))
+        conn.execute('UPDATE shift_types SET auto_break = ? WHERE id = ?',
+                     (1 if request.form.get('auto_break') else 0, cur.lastrowid))
         if is_split:
             n = _save_shift_periods(conn, cur.lastrowid, request.form)
             if n < 2:
@@ -204,8 +206,8 @@ def edit_shift_type():
         # بأقلّ من فترتين يُلغى تقسيمه، لأنه يجعل المحرّك يطالب ببصمات لا
         # مقابل لها.
         is_split = 1 if request.form.get('is_split') else 0
-        conn.execute('UPDATE shift_types SET is_split = ? WHERE id = ?',
-                     (is_split, shift_id))
+        conn.execute('UPDATE shift_types SET is_split = ?, auto_break = ? WHERE id = ?',
+                     (is_split, 1 if request.form.get('auto_break') else 0, shift_id))
         if is_split:
             n = _save_shift_periods(conn, shift_id, request.form)
             if n < 2:

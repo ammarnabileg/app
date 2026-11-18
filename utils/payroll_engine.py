@@ -2356,6 +2356,24 @@ def fetch_shift_periods(conn, shift_type_id):
         return []
 
 
+def auto_break_times(times, periods):
+    """الشفت المقسّم بـ«خصم الراحة تلقائي»: لو أول بصمة قبل نهاية أول فترة وآخر بصمة بعد بداية آخر فترة،
+    بنكمّل البصمات بحدود الراحات (نهاية كل فترة وبداية اللي بعدها) — فالراحة بتتخصم من الساعات،
+    والتأخير بيتحسب من بداية أول فترة، والانصراف/الإضافي من نهاية آخر فترة. غير كده: None.
+    """
+    if not times or len(times) < 2 or not periods or len(periods) < 2:
+        return None
+    m = lambda t: int(str(t)[:2]) * 60 + int(str(t)[3:5])
+    first, last = times[0], times[-1]
+    if not (m(first) < m(periods[0]['end_time']) and m(last) > m(periods[-1]['start_time']) and m(last) > m(first)):
+        return None
+    out = [first]
+    for a, b in zip(periods, periods[1:]):
+        out += [str(a['end_time'])[:5], str(b['start_time'])[:5]]
+    out.append(last)
+    return out
+
+
 def compute_split_day(times, periods):
     """ساعات يومٍ في شفت مقسّم، ومدى اكتمال بصماته.
 

@@ -116,6 +116,8 @@ def add_shift_api():
             ''', (name, start_time, end_time, hours_per_day, presence_start, presence_end, flex_mode))
             _apply_split(conn, cur.lastrowid,
                          bool(data.get('is_split')), data.get('periods'))
+            conn.execute('UPDATE shift_types SET auto_break = ? WHERE id = ?',
+                         (1 if data.get('auto_break') else 0, cur.lastrowid))
             from utils.labor_law import save_shift_break
             warns = save_shift_break(conn, cur.lastrowid, data.get('break_minutes'))
             conn.commit()
@@ -162,6 +164,8 @@ def update_shift_api():
             ''', (name, start_time, end_time, hours_per_day, presence_start, presence_end, flex_mode, shift_id))
             _apply_split(conn, shift_id,
                          bool(data.get('is_split')), data.get('periods'))
+            conn.execute('UPDATE shift_types SET auto_break = ? WHERE id = ?',
+                         (1 if data.get('auto_break') else 0, shift_id))
             from utils.labor_law import save_shift_break
             warns = save_shift_break(conn, shift_id, data.get('break_minutes'))
             conn.commit()
