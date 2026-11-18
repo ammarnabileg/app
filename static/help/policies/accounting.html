@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شرح الربط المحاسبي</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root {
+  --bg: #f5f7f6; --paper: #ffffff; --ink: #18221d; --muted: #56655d; --line: #dbe3de;
+  --accent: #1f6b52; --accent-soft: #e3f0ea; --debit: #1f5f99; --debit-soft: #e4eef8;
+  --credit: #9a4a14; --credit-soft: #f8ebe0; --law: #7a3e8f; --law-soft: #f2e8f6; --warn-bg: #fbf1dc; --warn-fg: #6e4d0e;
+  --f-display: "Noto Kufi Arabic", "Segoe UI", Tahoma, sans-serif;
+  --f-body: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111816; --paper: #19221e; --ink: #e4ebe7; --muted: #9db0a6; --line: #2b3832;
+  --accent: #6fc4a2; --accent-soft: #1f3129; --debit: #8ab8e6; --debit-soft: #1b2a39;
+  --credit: #e9a676; --credit-soft: #352519; --law: #d4a6e6; --law-soft: #2d2133; --warn-bg: #3a2f17; --warn-fg: #f0cf8a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111816; --paper: #19221e; --ink: #e4ebe7; --muted: #9db0a6; --line: #2b3832;
+  --accent: #6fc4a2; --accent-soft: #1f3129; --debit: #8ab8e6; --debit-soft: #1b2a39;
+  --credit: #e9a676; --credit-soft: #352519; --law: #d4a6e6; --law-soft: #2d2133; --warn-bg: #3a2f17; --warn-fg: #f0cf8a; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.75; direction: rtl;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 56px; }
+.wrap { max-width: 780px; margin: 0 auto; display: grid; gap: 24px; }
+h1, h2 { font-family: var(--f-display); margin: 0; line-height: 1.5; text-wrap: balance; }
+h1 { font-size: 1.55rem; }
+h2 { font-size: 1.08rem; color: var(--accent); }
+p { margin: 0; }
+.lead { color: var(--muted); }
+code { font-family: var(--f-num); background: var(--accent-soft); padding: 1px 6px; border-radius: 4px; direction: ltr; unicode-bidi: isolate; font-size: .88em; }
+nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+nav.tabs a { text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: .9rem; }
+nav.tabs a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+nav.tabs a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.search input { width: 100%; font: inherit; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); }
+.search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.group { display: grid; gap: 8px; }
+details { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+summary { cursor: pointer; padding: 13px 16px; font-weight: 600; list-style: none; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--f-num); color: var(--accent); }
+details[open] summary::before { content: "\2212"; }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+.ans { padding: 0 16px 16px; display: grid; gap: 10px; }
+.ans ul, .ans ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 4px; }
+.def { color: var(--muted); font-size: .92rem; }
+.tag { display: inline-block; font-size: .76rem; font-weight: 600; padding: 0 8px; border-radius: 999px; }
+.dr { background: var(--debit-soft); color: var(--debit); }
+.cr { background: var(--credit-soft); color: var(--credit); }
+.law { background: var(--law-soft); color: var(--law); }
+.note { background: var(--warn-bg); color: var(--warn-fg); border-radius: 8px; padding: 10px 12px; font-size: .95rem; }
+ol.ladder { list-style: none; padding: 0; counter-reset: s; }
+ol.ladder li { counter-increment: s; display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+ol.ladder li::before { content: counter(s); font-family: var(--f-num); min-width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+ol.ladder li.win { border-color: var(--accent); font-weight: 600; }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: right; }
+th { color: var(--muted); font-size: .85rem; }
+td.n { font-family: var(--f-num); font-variant-numeric: tabular-nums; direction: ltr; text-align: left; white-space: nowrap; }
+tfoot td { font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+.cards a { display: block; text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.cards a b { display: block; font-family: var(--f-display); color: var(--accent); }
+.cards a span { color: var(--muted); font-size: .9rem; }
+.cards a:focus-visible, .cards a:hover { border-color: var(--accent); }
+.empty { color: var(--muted); text-align: center; }
+footer { color: var(--muted); font-size: .85rem; text-align: center; }
+</style></head>
+<body><div class="wrap">
+<header style="display:grid; gap:8px"><h1>الربط المحاسبي</h1><p class="lead">شرح قسم «الربط المحاسبي» في صفحة سياسات الرواتب (<code>/payroll/policies#sec-accounting</code>). اضغط على أي سؤال عشان تشوف الإجابة.</p></header>
+<nav class="tabs" aria-label="الأقسام"><a href="index.html">الرئيسية</a><a href="wage.html">الأجر والراتب</a><a href="attendance.html">الشفتات والحضور</a><a href="late.html">التأخير والانصراف بدري</a><a href="overtime.html">الإضافي</a><a href="leave.html">الإجازات</a><a href="deductions.html">الخصومات والسلف</a><a href="insurance.html">التأمينات</a><a href="accounting.html" aria-current="page">الربط المحاسبي</a></nav>
+<div class="search"><input id="q" type="search" placeholder="ابحث في الأسئلة… مثلاً: تأخير، سلف، تأمينات" aria-label="ابحث في الأسئلة"></div>
+<section class="group"><h2>أسئلة عامة</h2><details><summary>القسم ده بيعمل إيه؟</summary><div class="ans"><p>بيحدد <b>اسم الحساب</b> اللي كل جزء من كشف الرواتب بيتكتب تحته في <b>القيد المحاسبي للشهر</b>.</p></div></details><details><summary>لو غيّرت اسم حساب، الرواتب هتتغير؟</summary><div class="ans"><p><b>لأ، خالص.</b> القسم ده أسماء بس.</p></div></details><details><summary>البرنامج بيبعت القيد لبرنامج الحسابات؟</summary><div class="ans"><p><b>لأ.</b> البرنامج بيعمل القيد ويعرضه ويحفظه، والمحاسب بينقله بإيده. فاكتب الأسماء زي ما هي في دليل حساباتكم بالظبط.</p></div></details><details><summary>ألاقي القيد فين؟</summary><div class="ans"><p>في صفحة <b>الرواتب الشهرية</b>، كارت «القيد المحاسبي». ولما الشهر يتقفل ويترحّل للدفتر، القيد بيتحفظ معاه.</p></div></details><details><summary>لو سبت خانة فاضية؟</summary><div class="ans"><p>بيستخدم الاسم الافتراضي (مكتوب تحت جنب كل حساب).</p></div></details></section><section class="group"><h2>كل حساب بيتسجل فيه إيه</h2><details><summary>مصروف الرواتب <span class="tag dr">مدين</span></summary><div class="ans"><p>الأساسي + البدلات + الإضافي، ناقص خصومات الوقت (غياب، إجازة بدون راتب، تأخير، أيام قبل التعيين أو بعد نهاية الخدمة).</p><p class="def">الافتراضي: <b>مصروف الرواتب والأجور</b></p></div></details><details><summary>مصروف التأمينات — حصة الشركة <span class="tag dr">مدين</span></summary><div class="ans"><p>حصة الشركة في التأمينات.</p><p class="def">الافتراضي: <b>مصروف التأمينات الاجتماعية</b></p></div></details><details><summary>الرواتب المستحقة <span class="tag cr">دائن</span></summary><div class="ans"><p>الصافي اللي هيتصرف للموظفين.</p><p class="def">الافتراضي: <b>رواتب مستحقة الدفع</b></p></div></details><details><summary>التأمينات المستحقة <span class="tag cr">دائن</span></summary><div class="ans"><p>حصة الموظف + حصة الشركة، المطلوب دفعهم للمؤسسة.</p><p class="def">الافتراضي: <b>التأمينات الاجتماعية المستحقة</b></p></div></details><details><summary>سلف الموظفين <span class="tag cr">دائن</span></summary><div class="ans"><p>أقساط السلف اللي اتخصمت الشهر ده.</p><p class="def">الافتراضي: <b>سلف الموظفين</b></p></div></details><details><summary>حصيلة الجزاءات <span class="tag cr">دائن</span> <span class="tag law">قانوني</span></summary><div class="ans"><p>الجزء التأديبي بس. <b>مش إيراد للشركة</b> (المادة 40)، وليه سجل في <code>/payroll/penalty-fund</code>.</p><p class="def">الافتراضي: <b>صندوق حصيلة الجزاءات</b></p></div></details><details><summary>ذمم الموظفين <span class="tag dr">مدين</span> و <span class="tag cr">دائن</span></summary><div class="ans"><ul><li><span class="tag dr">مدين</span> حصة التأمينات اللي ماتخصمتش لأن الصافي ماكفاش: بقت دين على الموظف.</li><li><span class="tag cr">دائن</span> استرداد الصرف الزائد ومتأخرات التأمينات: بيقفلوا الدين ده.</li></ul><p class="def">الافتراضي: <b>ذمم موظفين</b></p></div></details><details><summary>الخصومات الأخرى <span class="tag cr">دائن</span></summary><div class="ans"><p>أي خصم تاني: الحجز القضائي، والعهدة…</p><p class="def">الافتراضي: <b>خصومات موظفين أخرى</b></p></div></details></section><section class="group"><h2>مثال بالأرقام</h2><details><summary>موظف واحد: الشهر ده اتقيّد إزاي؟</summary><div class="ans"><p>أساسي 400 + بدل 50، غاب يوم (17.308)، قسط سلفة 40، جزاء إداري 10، تأمينات: الموظف 30 والشركة 45.</p><div class="tbl"><table><thead><tr><th>الحساب</th><th>مدين</th><th>دائن</th></tr></thead><tbody><tr><td>مصروف الرواتب (450 − 17.308)</td><td class="n">432.692</td><td></td></tr><tr><td>مصروف التأمينات</td><td class="n">45.000</td><td></td></tr><tr><td>التأمينات المستحقة (30 + 45)</td><td></td><td class="n">75.000</td></tr><tr><td>سلف الموظفين</td><td></td><td class="n">40.000</td></tr><tr><td>حصيلة الجزاءات</td><td></td><td class="n">10.000</td></tr><tr><td>الرواتب المستحقة (الصافي)</td><td></td><td class="n">352.692</td></tr></tbody><tfoot><tr><td>الإجمالي</td><td class="n">477.692</td><td class="n">477.692</td></tr></tfoot></table></div><p>المدين = الدائن، فالقيد <b>متوازن</b>.</p></div></details></section><section class="group"><h2>الشهور القديمة</h2><details><summary>لو غيّرت اسم حساب النهارده، الشهور اللي فاتت هتتغير؟</summary><div class="ans"><p>لأ. الشهور المقفولة بتتعرض من الكشف المحفوظ.</p></div></details><details><summary>فتحت شهر مقفول. القيد بيحصله إيه؟</summary><div class="ans"><p>البرنامج بيعمل <b>قيد عكسي</b> بالسالب. بعد التصليح والحفظ والقفل تاني، بيترحّل بالأرقام الجديدة.</p></div></details><details><summary>ممكن الشهر يترحّل مرتين بالغلط؟</summary><div class="ans"><p><b>لأ.</b> لو مترحّل ولسه ماتفتحش، مابيترحّلش تاني.</p></div></details><details><summary>القيد مكتوب جنبه «مش متوازن». أعمل إيه؟</summary><div class="ans"><p>ده المفروض مايحصلش. صوّر الشاشة وابعتها للدعم الفني، ومتقفلش الشهر.</p></div></details></section>
+<p class="empty" id="none" hidden>مفيش سؤال بالكلمة دي. جرّب كلمة تانية.</p>
+<footer>كل الإعدادات بتتغير من صفحة السياسات (<code>/payroll/policies</code>) بتاريخ سريان، وليها سجل تعديلات.</footer>
+</div><script>
+(function () {
+  var q = document.getElementById('q'); if (!q) return;
+  var items = [].slice.call(document.querySelectorAll('.group details'));
+  var groups = [].slice.call(document.querySelectorAll('.group'));
+  var none = document.getElementById('none');
+  q.addEventListener('input', function () {
+    var t = q.value.trim(), shown = 0;
+    items.forEach(function (d) { var hit = !t || d.textContent.indexOf(t) !== -1; d.hidden = !hit; if (t && hit) d.open = true; if (hit) shown++; });
+    groups.forEach(function (g) { g.hidden = !g.querySelector('details:not([hidden])'); });
+    none.hidden = shown > 0;
+  });
+})();
+</script></body></html>

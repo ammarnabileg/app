@@ -351,3 +351,15 @@ def test_split_shift_auto_break_counts_a_full_day_from_in_and_out_only(web):
                                                        {'start_time': '13:00', 'end_time': '17:00'}]})
     assert r.get_json()['success']
     assert conn.execute('SELECT auto_break FROM shift_types WHERE id = ?', (sid,)).fetchone()[0] == 0
+
+
+def test_policies_page_links_to_a_help_page_for_every_section(web):
+    c, conn, A, pe = web
+    import os
+    from utils.policies import SECTIONS
+    html = c.get('/payroll/policies').get_data(as_text=True)
+    root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'static', 'help', 'policies')
+    for sec, _ in SECTIONS:
+        assert f'help/policies/{sec}.html' in html
+        assert os.path.exists(os.path.join(root, f'{sec}.html'))
+    assert c.get('/static/help/policies/index.html').status_code == 200

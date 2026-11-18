@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شرح سياسات الرواتب</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root {
+  --bg: #f5f7f6; --paper: #ffffff; --ink: #18221d; --muted: #56655d; --line: #dbe3de;
+  --accent: #1f6b52; --accent-soft: #e3f0ea; --debit: #1f5f99; --debit-soft: #e4eef8;
+  --credit: #9a4a14; --credit-soft: #f8ebe0; --law: #7a3e8f; --law-soft: #f2e8f6; --warn-bg: #fbf1dc; --warn-fg: #6e4d0e;
+  --f-display: "Noto Kufi Arabic", "Segoe UI", Tahoma, sans-serif;
+  --f-body: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111816; --paper: #19221e; --ink: #e4ebe7; --muted: #9db0a6; --line: #2b3832;
+  --accent: #6fc4a2; --accent-soft: #1f3129; --debit: #8ab8e6; --debit-soft: #1b2a39;
+  --credit: #e9a676; --credit-soft: #352519; --law: #d4a6e6; --law-soft: #2d2133; --warn-bg: #3a2f17; --warn-fg: #f0cf8a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111816; --paper: #19221e; --ink: #e4ebe7; --muted: #9db0a6; --line: #2b3832;
+  --accent: #6fc4a2; --accent-soft: #1f3129; --debit: #8ab8e6; --debit-soft: #1b2a39;
+  --credit: #e9a676; --credit-soft: #352519; --law: #d4a6e6; --law-soft: #2d2133; --warn-bg: #3a2f17; --warn-fg: #f0cf8a; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.75; direction: rtl;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 56px; }
+.wrap { max-width: 780px; margin: 0 auto; display: grid; gap: 24px; }
+h1, h2 { font-family: var(--f-display); margin: 0; line-height: 1.5; text-wrap: balance; }
+h1 { font-size: 1.55rem; }
+h2 { font-size: 1.08rem; color: var(--accent); }
+p { margin: 0; }
+.lead { color: var(--muted); }
+code { font-family: var(--f-num); background: var(--accent-soft); padding: 1px 6px; border-radius: 4px; direction: ltr; unicode-bidi: isolate; font-size: .88em; }
+nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+nav.tabs a { text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: .9rem; }
+nav.tabs a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+nav.tabs a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.search input { width: 100%; font: inherit; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); }
+.search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.group { display: grid; gap: 8px; }
+details { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+summary { cursor: pointer; padding: 13px 16px; font-weight: 600; list-style: none; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--f-num); color: var(--accent); }
+details[open] summary::before { content: "\2212"; }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+.ans { padding: 0 16px 16px; display: grid; gap: 10px; }
+.ans ul, .ans ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 4px; }
+.def { color: var(--muted); font-size: .92rem; }
+.tag { display: inline-block; font-size: .76rem; font-weight: 600; padding: 0 8px; border-radius: 999px; }
+.dr { background: var(--debit-soft); color: var(--debit); }
+.cr { background: var(--credit-soft); color: var(--credit); }
+.law { background: var(--law-soft); color: var(--law); }
+.note { background: var(--warn-bg); color: var(--warn-fg); border-radius: 8px; padding: 10px 12px; font-size: .95rem; }
+ol.ladder { list-style: none; padding: 0; counter-reset: s; }
+ol.ladder li { counter-increment: s; display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+ol.ladder li::before { content: counter(s); font-family: var(--f-num); min-width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+ol.ladder li.win { border-color: var(--accent); font-weight: 600; }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: right; }
+th { color: var(--muted); font-size: .85rem; }
+td.n { font-family: var(--f-num); font-variant-numeric: tabular-nums; direction: ltr; text-align: left; white-space: nowrap; }
+tfoot td { font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+.cards a { display: block; text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.cards a b { display: block; font-family: var(--f-display); color: var(--accent); }
+.cards a span { color: var(--muted); font-size: .9rem; }
+.cards a:focus-visible, .cards a:hover { border-color: var(--accent); }
+.empty { color: var(--muted); text-align: center; }
+footer { color: var(--muted); font-size: .85rem; text-align: center; }
+</style></head>
+<body><div class="wrap">
+<header style="display:grid; gap:8px"><h1>شرح سياسات الرواتب</h1><p class="lead">شرح بسيط لكل إعداد في صفحة سياسات الرواتب. اضغط على أي سؤال عشان تشوف الإجابة.</p></header>
+<nav class="tabs" aria-label="الأقسام"><a href="index.html" aria-current="page">الرئيسية</a><a href="wage.html">الأجر والراتب</a><a href="attendance.html">الشفتات والحضور</a><a href="late.html">التأخير والانصراف بدري</a><a href="overtime.html">الإضافي</a><a href="leave.html">الإجازات</a><a href="deductions.html">الخصومات والسلف</a><a href="insurance.html">التأمينات</a><a href="accounting.html">الربط المحاسبي</a></nav>
+<div class="search"><input id="q" type="search" placeholder="ابحث في الأسئلة… مثلاً: تأخير، سلف، تأمينات" aria-label="ابحث في الأسئلة"></div>
+<section class="group" style="gap:10px"><h2>اختار القسم</h2><div class="cards"><a href="wage.html"><b>الأجر والراتب</b><span>أجر اليوم والساعة، وعلى أنهي أجر بيتحسب كل حاجة</span></a><a href="attendance.html"><b>الشفتات والحضور</b><span>أيام الراحة، والبصمة الناقصة، وبصمة التواجد</span></a><a href="late.html"><b>التأخير والانصراف بدري</b><span>سماح التأخير، والانصراف بدري، وسقف الجزاءات</span></a><a href="overtime.html"><b>الإضافي</b><span>المعاملات، والمراجعة والموافقة، والراحة البديلة</span></a><a href="leave.html"><b>الإجازات</b><span>أيام الإجازة، والسنوية، وشرائح المرضية، والاستئذان</span></a><a href="deductions.html"><b>الخصومات والسلف</b><span>حد السلف، والترحيل، والجزاءات، ونشر القسيمة</span></a><a href="insurance.html"><b>التأمينات</b><span>مين خاضع، والنسب، وصناديق الخليج</span></a><a href="accounting.html"><b>الربط المحاسبي</b><span>أسماء حسابات القيد المحاسبي للشهر</span></a></div></section><section class="group"><h2>قبل ما تبدأ</h2><details><summary>صفحة السياسات دي إيه؟</summary><div class="ans"><p>دي الصفحة اللي فيها <b>كل قواعد حساب الرواتب والحضور</b>: إزاي الغياب بيتخصم، والتأخير، والإضافي، والإجازات، والتأمينات، والسلف.</p><p>مكانها في البرنامج: <code>/payroll/policies</code>.</p></div></details><details><summary>أعدّل الإعدادات منين: صفحة السياسات ولا صفحة الإعدادات؟</summary><div class="ans"><p><b>من صفحة السياسات.</b> إعدادات الحضور والرواتب اتنقلت هناك. صفحة <code>/settings</code> بقى فيها كروت بتوديك لصفحة السياسات بس.</p><p>لو في <code>/settings</code> قيمة قديمة، صفحة السياسات بتغلبها.</p></div></details><details><summary>البرنامج بياخد الإعداد منين بالظبط؟</summary><div class="ans"><p>بيدوّر بالترتيب ده، وأول مكان يلاقي فيه قيمة بياخدها:</p><ol class="ladder"><li>إعداد على الموظف نفسه</li><li>إعداد على الفرع أو المجموعة</li><li>إعداد على نوع الإجازة أو نوع البند</li><li class="win">إعداد الشركة في صفحة السياسات</li><li>القيمة القديمة من <code>/settings</code></li><li>القيمة الافتراضية في البرنامج</li></ol></div></details><details><summary>عندي أكتر من سيرفر. الإعدادات مشتركة بينهم؟</summary><div class="ans"><p><b>لأ.</b> كل سيرفر نظام لوحده بقاعدة بيانات لوحده. اللي بتغيّره في واحد مالوش علاقة بالتاني.</p><p>عشان تعرف السيرفر على النسخة الجديدة ولا لأ: افتح <code>/payroll/policies</code>. لو فتحت، يبقى جديد.</p></div></details></section><section class="group"><h2>إزاي أعدّل إعداد</h2><details><summary>أغيّر إعداد إزاي؟</summary><div class="ans"><ol><li>دوّر على الإعداد في القسم بتاعه.</li><li>اختار القيمة الجديدة.</li><li>اختار <b>تاريخ السريان</b> (من إمتى التغيير يبدأ).</li><li>اكتب سبب التغيير.</li><li>احفظ.</li></ol><p>البرنامج بيوريك قبل الحفظ <b>كام موظف هيتأثر</b>.</p></div></details><details><summary>«تاريخ السريان» يعني إيه؟</summary><div class="ans"><p>اليوم اللي القاعدة الجديدة تبدأ تتطبق منه. الأيام اللي قبله بتفضل بالقاعدة القديمة.</p><p>مثال: لو غيّرت سماح التأخير من 10 لـ 15 دقيقة بتاريخ 15/11، أيام 1 لـ 14 بتتحسب بـ10، ومن 15 بتتحسب بـ15.</p></div></details><details><summary>«من البداية» يعني إيه؟</summary><div class="ans"><p>القاعدة تتطبق على كل الأيام، حتى القديمة. استخدمها بس لو بتصلّح غلط في الإعداد من الأول.</p><div class="note">الشهور المقفولة (المعتمدة) مابتتغيرش حتى مع «من البداية»، لأنها بتتعرض من الكشف المحفوظ.</div></div></details><details><summary>«لموظف أو فرع؟» يعني إيه؟</summary><div class="ans"><p>تقدر تخلي قاعدة مختلفة لموظف معيّن أو فرع معيّن، والباقي يفضل على قاعدة الشركة.</p><p>مثال: سماح التأخير 10 دقايق للشركة كلها، و30 دقيقة لموظف عنده ظرف خاص.</p></div></details><details><summary>لو غلطت، أرجّع إزاي؟</summary><div class="ans"><p>في «سجل التعديلات» تحت في الصفحة، اضغط <b>إلغاء</b> جنب التعديل اللي عايز ترجّعه. التعديل مابيتمسحش، بيتعلّم عليه إنه اتلغى ومين لغاه.</p></div></details><details><summary>علامة «قانوني» جنب الإعداد يعني إيه؟</summary><div class="ans"><p><span class="tag law">قانوني</span> يعني الإعداد ده ليه علاقة بقانون العمل الكويتي. ماتغيّروش غير بعد ما تسأل المستشار القانوني أو المحاسب.</p></div></details></section><section class="group"><h2>حاجات بتساعدك</h2><details><summary>أعرف إزاي البرنامج حسب رقم معيّن؟</summary><div class="ans"><p>في كشف الرواتب، اضغط على أي بند (غياب، تأخير، إضافي…) هيظهرلك <b>«كيف اتحسبت؟»</b>: المعادلة بالأرقام، والإعداد اللي اتطبق، ومن إمتى.</p></div></details><details><summary>الشهر اتقفل، وعايز أصلّح حاجة فيه. أعمل إيه؟</summary><div class="ans"><ol><li>من صفحة الرواتب الشهرية: <b>فتح الشهر</b> واكتب السبب (10 حروف على الأقل).</li><li>صلّح اللي عايزه (عذر، إجازة، بصمة…).</li><li><b>احفظ الكشف تاني</b>.</li><li>اقفله.</li></ol><p>طول ما الشهر مقفول، البرنامج بيرفض أي تعديل جوّاه (أعذار، إجازات، عطلات، موافقات إضافي).</p></div></details></section>
+<p class="empty" id="none" hidden>مفيش سؤال بالكلمة دي. جرّب كلمة تانية.</p>
+<footer>كل الإعدادات بتتغير من صفحة السياسات (<code>/payroll/policies</code>) بتاريخ سريان، وليها سجل تعديلات.</footer>
+</div><script>
+(function () {
+  var q = document.getElementById('q'); if (!q) return;
+  var items = [].slice.call(document.querySelectorAll('.group details'));
+  var groups = [].slice.call(document.querySelectorAll('.group'));
+  var none = document.getElementById('none');
+  q.addEventListener('input', function () {
+    var t = q.value.trim(), shown = 0;
+    items.forEach(function (d) { var hit = !t || d.textContent.indexOf(t) !== -1; d.hidden = !hit; if (t && hit) d.open = true; if (hit) shown++; });
+    groups.forEach(function (g) { g.hidden = !g.querySelector('details:not([hidden])'); });
+    none.hidden = shown > 0;
+  });
+})();
+</script></body></html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شرح الشفتات والحضور</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root {
+  --bg: #f5f7f6; --paper: #ffffff; --ink: #18221d; --muted: #56655d; --line: #dbe3de;
+  --accent: #1f6b52; --accent-soft: #e3f0ea; --debit: #1f5f99; --debit-soft: #e4eef8;
+  --credit: #9a4a14; --credit-soft: #f8ebe0; --law: #7a3e8f; --law-soft: #f2e8f6; --warn-bg: #fbf1dc; --warn-fg: #6e4d0e;
+  --f-display: "Noto Kufi Arabic", "Segoe UI", Tahoma, sans-serif;
+  --f-body: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111816; --paper: #19221e; --ink: #e4ebe7; --muted: #9db0a6; --line: #2b3832;
+  --accent: #6fc4a2; --accent-soft: #1f3129; --debit: #8ab8e6; --debit-soft: #1b2a39;
+  --credit: #e9a676; --credit-soft: #352519; --law: #d4a6e6; --law-soft: #2d2133; --warn-bg: #3a2f17; --warn-fg: #f0cf8a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111816; --paper: #19221e; --ink: #e4ebe7; --muted: #9db0a6; --line: #2b3832;
+  --accent: #6fc4a2; --accent-soft: #1f3129; --debit: #8ab8e6; --debit-soft: #1b2a39;
+  --credit: #e9a676; --credit-soft: #352519; --law: #d4a6e6; --law-soft: #2d2133; --warn-bg: #3a2f17; --warn-fg: #f0cf8a; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.75; direction: rtl;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 56px; }
+.wrap { max-width: 780px; margin: 0 auto; display: grid; gap: 24px; }
+h1, h2 { font-family: var(--f-display); margin: 0; line-height: 1.5; text-wrap: balance; }
+h1 { font-size: 1.55rem; }
+h2 { font-size: 1.08rem; color: var(--accent); }
+p { margin: 0; }
+.lead { color: var(--muted); }
+code { font-family: var(--f-num); background: var(--accent-soft); padding: 1px 6px; border-radius: 4px; direction: ltr; unicode-bidi: isolate; font-size: .88em; }
+nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+nav.tabs a { text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: .9rem; }
+nav.tabs a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+nav.tabs a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.search input { width: 100%; font: inherit; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); }
+.search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.group { display: grid; gap: 8px; }
+details { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+summary { cursor: pointer; padding: 13px 16px; font-weight: 600; list-style: none; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; font-family: var(--f-num); color: var(--accent); }
+details[open] summary::before { content: "\2212"; }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+.ans { padding: 0 16px 16px; display: grid; gap: 10px; }
+.ans ul, .ans ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 4px; }
+.def { color: var(--muted); font-size: .92rem; }
+.tag { display: inline-block; font-size: .76rem; font-weight: 600; padding: 0 8px; border-radius: 999px; }
+.dr { background: var(--debit-soft); color: var(--debit); }
+.cr { background: var(--credit-soft); color: var(--credit); }
+.law { background: var(--law-soft); color: var(--law); }
+.note { background: var(--warn-bg); color: var(--warn-fg); border-radius: 8px; padding: 10px 12px; font-size: .95rem; }
+ol.ladder { list-style: none; padding: 0; counter-reset: s; }
+ol.ladder li { counter-increment: s; display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+ol.ladder li::before { content: counter(s); font-family: var(--f-num); min-width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+ol.ladder li.win { border-color: var(--accent); font-weight: 600; }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: right; }
+th { color: var(--muted); font-size: .85rem; }
+td.n { font-family: var(--f-num); font-variant-numeric: tabular-nums; direction: ltr; text-align: left; white-space: nowrap; }
+tfoot td { font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+.cards a { display: block; text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.cards a b { display: block; font-family: var(--f-display); color: var(--accent); }
+.cards a span { color: var(--muted); font-size: .9rem; }
+.cards a:focus-visible, .cards a:hover { border-color: var(--accent); }
+.empty { color: var(--muted); text-align: center; }
+footer { color: var(--muted); font-size: .85rem; text-align: center; }
+</style></head>
+<body><div class="wrap">
+<header style="display:grid; gap:8px"><h1>الشفتات والحضور</h1><p class="lead">شرح قسم «الشفتات والحضور» في صفحة سياسات الرواتب (<code>/payroll/policies#sec-attendance</code>). اضغط على أي سؤال عشان تشوف الإجابة.</p></header>
+<nav class="tabs" aria-label="الأقسام"><a href="index.html">الرئيسية</a><a href="wage.html">الأجر والراتب</a><a href="attendance.html" aria-current="page">الشفتات والحضور</a><a href="late.html">التأخير والانصراف بدري</a><a href="overtime.html">الإضافي</a><a href="leave.html">الإجازات</a><a href="deductions.html">الخصومات والسلف</a><a href="insurance.html">التأمينات</a><a href="accounting.html">الربط المحاسبي</a></nav>
+<div class="search"><input id="q" type="search" placeholder="ابحث في الأسئلة… مثلاً: تأخير، سلف، تأمينات" aria-label="ابحث في الأسئلة"></div>
+<section class="group"><h2>الشفت والراحة</h2><details><summary>«ساعات اليوم لو الموظف مالوش شفت» يعني إيه؟</summary><div class="ans"><p>لو موظف مش متسجل له شفت، البرنامج بيعتبر يومه كام ساعة.</p><p class="def">الافتراضي: <b>8</b></p></div></details><details><summary>«أيام الراحة لو مش متسجلة للموظف» يعني إيه؟</summary><div class="ans"><p>أيام الإجازة الأسبوعية لأي موظف مش متحدد له أيام راحة في ملفه.</p><p class="def">الافتراضي: <b>الجمعة والسبت</b></p></div></details><details><summary>الشفت المقسوم و«خصم الراحة تلقائي»: ده فين؟</summary><div class="ans"><p>ده مش هنا. ده في <b>شاشة الشفتات</b>: افتح الشفت، وعلّم «شفت مقسوم»، واكتب الفترات.</p><p>لو الموظفين مش بيبصموا في البريك، علّم <b>«خصم الراحة تلقائي»</b>: الدخول في أول فترة والخروج في آخر فترة بيتحسب يوم كامل، والراحة بتتخصم لوحدها.</p></div></details></section><section class="group"><h2>البصمة الناقصة</h2><details><summary>«بصمة ناقصة» يعني إيه؟</summary><div class="ans"><p>الموظف بصم مرة واحدة بس في اليوم (دخول من غير خروج، أو العكس)، أو في الشفت المقسوم فترة من غير بصمتين.</p></div></details><details><summary>«سياسة البصمة الناقصة»: الاختيارين الفرق بينهم إيه؟</summary><div class="ans"><ul><li><b>اليوم غير صالح (يوم كامل):</b> اليوم ده بيتخصم كأنه غياب.</li><li><b>عقوبة متدرجة:</b> أول مرة كذا، تاني مرة كذا، ومن التالتة كذا (الخانات اللي تحته).</li></ul><p class="def">الافتراضي: <b>عقوبة متدرجة</b></p></div></details><details><summary>خانات «أول مرة / تاني مرة / من التالتة» معناها إيه؟</summary><div class="ans"><p>كل خانة = أيام أجر بتتخصم في المرة دي من الشهر.</p><p>الافتراضي: أول مرة <b>0</b>، تاني مرة <b>ربع يوم</b>، ومن التالتة <b>يوم كامل لكل مرة</b>.</p><p>مثال: موظف عنده 4 بصمات ناقصة في الشهر = 0 + 0.25 + 1 + 1 = 2.25 يوم.</p><div class="note">كل الجزاءات مع بعض ليها سقف في الشهر (قسم التأخير، «سقف الجزاءات»).</div></div></details></section><section class="group"><h2>بصمة التواجد</h2><details><summary>«بصمة التواجد» يعني إيه؟</summary><div class="ans"><p>بصمة في نص الدوام بيتأكد بيها إن الموظف موجود (لو الشفت فيه «فترة تواجد»).</p></div></details><details><summary>«سياسة بصمة التواجد»: الاختيارات</summary><div class="ans"><ul><li><b>إنذار:</b> مفيش خصم، بيظهر تنبيه بس.</li><li><b>جزء من يوم:</b> كل مرة ناقصة بجزء ثابت من اليوم.</li><li><b>متدرج:</b> أول مرة / تاني مرة / من التالتة (زي البصمة الناقصة).</li></ul><p class="def">الافتراضي: <b>إنذار</b></p></div></details><details><summary>«حد جزاء التواجد في الشهر» يعني إيه؟</summary><div class="ans"><p>أقصى أيام بتتخصم في الشهر عن التواجد بس.</p><p class="def">الافتراضي: <b>5 أيام</b></p></div></details></section>
+<p class="empty" id="none" hidden>مفيش سؤال بالكلمة دي. جرّب كلمة تانية.</p>
+<footer>كل الإعدادات بتتغير من صفحة السياسات (<code>/payroll/policies</code>) بتاريخ سريان، وليها سجل تعديلات.</footer>
+</div><script>
+(function () {
+  var q = document.getElementById('q'); if (!q) return;
+  var items = [].slice.call(document.querySelectorAll('.group details'));
+  var groups = [].slice.call(document.querySelectorAll('.group'));
+  var none = document.getElementById('none');
+  q.addEventListener('input', function () {
+    var t = q.value.trim(), shown = 0;
+    items.forEach(function (d) { var hit = !t || d.textContent.indexOf(t) !== -1; d.hidden = !hit; if (t && hit) d.open = true; if (hit) shown++; });
+    groups.forEach(function (g) { g.hidden = !g.querySelector('details:not([hidden])'); });
+    none.hidden = shown > 0;
+  });
+})();
+</script></body></html>
