@@ -737,6 +737,17 @@ def compare_with_oracle(since, until, oracle_conn=None, conn=None):
                                 AND ar.check_time >= ? AND ar.check_time < ?
                               ORDER BY ar.check_time''',
                           (a.strftime('%Y-%m-%d'), b.strftime('%Y-%m-%d'))).fetchall()
+        # البصمات اللي اتمسحت من أوراكل بإيد المسؤول (تسوية البصمة، برقم كتاب): مابتتعدّش ناقصة،
+        # وإلا «ارفع الناقص» كان بيرجّعها ويبوّظ المسح.
+        deleted = set()
+        try:
+            for dr in c.execute("""SELECT e.employee_number, pa.new_time FROM punch_adjustments pa
+                                    JOIN employees e ON e.id = pa.employee_id WHERE pa.field = 'oracle_del'"""):
+                dk = _time_key(dr['new_time'])
+                if dk is not None:
+                    deleted.add((_uid_key(dr['employee_number']), dk))
+        except Exception:
+            pass
         cur = ora.cursor()
         cur.execute(f'SELECT USERID, CHECKTIME FROM {table_name()} WHERE CHECKTIME >= :1 AND CHECKTIME < :2', (a, b))
         remote = set()
@@ -760,6 +771,8 @@ def compare_with_oracle(since, until, oracle_conn=None, conn=None):
             key = (_uid_key(r['employee_number']), tk)
             if key in local_keys:
                 continue                    # نفس الموظف ونفس الثانية مرتين عندنا = بصمة واحدة هناك
+            if key in deleted:
+                continue                    # اتمسحت من أوراكل بقصد (بكتاب) — مش «ناقصة» ومش هترجع
             local_keys.add(key)
             day = days.get(tk.strftime('%Y-%m-%d'))
             if day is None:

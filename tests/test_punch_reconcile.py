@@ -149,6 +149,9 @@ class _OraCur:
         if s.startswith('SELECT CHECKTIME'):
             uid, a, b = params
             self._rows = sorted((t, typ) for u, t, typ in self.db.rows if u == uid and a <= t < b)
+        elif s.startswith('SELECT USERID'):
+            a, b = params
+            self._rows = [(u, t) for u, t, typ in self.db.rows if a <= t < b]
         elif s.startswith('DELETE'):
             uid, t = params
             before = len(self.db.rows)
@@ -228,3 +231,50 @@ def test_delete_one_punch_from_oracle(env, monkeypatch):
                                                      'year': '2026', 'check_time': '2026-10-09 09:00:00', 'book_no': '9'})
     assert r.status_code == 302 and 'user_id=365' in r.headers['Location']
     assert all(t != D(2026, 10, 9, 9, 0) for _u, t, _ in ora.rows)
+
+
+def test_delete_a_whole_day_from_oracle_and_it_does_not_come_back(env, monkeypatch):
+    """«امسح يوم كامل»: كل بصمات الموظف في اليوم تتشال من أوراكل بكتاب واحد، وكل واحدة متسجّلة.
+    والبصمة اللي اتمسحت بقصد مابتتعدّش «ناقصة» ومابترجعش مع «ارفع الناقص»."""
+    from datetime import datetime as D
+    db, pr, con = env
+    import utils.oracle_db as odb
+    importlib.reload(odb)
+    db.set_setting('oracle_enabled', '1')
+    db.set_setting('oracle_host', '10.0.0.50')
+    odb.refresh_state()
+    ora = _Ora([('365', D(2026, 10, 4, 7, 55), '0'), ('365', D(2026, 10, 4, 12, 10), '0'),
+                ('365', D(2026, 10, 5, 7, 50), '0'), ('999', D(2026, 10, 4, 7, 55), '0')])
+    monkeypatch.setattr(odb, 'get_oracle_connection', lambda: ora)
+    r = pr.delete_day_from_oracle(con, '365', '2026-10-04', '', None)
+    assert not r['ok'] and 'الكتاب' in r['error']
+    r = pr.delete_day_from_oracle(con, '365', '2026-10-04', 'ك-7', None)
+    assert r['ok'] and r['deleted'] == 2, r
+    left = sorted((u, t) for u, t, _ in ora.rows)
+    assert left == [('365', D(2026, 10, 5, 7, 50)), ('999', D(2026, 10, 4, 7, 55))], 'اليوم ده بس، والموظف ده بس'
+    assert [h['field'] for h in pr.history(con, '365')][:2] == ['oracle_del', 'oracle_del']
+    r = pr.delete_day_from_oracle(con, '365', '2026-10-04', 'ك-7', None)
+    assert not r['ok'] and 'مفيش بصمات' in r['error']
+    # الحضور عندنا لسه فيه بصمة 07:55 يوم 4 — «فحص أوراكل» مايعتبرهاش ناقصة
+    cmp_ = odb.compare_with_oracle('2026-10-04', '2026-10-04', conn=con)
+    assert cmp_['ok'] and all(m['check_time'] != '2026-10-04 07:55:00' for m in cmp_['missing']), cmp_['missing']
+    # من الصفحة: الفورم بيبعت action مرتين (المخفي + الزرار) — زرار اليوم هو اللي يكسب
+    import utils.auth as auth
+    importlib.reload(auth)
+    auth.get_current_license_info = lambda: {'ok': True}
+    import app as A
+    importlib.reload(A)
+    A.app.before_request_funcs[None] = [f for f in A.app.before_request_funcs.get(None, [])
+                                        if f.__name__ not in ('check_license_globally', 'enforce_plan_features')]
+    monkeypatch.setattr(odb, 'get_oracle_connection', lambda: ora)
+    c = A.app.test_client()
+    uid = con.execute("SELECT id FROM users WHERE username = 'admin'").fetchone()[0]
+    with c.session_transaction() as s:
+        s.update({'user_id': uid, 'role': 'admin', 'username': 'admin'})
+    c.post('/attendance/oracle/reconcile', data={'action': 'unlock', 'password': '11225588'})
+    page = c.get('/attendance/oracle/reconcile?user_id=365&month=10&year=2026').get_data(as_text=True)
+    assert 'امسح كل بصمات اليوم ده من أوراكل' in page
+    r = c.post('/attendance/oracle/reconcile', data={'action': ['oracle_delete', 'oracle_delete_day'], 'user_id': '365',
+                                                     'month': '10', 'year': '2026', 'day': '2026-10-05', 'book_no': '8'})
+    assert r.status_code == 302
+    assert all(not (u == '365' and t.date() == D(2026, 10, 5).date()) for u, t, _ in ora.rows)

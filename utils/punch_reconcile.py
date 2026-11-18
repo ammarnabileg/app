@@ -257,6 +257,35 @@ def delete_from_oracle(conn, user_id, check_time, book_no, by_user=None, oracle_
     return r
 
 
+def delete_day_from_oracle(conn, user_id, day, book_no, by_user=None, oracle_conn=None):
+    """«امسح اليوم كله من أوراكل»: كل بصمات الموظف في اليوم ده تتشال من أوراكل بس، بكتاب واحد،
+    وكل بصمة متسجّلة لوحدها في السجل. {'ok', 'deleted', 'times'} أو {'ok': False, 'error'}."""
+    from datetime import datetime as _D, timedelta as _T
+    book_no = str(book_no or '').strip()
+    if not book_no:
+        return {'ok': False, 'error': 'رقم الكتاب المعتمد مطلوب'}
+    emp = _employee(conn, user_id)
+    if not emp:
+        return {'ok': False, 'error': f'مفيش موظف برقم {user_id}'}
+    try:
+        d0 = _D.strptime(str(day)[:10], '%Y-%m-%d')
+    except ValueError:
+        return {'ok': False, 'error': 'التاريخ غلط'}
+    from utils import oracle_db
+    got = oracle_db.oracle_punches(emp['employee_number'], d0, d0 + _T(days=1), oracle_conn=oracle_conn)
+    if not got.get('ok'):
+        return got
+    if not got['rows']:
+        return {'ok': False, 'error': f'مفيش بصمات للموظف ده في أوراكل يوم {d0:%Y-%m-%d}'}
+    done = []
+    for row in got['rows']:
+        r = delete_from_oracle(conn, user_id, row['time'], book_no, by_user, oracle_conn=oracle_conn)
+        if not r.get('ok'):
+            return {'ok': False, 'error': r.get('error'), 'deleted': len(done), 'times': done}
+        done.append(row['time'])
+    return {'ok': True, 'deleted': len(done), 'times': done}
+
+
 def history(conn, user_id=None, limit=100):
     ensure_schema(conn)
     sql = '''SELECT a.*, e.employee_number, e.name, u.username FROM punch_adjustments a

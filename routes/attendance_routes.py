@@ -1231,6 +1231,8 @@ def punch_reconcile_page():
     from datetime import date as _date
     from utils import punch_reconcile as pr
     action = request.form.get('action') if request.method == 'POST' else None
+    if action and 'oracle_delete_day' in request.form.getlist('action'):
+        action = 'oracle_delete_day'           # زرار «امسح اليوم» جوه نفس فورم مسح البصمة
     if action == 'unlock':
         if pr.check_password(request.form.get('password')):
             session['reconcile_until'] = time.time() + 30 * 60      # نص ساعة
@@ -1264,6 +1266,22 @@ def punch_reconcile_page():
 
     keep = ('user_id', 'month', 'year', 'in_from', 'in_to', 'pres_from', 'pres_to', 'out_from', 'out_to',
             'ct_in', 'ct_pres', 'ct_out', 'suggest_in', 'suggest_pres', 'suggest_out')
+    if action == 'oracle_delete_day' and user_id:
+        from utils.oracle_db import is_oracle_enabled
+        if not is_oracle_enabled():
+            flash(gettext('x.oracle_is_disabled'), 'error')
+        else:
+            dd = (request.form.get('day') or '').strip()
+            r = pr.delete_day_from_oracle(conn, user_id, dd, request.form.get('book_no'), session.get('user_id'))
+            if r.get('ok'):
+                flash(f"اتمسح يوم {dd} من أوراكل ({r['deleted']} بصمة) — كتاب رقم {request.form.get('book_no')}. "
+                      "الحضور عندنا زي ما هو.", 'success')
+            else:
+                flash(f"ماتمسحش: {r.get('error')}" + (f" (اتمسح قبل الخطأ {r['deleted']} بصمة)" if r.get('deleted') else ''),
+                      'error')
+        return redirect(url_for('attendance.punch_reconcile_page',
+                                **{k: v for k, v in request.form.items() if k in keep}))
+
     if action == 'oracle_delete' and user_id:
         # «امسح من أوراكل»: بصمة معيّنة من جدول أوراكل بس، بكتاب معتمد ومتسجّلة.
         from utils.oracle_db import is_oracle_enabled
