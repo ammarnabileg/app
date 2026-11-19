@@ -89,4 +89,4 @@ def test_pifss_subject_and_funds(web):
     assert sorted(round(d['amount'], 3) for d in lines) == sorted([round(200 * 0.05, 3), round(260 * 0.025, 3)])
     assert r['employer_pifss'] == pytest.approx(200 * 0.06 + 260 * 0.03, abs=0.002)
     page = c.get('/payroll/policies').get_data(as_text=True)
-    assert 'صناديق التأمينات' in page and 'البدلات الثابتة بند بند' in page
+    assert 'صناديق التأمينات' in page and 'البدلات الثابتة بندًا بندًا' in page

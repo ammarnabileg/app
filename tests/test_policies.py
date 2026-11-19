@@ -89,5 +89,5 @@ def test_approval_keeps_a_snapshot_and_page_confirms_impact(web):
     r = c.post('/payroll/policies', data={'key': 'grace_late_minutes', 'value': '20', 'effective_from': ps.isoformat(),
                                           'scope': 'company', 'note': 'تجربة'})
     page = r.get_data(as_text=True)
-    assert 'تأكيد وحفظ' in page and 'مش هتتغيّر' in page
+    assert 'تأكيد وحفظ' in page and 'لن تتغيّر' in page
     assert c.get('/payroll/policies').status_code == 200

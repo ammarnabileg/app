@@ -1490,7 +1490,8 @@ def policies_page():
                            countries=__import__('utils.labor_law', fromlist=['GCC_COUNTRIES']).GCC_COUNTRIES,
                            funds=PO.pifss_funds(conn, today), all_funds=[dict(r) for r in conn.execute(
                                'SELECT * FROM pifss_funds ORDER BY id DESC').fetchall()],
-                           today=today.isoformat())
+                           today=today.isoformat(),
+                           help=__import__('utils.policy_help', fromlist=['HELP']))
 
 
 @payroll_bp.route('/payroll/overtime-approvals', methods=['GET', 'POST'])
