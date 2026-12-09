@@ -434,7 +434,7 @@ def refresh_license_now():
     """
     key = get_saved_license_key()
     if not key:
-        return False, 'مفيش ترخيص متفعّل'
+        return False, 'لا يوجد ترخيص مفعّل'
     conn = get_db_connection()
     init_license_table(conn)
     conn.execute('UPDATE license_settings SET last_check = NULL WHERE id=1')

@@ -189,8 +189,8 @@ def api_stop():
     ov = field.open_visit(conn, emp_id)
     if ov and not data.get('force'):
         return jsonify({'success': False, 'code': 'open_visit', 'station': ov['station_name'],
-                        'message': f"لسه ما سجّلتش خروج من «{ov['station_name']}» — "
-                                   'لو أنهيت الرحلة دلوقتي الزيارة هتتحسب بلا خروج.'}), 409
+                        'message': f"لم تسجّل خروجك من «{ov['station_name']}» — "
+                                   'إذا أنهيت الرحلة الآن ستُحتسب الزيارة بلا خروج.'}), 409
 
     field.close_trip(conn, trip['id'], (data.get('reason') or 'manual')[:32])
     return jsonify({'success': True, 'summary': field.day_summary(conn, emp_id)})
@@ -311,7 +311,7 @@ def api_check_in():
     ov = field.open_visit(conn, emp_id)
     if ov:
         return jsonify({'success': False, 'code': 'open_visit',
-                        'message': f"سجّل خروجك من «{ov['station_name']}» الأوّل"}), 400
+                        'message': f"سجّل خروجك من «{ov['station_name']}» أولًا"}), 400
 
     # رقمُ الرحلة من الطلب يُقبل إن كان رحلةَ هذا المندوب اليوم، وإلّا رحلتُه
     # المفتوحة — كان يُخزَّن كما وصل، فتُنسب الزيارةُ لرحلة غيره.
@@ -607,7 +607,7 @@ def api_schedule():
     if str(starts_on)[:10] < datetime.now().strftime('%Y-%m-%d'):
         # جدولٌ يبدأ في الماضي يُعيد كتابة خطط أيّامٍ نُفّذت وحُسب التزامُها.
         return jsonify({'success': False,
-                        'message': 'تاريخ بداية الجدول لازم يكون النهارده أو بعده — الأيام اللي فاتت ما بتتغيّرش'}), 400
+                        'message': 'يجب أن يكون تاريخ بداية الجدول اليوم أو بعده — الأيام الماضية لا تتغيّر'}), 400
 
     # محطات خارج مناطقه لا تدخل جدوله — كالخطة اليومية تمامًا.
     terrs = {t['id'] for t in field.territories_of(conn, emp)}
@@ -1047,7 +1047,7 @@ def api_assignments():
         return jsonify({'success': False, 'message': 'الموظف والمحطات مطلوبة'}), 400
     if visit_date < datetime.now().strftime('%Y-%m-%d'):
         # خطةُ يومٍ مضى سجلٌّ لما طُلب منه — تغييرُها يُغيّر التزامًا حُسب.
-        return jsonify({'success': False, 'message': 'خطة يوم فات ما بتتغيّرش'}), 400
+        return jsonify({'success': False, 'message': 'لا يمكن تغيير خطة يوم مضى'}), 400
 
     # محطة خارج مناطق المندوب لا تُسنَد إليه: الخطة التي لا يستطيع
     # تنفيذها تظهر في آخر اليوم «تخلّفًا» وهي ليست منه.

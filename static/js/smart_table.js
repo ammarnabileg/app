@@ -992,7 +992,7 @@
         var st = cand.st;
         var opts = {};
         if (cand.filtered) opts.filtered = (AR ? 'المعروض بعد الفلتر' : 'Filtered rows') + ' (' + countRows(st, 'filtered') + ')';
-        if (cand.checked) opts.checked = (AR ? 'المتعلَّم عليهم بس' : 'Checked rows only') + ' (' + cand.checked + ')';
+        if (cand.checked) opts.checked = (AR ? 'المحدَّدة فقط' : 'Checked rows only') + ' (' + cand.checked + ')';
         opts.all = (AR ? 'الكل' : 'All rows') + ' (' + countRows(st, 'all') + ')';
         var first = Object.keys(opts)[0];
         var go = function (mode) {
@@ -1011,11 +1011,11 @@
             }
         };
         if (typeof Swal === 'undefined') {
-            go(confirm(AR ? 'تصدير المعروض بعد الفلتر بس؟ (إلغاء = الكل)' : 'Export only the filtered rows? (Cancel = all)') ? first : 'all');
+            go(confirm(AR ? 'هل تريد تصدير المعروض بعد الفلتر فقط؟ (إلغاء = الكل)' : 'Export only the filtered rows? (Cancel = all)') ? first : 'all');
             return;
         }
         Swal.fire({
-            title: AR ? 'تصدير إيه؟' : 'Export what?',
+            title: AR ? 'ماذا تريد أن تصدّر؟' : 'Export what?',
             input: 'radio', inputOptions: opts, inputValue: first,
             showCancelButton: true, confirmButtonColor: '#1f5c4a',
             confirmButtonText: AR ? 'تصدير' : 'Export', cancelButtonText: AR ? 'إلغاء' : 'Cancel',

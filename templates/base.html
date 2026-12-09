@@ -619,15 +619,15 @@
                 {% if has_permission('employee.edit') %}
                 <div class="nav-item me-3 dropdown" id="newDevEmpContainer" style="display:none;">
                     <a class="nav-link text-white position-relative" href="#" data-bs-toggle="dropdown"
-                        data-bs-auto-close="outside" title="موظفين جداد من أجهزة البصمة">
+                        data-bs-auto-close="outside" title="موظفون جدد من أجهزة البصمة">
                         <i class="fas fa-user-plus"></i>
                         <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-info text-dark"
                             id="newDevEmpBadge">0</span>
                     </a>
                     <div class="dropdown-menu dropdown-menu-end p-0 shadow" style="width: 360px; max-width: 92vw; background-color: var(--bs-body-bg, #fff) !important; backdrop-filter: none !important;" dir="rtl">
                         <div class="px-3 py-2 border-bottom small fw-bold d-flex justify-content-between align-items-center">
-                            <span>موظفين جداد من أجهزة البصمة — كمّل بياناتهم</span>
-                            <a href="{{ url_for('employee.device_new_employees_page') }}" class="small fw-normal">الكل وإيه الناقص</a>
+                            <span>موظفون جدد من أجهزة البصمة — أكمل بياناتهم</span>
+                            <a href="{{ url_for('employee.device_new_employees_page') }}" class="small fw-normal">الكل وما الناقص</a>
                         </div>
                         <div id="newDevEmpList" style="max-height: 360px; overflow:auto;"></div>
                     </div>
@@ -996,7 +996,7 @@
                             <a class="nav-link {% if request.endpoint == 'payroll.deduction_balances' %}active{% endif %}"
                                 href="{{ url_for('payroll.deduction_balances') }}">
                                 <i class="fas fa-balance-scale"></i>
-                                خصومات ماتنفّذتش
+                                خصومات لم تُنفَّذ
                             </a>
                         </li>
                         {% endif %}
@@ -1230,14 +1230,14 @@
                 {% if edition_info and edition_info.edition == 'trial' and session.user_id %}
                 <div class="alert alert-info d-flex flex-wrap align-items-center gap-2 py-2 small" id="editionBanner">
                     <i class="fas fa-gift"></i>
-                    <span><b>تجربة كاملة</b> — كل حاجة مفتوحة. باقي <b>{{ edition_info.days_left }}</b> يوم، وبعدها البرنامج بيرجع للنسخة المجانية (الأجهزة والبصمات بس) وبياناتك كلها باقية.</span>
+                    <span><b>تجربة كاملة</b> — كل الميزات متاحة. متبقٍّ <b>{{ edition_info.days_left }}</b> يوم، ثم يعود البرنامج إلى النسخة المجانية (الأجهزة والبصمات فقط) وتبقى جميع بياناتك.</span>
                     <a href="{{ edition_info.upgrade_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary ms-auto">اشترِ النسخة الكاملة</a>
                 </div>
                 {% elif edition_info and edition_info.edition == 'free' and session.user_id %}
                 <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2 py-2 small" id="editionBanner">
                     <i class="fas fa-lock-open"></i>
-                    <span><b>النسخة المجانية</b> — الأجهزة والبصمات وسجل الحركات. الحاجات اللي عليها 🔒 بتتفتح لما تشتري.</span>
-                    <a href="{{ edition_info.upgrade_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary ms-auto">افتح كل حاجة</a>
+                    <span><b>النسخة المجانية</b> — الأجهزة والبصمات وسجل الحركات. الميزات التي عليها 🔒 تُتاح عند الشراء.</span>
+                    <a href="{{ edition_info.upgrade_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary ms-auto">افتح كل الميزات</a>
                 </div>
                 {% endif %}
 
@@ -1363,7 +1363,7 @@
                                 <div><b>${ndEsc(it.name)}</b> <span class="badge bg-secondary">${ndEsc(it.number)}</span></div>
                                 <div class="text-muted">${ndWhere(it)} · <bdi>${ndEsc(it.created)}</bdi></div>
                                 <div class="mt-1 d-flex gap-2">
-                                    <a class="btn btn-sm btn-primary py-0" href="/employees/edit/${it.id}">كمّل البيانات</a>
+                                    <a class="btn btn-sm btn-primary py-0" href="/employees/edit/${it.id}">أكمل البيانات</a>
                                     <button type="button" class="btn btn-sm btn-outline-secondary py-0" onclick="ndDone(${it.id})">تم</button>
                                 </div>
                             </div>`).join('');
@@ -1375,9 +1375,9 @@
                             const it = fresh[0];
                             Swal.fire({
                                 toast: true, position: 'top-end', icon: 'info', timer: 12000, showConfirmButton: true,
-                                confirmButtonText: 'كمّل البيانات', confirmButtonColor: '#1f5c4a', showCloseButton: true,
-                                title: fresh.length > 1 ? `${fresh.length} موظفين جداد على أجهزة البصمة` : 'موظف جديد على جهاز البصمة',
-                                html: `<b>${ndEsc(it.name)}</b> (${ndEsc(it.number)}) — ${ndWhere(it)}<br>كمّل باقي بياناته.`
+                                confirmButtonText: 'أكمل البيانات', confirmButtonColor: '#1f5c4a', showCloseButton: true,
+                                title: fresh.length > 1 ? `${fresh.length} موظفين جدد على أجهزة البصمة` : 'موظف جديد على جهاز البصمة',
+                                html: `<b>${ndEsc(it.name)}</b> (${ndEsc(it.number)}) — ${ndWhere(it)}<br>أكمل باقي بياناته.`
                             }).then(r => { if (r.isConfirmed) location.href = '/employees/edit/' + it.id; });
                         }
                         try { localStorage.setItem('ndSeenMax', String(Math.max(seen, ...items.map(i => i.id), 0))); } catch (e) {}
@@ -1404,7 +1404,7 @@
                 if (u.origin !== location.origin) return;
                 var p = u.pathname.replace(/\/$/, '') || '/';
                 if (locked.has(p) && !a.querySelector('.free-lock')) {
-                    a.insertAdjacentHTML('beforeend', ' <span class="free-lock" title="مش في النسخة المجانية">🔒</span>');
+                    a.insertAdjacentHTML('beforeend', ' <span class="free-lock" title="غير متاح في النسخة المجانية">🔒</span>');
                     a.classList.add('opacity-75');
                 }
             } catch (e) {}

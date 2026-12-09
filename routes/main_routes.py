@@ -117,7 +117,7 @@ def save_device_clock():
         dc.reset_correction(conn, int(request.form['reset_device']))
         from utils.fingerprint_utils import queue_adms_set_time
         queue_adms_set_time(int(request.form['reset_device']))
-        flash('اتلغى تعويض الجهاز واتبعتله ضبط وقت', 'success')
+        flash('أُلغي تعويض الجهاز وأُرسل إليه ضبط الوقت', 'success')
         return redirect(url_for('main.settings') + '#device-clock')
     try:
         v = int(request.form.get('device_tz_offset_minutes'))
@@ -127,13 +127,13 @@ def save_device_clock():
         flash('قيمة غير صحيحة', 'error')
         return redirect(url_for('main.settings') + '#device-clock')
     set_setting(dc.SETTING, str(v))
-    msg = f'اتحفظت منطقة الأجهزة: {dc.label(v)}'
+    msg = f'حُفظت المنطقة الزمنية للأجهزة: {dc.label(v)}'
     if request.form.get('sync_now') == '1':
         from utils.fingerprint_utils import queue_adms_set_time
         n = sum(1 for r in get_db_connection().execute(
             'SELECT id FROM fingerprint_devices WHERE is_active = 1 AND is_adms = 1').fetchall()
             if queue_adms_set_time(r['id']))
-        msg += f' — واتبعت ضبط الوقت لـ {n} جهاز (بيوصل أول ما الجهاز يسأل السيرفر)'
+        msg += f' — وأُرسل ضبط الوقت إلى {n} جهاز (يصل عند أول اتصال للجهاز بالخادم)'
     flash(msg, 'success')
     return redirect(url_for('main.settings') + '#device-clock')
 
@@ -545,7 +545,7 @@ def license_page():
             # التاريخ، الخطّة) كان يستنّى لحد ساعة. ده بيسأل اللوحة دلوقتي.
             from utils.license import refresh_license_now
             ok, msg = refresh_license_now()
-            flash(('اتحدّث الترخيص من onz.one' if ok else 'ماقدرناش نحدّث الترخيص دلوقتي') + f' — {msg}',
+            flash(('حُدّث الترخيص من onz.one' if ok else 'تعذّر تحديث الترخيص الآن') + f' — {msg}',
                   'success' if ok else 'error')
             return redirect(url_for('main.license_page'))
 

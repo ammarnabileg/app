@@ -478,7 +478,7 @@ def period_locked_error(e):
     if not is_lock_error(e):
         return internal_server_error(e)
     from flask import request, flash, redirect, jsonify
-    msg = 'الشهر ده معتمد ومقفول — افتح الشهر بسبب الأول من شاشة الرواتب، وبعدين عدّل.'
+    msg = 'هذا الشهر معتمد ومقفل — أعد فتح الشهر مع ذكر السبب من شاشة الرواتب أولًا، ثم عدّل.'
     if request.is_json or request.accept_mimetypes.best == 'application/json' or request.path.startswith('/api'):
         return jsonify({'success': False, 'message': msg, 'code': 'period_locked'}), 409
     flash(msg, 'error')

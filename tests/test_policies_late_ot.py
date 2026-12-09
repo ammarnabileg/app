@@ -45,7 +45,7 @@ def test_overtime_minimum_and_approval(web):
     days = {d['date']: d for d in pe.compute_employee_days(conn, 1, MONTH, YEAR)['days']}
     assert days[(sun + timedelta(days=1)).isoformat()]['ot_mins'] == 90, 'كشف الأيام نفس الحساب'
     page = c.get(f'/payroll/overtime-approvals?month={MONTH}&year={YEAR}').get_data(as_text=True)
-    assert 'محتاج موافقة' in page and '2:00' in page
+    assert 'يحتاج إلى موافقة' in page and '2:00' in page
     c.post(f'/payroll/overtime-approvals?month={MONTH}&year={YEAR}',
            data={f'ot_1_{(sun + timedelta(days=1)).isoformat()}': '2'})
     assert _m(pe, conn)['ot_weekday_mins'] == 120

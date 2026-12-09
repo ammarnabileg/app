@@ -47,7 +47,7 @@ def test_skew_is_measured_only_from_future_or_live_events(env):
     assert con.execute('SELECT clock_skew_seconds FROM fingerprint_devices WHERE id = 2').fetchone()[0] == 3600
     # بعد الضبط: حدث لحظي مظبوط ← صفر.
     assert dc.record_skew(con, 2, '101\t2026-10-11 13:02:40\t0\t1\n', now=now) == 0
-    assert dc.skew_label(0) == 'مظبوط'
+    assert dc.skew_label(0) == 'مضبوط'
 
 
 @pytest.fixture

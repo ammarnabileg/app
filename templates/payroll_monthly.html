@@ -108,7 +108,7 @@
                         <th class="text-end">{{ _('x.pm_allowances') }}</th>
                         <th class="text-end">{{ _('x.pm_deductions') }}</th>
                         <th class="text-end">{{ _('x.pm_net') }}</th>
-                        <th class="text-end" title="مش بتتخصم من الموظف">حصة الشركة (تأمينات)</th>
+                        <th class="text-end" title="لا تُخصم من الموظف">حصة الشركة (تأمينات)</th>
                         <th class="text-end">تكلفة الشركة</th>
                     </tr>
                 </thead>
@@ -172,8 +172,8 @@
             loan_capped: {{ _('x.lw_loan_capped')|tojson }},
             nothing_earned: {{ _('x.lw_nothing_earned')|tojson }},
             net_floor: {{ _('x.lw_net_floor')|tojson }},
-            pifss_skipped_zero: 'شهر من غير أجر مستحق: التأمينات ماتحسبتش (سياسة الشركة)',
-            pifss_no_rates: 'موظف خليجي من غير نسب لدولته في صناديق التأمينات — ماتخصمش منه (سجّل النسب من صفحة السياسات)'
+            pifss_skipped_zero: 'شهر بلا أجر مستحق: لم تُحتسب التأمينات (سياسة الشركة)',
+            pifss_no_rates: 'موظف خليجي بلا نسب لدولته في صناديق التأمينات — لم يُخصم منه (سجّل النسب من صفحة السياسات)'
         },
         payslip: {{ _('x.ps_title')|tojson }},
         earning: {{ _('x.tx_kind_earning')|tojson }},
@@ -238,7 +238,7 @@
         box.style.display = '';
         document.getElementById('pmJournalBody').innerHTML = j.lines.map(l => `<tr><td>${esc(l.account)}</td>
             <td class="text-end">${l.debit ? money(l.debit) : ''}</td><td class="text-end">${l.credit ? money(l.credit) : ''}</td></tr>`).join('')
-            + `<tr class="fw-bold table-light"><td>الإجمالي ${j.balanced ? '<span class="badge bg-success ms-1">متوازن</span>' : '<span class="badge bg-danger ms-1">مش متوازن</span>'}</td>
+            + `<tr class="fw-bold table-light"><td>الإجمالي ${j.balanced ? '<span class="badge bg-success ms-1">متوازن</span>' : '<span class="badge bg-danger ms-1">غير متوازن</span>'}</td>
                <td class="text-end">${money(j.debit)}</td><td class="text-end">${money(j.credit)}</td></tr>`;
     }
 
@@ -249,8 +249,8 @@
                 <span>${esc(itName(i))}${i.source === 'tx' ? ' <i class="fas fa-bolt text-warning" title="tx"></i>'
                     : (i.source === 'computed' ? ' <i class="fas fa-cogs text-secondary"></i>' : '')}</span>
                 <span class="fw-semibold">${money(i.amount)}${i.deferred > 0
-                    ? `<div class="small text-warning-emphasis fw-normal">الأصل ${money(i.amount + i.deferred)} — اترحّل ${money(i.deferred)}</div>` : ''}</span>
-            </div>${(i.explain || []).length ? '<details class="small text-muted mb-1"><summary>كيف اتحسبت؟</summary>'
+                    ? `<div class="small text-warning-emphasis fw-normal">الأصل ${money(i.amount + i.deferred)} — رُحّل ${money(i.deferred)}</div>` : ''}</span>
+            </div>${(i.explain || []).length ? '<details class="small text-muted mb-1"><summary>كيف احتُسبت؟</summary>'
                 + i.explain.map(e => '<div>• ' + esc(e) + '</div>').join('') + '</details>' : ''}`).join('');
     }
 
@@ -352,7 +352,7 @@
         if (saveBtn) {
             const locked = !!(pmSavedRun && pmSavedRun.status === 'approved');
             saveBtn.disabled = locked;
-            saveBtn.title = locked ? 'الشهر معتمد ومقفول — افتحه بسبب الأول عشان تحفظ' : '';
+            saveBtn.title = locked ? 'الشهر معتمد ومقفل — أعد فتحه مع ذكر السبب أولًا لكي تحفظ' : '';
         }
         const pubBtn = document.getElementById('pmPublishBtn');
         pubBtn.classList.toggle('d-none', !(PM_PUBLISH_MANUAL && PM_CAN_LOCK && pmSavedRun
@@ -402,7 +402,7 @@
     }
 
     function pmPublish() {
-        Swal.fire({ icon: 'question', title: 'نشر القسائم؟', text: 'الموظفين هيشوفوا قسائم الشهر ده في البوابة.',
+        Swal.fire({ icon: 'question', title: 'نشر القسائم؟', text: 'سيرى الموظفون قسائم هذا الشهر في البوابة.',
                     showCancelButton: true, confirmButtonText: T.confirmBtn, cancelButtonText: T.cancelBtn
         }).then(res => {
             if (!res.isConfirmed) return;
@@ -410,7 +410,7 @@
                 method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                 body: JSON.stringify({ month: +document.getElementById('pmMonth').value, year: +document.getElementById('pmYear').value })
             }).then(r => r.json()).then(d => {
-                if (d.success) { Swal.fire({ icon: 'success', title: 'اتنشرت', timer: 1400, showConfirmButton: false }); pmLoad(); }
+                if (d.success) { Swal.fire({ icon: 'success', title: 'تم النشر', timer: 1400, showConfirmButton: false }); pmLoad(); }
                 else Swal.fire({ icon: 'error', title: d.code || 'Error' });
             });
         });

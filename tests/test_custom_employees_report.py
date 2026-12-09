@@ -151,7 +151,7 @@ def test_v3_weekend_comes_from_selected_days():
 def test_old_monthly_report_marks_rest_and_holiday_work(client):
     c, con = client
     r = c.get('/api/fingerprint/monthly_employees_report?year=2026&month=9').get_json()['rows'][0]
-    assert r['daily_hours'][3] == {'code': 'W', 'ot_hours': 4.0, 'tooltip': 'شغل يوم راحة — أوفرتايم'}
+    assert r['daily_hours'][3] == {'code': 'W', 'ot_hours': 4.0, 'tooltip': 'عمل في يوم راحة — عمل إضافي'}
     assert r['daily_hours'][6]['code'] == 'H' and r['daily_hours'][6]['ot_hours'] == 8.0
     assert r['deduction_details']['late'] == 0 and r['deduction_details']['early'] == 0
 

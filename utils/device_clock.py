@@ -198,7 +198,7 @@ def skew_label(seconds):
     if seconds is None:
         return '—'
     if abs(seconds) <= SKEW_MIN_SECONDS:
-        return 'مظبوط'
+        return 'مضبوط'
     m = round(abs(seconds) / 60)
     h, mm = divmod(m, 60)
     span = (f'{h} ساعة' + (f' و{mm} دقيقة' if mm else '')) if h else f'{m} دقيقة'

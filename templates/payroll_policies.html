@@ -210,7 +210,7 @@
             <div class="card-header"><span>صناديق التأمينات <span class="badge bg-danger-subtle text-danger border">تُطابَق مع كشف المؤسسة</span></span><span class="en">Insurance funds</span></div>
             <div class="card-body">
                 <div class="pol-help mb-2">
-                    <div class="ar">لكل دولة صندوق: <b>الكويت</b> للكويتيين (وإن لم يوجد صندوق للكويت تُستخدم النسبة الواحدة أعلاه)، و<b>دولة خليجية</b> لمواطنيها بنسب دولتهم، ويعمل ذلك عند اختيار «الكويتيين ومواطني الخليج». الموظف الخليجي الذي لا يوجد صندوق لدولته لا يُخصم منه، ويظهر تنبيه في الكشف.</div>
+                    <div class="ar">لكل دولة صندوق: <b>الكويت</b> للكويتيين (وإن لم يوجد صندوق للكويت تُستخدم النسبة الواحدة أعلاه)، و<b>دولة خليجية</b> لمواطنيها بنسب دولتهم، ويعمل ذلك عند اختيار «الكويتيون + مواطنو دول الخليج». الموظف الخليجي الذي لا يوجد صندوق لدولته لا يُخصم منه، ويظهر تنبيه في الكشف.</div>
                     <div class="en">One fund per country: <b>Kuwait</b> for Kuwaitis (without a Kuwait fund, the single rate above applies), and a <b>GCC country</b> fund for its nationals at their own rates, active when coverage is "Kuwaitis + GCC". A GCC national with no fund for their country is not deducted, and a warning appears on the payroll.</div>
                 </div>
                 <div class="table-responsive">
@@ -310,7 +310,7 @@
                             <form method="POST" class="d-flex gap-1">
                                 <input type="hidden" name="action" value="revoke"><input type="hidden" name="policy_id" value="{{ h.id }}">
                                 <input name="reason" class="form-control form-control-sm" style="width:120px" placeholder="سبب الإلغاء" required aria-label="سبب الإلغاء">
-                                <button class="btn btn-sm btn-outline-danger" onclick="return confirm('تلغي السطر ده؟')">إلغاء</button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="return confirm('هل تريد إلغاء هذا السطر؟')">إلغاء</button>
                             </form>{% endif %}</td>
                     </tr>
                     {% else %}

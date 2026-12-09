@@ -1053,7 +1053,7 @@ def _explain_items(allowances, deductions, P, emp, day, basic, daily_rate, day_w
                   src('late_arrival_policy' if late else 'early_departure_policy'),
                   src('late_count_from' if late else 'early_count_from'), src('hourly_rate_basis'), src('late_wage_base')]
             if d.get('capped_by_law'):
-                ex.append(f"اتخفض {d['capped_by_law']:.3f} بسقف الجزاءات — " + src('penalty_monthly_cap_days'))
+                ex.append(f"خُفّض {d['capped_by_law']:.3f} بسقف الجزاءات — " + src('penalty_monthly_cap_days'))
         elif c == 'missing_punch_penalty':
             ex = [f"{d.get('days')} يوم ناقص البصمة ← أيام خصم حسب السياسة × أجر يوم {daily_rate * pen_f:.3f}"
                   + _base_note(pen_f), src('penalty_wage_base'),
@@ -1071,13 +1071,13 @@ def _explain_items(allowances, deductions, P, emp, day, basic, daily_rate, day_w
                   src('pifss_subject'), src('pifss_wage_base')] + ([] if d.get('fund_id') else
                                                                    [src('pifss_employee_pct'), src('pifss_salary_cap')])
         elif c == 'loan_installment':
-            ex = ['قسط السلفة الشهري' + (f" — اتأجل منه {d['deferred']:.3f} بحد السلف" if d.get('deferred') else ''),
+            ex = ['قسط السلفة الشهري' + (f" — أُجّل منه {d['deferred']:.3f} بحد السلف" if d.get('deferred') else ''),
                   src('loan_deduction_cap_pct'), src('loan_cap_wage_base')]
         elif c in ('pre_hire_days', 'post_service_days'):
             ex = [f"{d.get('days')} يوم × أجر يوم {_per(d):.3f}", rate, src('proration_basis')]
         if ex:
             if d.get('deferred') and c != 'loan_installment':
-                ex.append(f"اترحّل منه {d['deferred']:.3f} (الصافي مايكفيش) — " + src('net_floor_order'))
+                ex.append(f"رُحّل منه {d['deferred']:.3f} (الصافي لا يكفي) — " + src('net_floor_order'))
             d['explain'] = ex
 
 

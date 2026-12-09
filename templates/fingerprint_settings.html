@@ -6,12 +6,12 @@
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
     <div>
         <h1 class="h2"><i class="fas fa-sliders-h me-2"></i>إعدادات البصمة</h1>
-        <div class="report-desc">لما موظف يكون <b>موقوف</b> (غير نشط أو منتهي خدمته) أو <b>ممنوع على جهاز</b> («مين يبصم فين»)،
-            البرنامج بيقفله على الجهاز. هنا تختار لكل جهاز طريقة القفل.</div>
+        <div class="report-desc">عندما يكون الموظف <b>موقوفًا</b> (غير نشط أو منتهي خدمته) أو <b>ممنوعًا على جهاز</b> («من يبصم وأين»)،
+            يقفله البرنامج على الجهاز. هنا تختار طريقة القفل لكل جهاز.</div>
     </div>
     <div class="btn-toolbar mb-2 mb-md-0">
-        <a href="{{ url_for('attendance.device_access_page') }}" class="btn btn-outline-primary me-2"><i class="fas fa-user-lock me-2"></i>مين يبصم فين</a>
-        <a href="{{ url_for('attendance.devices') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>رجوع للأجهزة</a>
+        <a href="{{ url_for('attendance.device_access_page') }}" class="btn btn-outline-primary me-2"><i class="fas fa-user-lock me-2"></i>من يبصم وأين</a>
+        <a href="{{ url_for('attendance.devices') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>العودة إلى الأجهزة</a>
     </div>
 </div>
 
@@ -20,19 +20,19 @@
         <div class="card h-100 border-primary"><div class="card-body">
             <h6 class="fw-bold"><i class="fas fa-user-slash me-1 text-primary"></i>تعطيل الموظف</h6>
             <ul class="small mb-0">
-                <li>الموظف بيفضل على الجهاز <b>ببصماته</b>، والجهاز بيرفض بصمته.</li>
-                <li>لما يتسمح له أو يتفعّل بيرجع يبصم على طول، من غير ما بصماته تتبعت تاني.</li>
-                <li>⚠ أجهزة SpeedFace (ADMS) <b>بتتجاهل</b> أمر التعطيل، فالموظف بيفضل يبصم.</li>
+                <li>يبقى الموظف على الجهاز <b>ببصماته</b>، ويرفض الجهاز بصمته.</li>
+                <li>عند السماح له أو تفعيله يعود للبصم فورًا، دون إعادة إرسال بصماته.</li>
+                <li>⚠ أجهزة SpeedFace (ADMS) <b>تتجاهل</b> أمر التعطيل، فيظل الموظف قادرًا على البصم.</li>
             </ul>
         </div></div>
     </div>
     <div class="col-md-6">
         <div class="card h-100 border-danger"><div class="card-body">
-            <h6 class="fw-bold"><i class="fas fa-fingerprint me-1 text-danger"></i>مسح بصماته بس</h6>
+            <h6 class="fw-bold"><i class="fas fa-fingerprint me-1 text-danger"></i>حذف بصماته فقط</h6>
             <ul class="small mb-0">
-                <li>الموظف بيفضل <b>متسجّل</b> على الجهاز باسمه ورقمه.</li>
-                <li>بتتمسح بصماته (صوابع ووش وكف)، والكارت والباسورد بيتشالوا، بعد ما بصماته تتحفظ عندنا.</li>
-                <li>لما يتسمح له أو يتفعّل، بصماته والكارت والباسورد بيرجعوا من عندنا.</li>
+                <li>يبقى الموظف <b>مسجّلًا</b> على الجهاز باسمه ورقمه.</li>
+                <li>تُحذف بصماته (الأصابع والوجه والكف)، وتُزال البطاقة وكلمة المرور، بعد حفظ بصماته في البرنامج.</li>
+                <li>عند السماح له أو تفعيله، تُعاد بصماته وبطاقته وكلمة المرور من البرنامج.</li>
             </ul>
         </div></div>
     </div>
@@ -54,20 +54,20 @@
                 <td>{{ d.branch or '—' }}</td>
                 <td>
                     <select class="form-select form-select-sm mode" style="max-width: 320px">
-                        <option value="" {{ 'selected' if not d.saved }}>الافتراضي ({{ 'مسح بصماته بس' if d.adms else 'تعطيل الموظف' }})</option>
+                        <option value="" {{ 'selected' if not d.saved }}>الافتراضي ({{ 'حذف بصماته فقط' if d.adms else 'تعطيل الموظف' }})</option>
                         <option value="disable" {{ 'selected' if d.saved == 'disable' }}>تعطيل الموظف</option>
-                        <option value="wipe" {{ 'selected' if d.saved == 'wipe' }}>مسح بصماته بس (يفضل متسجّل)</option>
+                        <option value="wipe" {{ 'selected' if d.saved == 'wipe' }}>حذف بصماته فقط (يبقى مسجّلًا)</option>
                     </select>
-                    {% if d.adms %}<div class="small text-muted mode-warn" style="display:none">⚠ SpeedFace بيتجاهل التعطيل — اتأكد إن جهازك بيحترمه.</div>{% endif %}
+                    {% if d.adms %}<div class="small text-muted mode-warn" style="display:none">⚠ SpeedFace يتجاهل التعطيل — تأكد من أن جهازك يلتزم به.</div>{% endif %}
                 </td>
             </tr>
             {% else %}
-            <tr><td colspan="4" class="text-center text-muted">مفيش أجهزة شغالة.</td></tr>
+            <tr><td colspan="4" class="text-center text-muted">لا توجد أجهزة نشطة.</td></tr>
             {% endfor %}
             </tbody>
         </table>
     </div>
-    <div class="card-footer small text-muted">لما تغيّر طريقة جهاز، الموظفين المقفولين عليه بيتقفلوا بالطريقة الجديدة على طول (ADMS أول ما يسأل السيرفر، وIP في الخلفية).</div>
+    <div class="card-footer small text-muted">عند تغيير طريقة جهاز، يُقفل الموظفون المقفولون عليه بالطريقة الجديدة فورًا (ADMS عند أول اتصال بالخادم، وIP في الخلفية).</div>
 </div>
 {% endblock %}
 
@@ -82,12 +82,12 @@ async function saveModes() {
     const devices = Array.from(document.querySelectorAll('tr[data-id]'))
         .map(tr => ({id: tr.dataset.id, mode: tr.querySelector('.mode').value, saved: tr.dataset.saved}))
         .filter(d => d.mode !== d.saved);
-    if (!devices.length) return alert('مفيش تغيير');
+    if (!devices.length) return alert('لا يوجد تغيير');
     const r = await fetch("{{ url_for('attendance.fingerprint_settings_page') }}", {
         method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({devices})
     });
     const j = await r.json();
-    alert(`اتحفظ لـ ${j.changed} جهاز` + (j.commands ? ` — ${j.commands} أمر لأجهزة ADMS` : ''));
+    alert(`تم الحفظ لـ ${j.changed} جهاز` + (j.commands ? ` — ${j.commands} أمر لأجهزة ADMS` : ''));
     location.reload();
 }
 </script>

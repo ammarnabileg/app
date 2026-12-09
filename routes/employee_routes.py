@@ -1705,7 +1705,7 @@ def add_weekly_off_history(id):
     conn = get_db_connection()
     eff, err = _effective('effective_from')
     days = request.form.getlist('days')
-    err = err or (None if days else 'اختار يوم راحة واحد على الأقل') or _locked_msg(conn, eff)
+    err = err or (None if days else 'اختر يوم راحة واحدًا على الأقل') or _locked_msg(conn, eff)
     if err:
         flash(err, 'error')
     else:

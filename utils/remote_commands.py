@@ -80,12 +80,12 @@ def approve_payroll(conn, payload):
         return False, 'طلبٌ ناقص.'
     run = conn.execute('SELECT * FROM payroll_runs WHERE id = ?', (run_id,)).fetchone()
     if not run or int(run['month']) != month or int(run['year']) != year:
-        return False, 'الكشف ده مش موجود في البرنامج بالمقرّ (اتلغى أو اتحفظ من جديد).'
+        return False, 'هذا الكشف غير موجود في البرنامج بالمقرّ (أُلغي أو حُفظ من جديد).'
     if run['status'] == 'approved':
         return True, 'الكشف معتمد بالفعل.'
     if run_signature(run) != str(payload.get('signature') or ''):
-        return False, ('الكشف اتعدّل في المقرّ بعد ما اتعرض عليك — راجع الأرقام الجديدة '
-                       'في البوابة (بتظهر خلال دقايق) واعتمد تاني.')
+        return False, ('عُدّل الكشف في المقرّ بعد عرضه عليك — راجع الأرقام الجديدة '
+                       'في البوابة (تظهر خلال دقائق) ثم اعتمده مرة أخرى.')
     by = str(payload.get('by') or 'صاحب الشركة')[:80]
     try:
         lock_run(conn, month, year, None)
@@ -102,7 +102,7 @@ def approve_payroll(conn, payload):
     except Exception as e:                      # noqa: BLE001
         conn.rollback()
         return False, f'تعذّر الاعتماد: {str(e)[:160]}'
-    return True, f'اتعتمد كشف {month}/{year} في البرنامج بالمقرّ.'
+    return True, f'تم اعتماد كشف {month}/{year} في البرنامج بالمقرّ.'
 
 
 def prepare_payroll(conn, payload):
@@ -129,7 +129,7 @@ def prepare_payroll(conn, payload):
     run = conn.execute('SELECT status FROM payroll_runs WHERE month = ? AND year = ?',
                        (month, year)).fetchone()
     if run and run['status'] == 'approved':
-        return False, f'كشف {month}/{year} معتمد بالفعل — لتعديله لازم يتفكّ قفله من البرنامج في المقرّ.'
+        return False, f'كشف {month}/{year} معتمد بالفعل — لتعديله يجب فكّ قفله من البرنامج في المقرّ.'
     if is_period_locked(conn, month, year):
         return False, f'فترة {month}/{year} مقفولة في البرنامج بالمقرّ.'
     from utils.hire_dates import fix_device_placeholder_hire_dates, hired_after_period_with_punches
@@ -145,13 +145,13 @@ def prepare_payroll(conn, payload):
     if late:
         names = '، '.join(f"{r['name']} ({r['employee_number']})" for r in late[:8])
         more = f' و{len(late) - 8} غيرهم' if len(late) > 8 else ''
-        late_txt = (f' ⚠ {len(late)} موظّف ليهم بصمات في الفترة وتاريخ تعيينهم بعدها فمش في الكشف: '
-                    f'{names}{more} — صحّح تاريخ التعيين من ملف الموظّف لو غلط.')
+        late_txt = (f' ⚠ {len(late)} موظّف لديهم بصمات في الفترة وتاريخ تعيينهم بعدها، لذا لم يدخلوا الكشف: '
+                    f'{names}{more} — صحّح تاريخ التعيين من ملف الموظّف إن كان خطأً.')
     try:
         data = compute_monthly_payroll(conn, month, year)
         if not data['rows']:
             conn.rollback()
-            return False, (f'مفيش موظّفين في فترة {month}/{year} '
+            return False, (f'لا يوجد موظفون في فترة {month}/{year} '
                            f'({p_start.isoformat()} → {p_end.isoformat()}).' + late_txt)
         todo = [{'employee_id': r['employee_id'], 'notes': f'ثُبّتت من بوّابة الشركة — {by}'}
                 for r in data['rows'] if r['hours_state'] != 'approved']
@@ -173,10 +173,10 @@ def prepare_payroll(conn, payload):
     n = int(row['employees_count'] or 0) if row else len(data['rows'])
     net = float(row['total_net'] or 0) if row else 0.0
     kept = n - len(todo)
-    msg = (f'اتجهّز كشف {month}/{year} مسودّة — {n} موظّف، الصافي {net:,.3f}. '
+    msg = (f'تم تجهيز كشف {month}/{year} مسودّة — {n} موظّف، الصافي {net:,.3f}. '
            f'راجعه في البوابة واعتمده.')
     if kept > 0:
-        msg += f' ({kept} موظّف ساعاتهم كانت متثبّتة في المقرّ واتسابت زي ما هي.)'
+        msg += f' ({kept} موظّف كانت ساعاتهم مثبّتة في المقرّ وبقيت كما هي.)'
     if fixed:
         msg += (f' صُحّح تاريخ تعيين {len(fixed)} موظّف مضاف من جهاز البصمة إلى أوّل بصمة له '
                 f'(كان يوم إضافته).')
@@ -297,7 +297,7 @@ def _guarded(cid, target, args):
     except BaseException as e:                  # noqa: BLE001
         logger.warning(f'remote command {cid} crashed: {e}')
         try:
-            _finish(cid, False, f'تعذّر التنفيذ: {str(e)[:160]} — اطلبه تاني.')
+            _finish(cid, False, f'تعذّر التنفيذ: {str(e)[:160]} — اطلبه مرة أخرى.')
             _upload_then_report()
         except Exception:
             pass

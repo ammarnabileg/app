@@ -207,7 +207,7 @@ def test_oracle_pages(env):
     j = c.post('/attendance/api/oracle/sync_missing').get_json()
     assert j['success'] and j['added_count'] == 1, j
     assert c.get('/attendance/api/oracle/stats').get_json()['stats']['pending'] == 1
-    assert 'أول بأول' in c.get('/attendance/oracle').get_data(as_text=True)
+    assert 'فورية' in c.get('/attendance/oracle').get_data(as_text=True)
 
 
 def test_worker_catches_up_when_sync_turns_on(env, monkeypatch):

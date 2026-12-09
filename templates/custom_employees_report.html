@@ -187,7 +187,7 @@
                 else if (statusText === 'present') { cellContent = c.work_hours > 0 ? fmtHM(c.work_hours) : '<span class="text-success">&#10003;</span>'; }
                 else { cellContent = '<span class="text-muted opacity-25">-</span>'; }
 
-                if (c.in_leave) { tooltip += '\nداخل فترة إجازة — مابيتحسبش منها'; cellContent += '<div class="small text-info">ج</div>'; }
+                if (c.in_leave) { tooltip += '\nداخل فترة إجازة — لا يُحتسب منها'; cellContent += '<div class="small text-info">ج</div>'; }
                 // «كيف اتحسبت؟» لأي يوم — والغياب/البصمة الناقصة فيهم زرار التعديل جوه الشباك.
                 const editKind = CAN_EDIT_ATT && (statusText === 'absent' || statusText === 'partial') ? (statusText === 'absent' ? 'absent' : 'invalid') : '';
                 clickAction = `onclick="explainDay(${r.id}, '${(r.name || '').replace(/'/g, '')}', '${c.date}', '${editKind}')"`;
@@ -243,7 +243,7 @@
         const r = await fetch(`/api/payroll/explain_day?employee_id=${empId}&date=${date}`).then(x => x.json()).catch(() => ({}));
         const body = r.success ? '<table class="table table-sm small mb-0">' + r.lines.map(l =>
             `<tr><th class="text-nowrap">${_esc(l[0])}</th><td>${_esc(l[1])}</td></tr>`).join('') + '</table>'
-            : `<div class="text-danger">${_esc(r.message || 'مفيش بيانات')}</div>`;
+            : `<div class="text-danger">${_esc(r.message || 'لا توجد بيانات')}</div>`;
         const foot = editKind ? `<button class="btn btn-sm btn-primary" onclick="bootstrap.Modal.getInstance(document.getElementById('explainModal')).hide(); openActionModal('${empId}', '${name}', '${date}', '${editKind}')">تعديل الحضور</button>` : '';
         showExplain(`${name} — ${date}`, body, foot);
     }
@@ -255,7 +255,7 @@
             + (it.explain || []).map(e => `<div class="small text-muted">• ${_esc(e)}</div>`).join('') + '</div>').join('') : '';
         let html = block('الإضافات', f.allowances_detail || []) + block('الخصومات', f.deductions_detail || []);
         if (f.partial_period) html += '<div class="alert alert-info small mt-2">فترة جزئية: الأساسي والبدلات الثابتة بنسبة أيام الفترة من الدورة.</div>';
-        showExplain(`${r.name} — كيف اتحسبت الفلوس؟`, html || '<div class="text-muted">مفيش بنود</div>');
+        showExplain(`${r.name} — كيف احتُسب المبلغ؟`, html || '<div class="text-muted">لا توجد بنود</div>');
     }
 
     // التصدير من السيرفر (utils/custom_report_excel): ملف منسّق بنفس بيانات الصفحة.

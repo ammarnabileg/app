@@ -407,7 +407,7 @@
                     'Rest Day': {{ _('x.rest')|tojson }},
                     'Mission': {{ _('x.assignment')|tojson }},
                     'Holiday Work': {{ _('x.work_on_holiday')|tojson }},
-                    'Weekend Work': 'شغل يوم راحة (أوفرتايم)'
+                    'Weekend Work': 'عمل في يوم راحة (إضافي)'
                 };
                 const label = statusMap[record.status] || record.status;
                 const color = ['Weekend', 'Rest Day'].includes(record.status) ? 'bg-secondary' : 'bg-warning text-dark';

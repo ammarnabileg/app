@@ -190,7 +190,7 @@ def device_access_print():
     filt = ' · '.join(x for x in (
         ('الفرع: ' + ('بدون فرع' if branch == '__none__' else branch)) if branch else '',
         ('القسم: ' + dept) if dept else '',
-        {'all': 'بيبصموا على كل الأجهزة', 'limited': 'محدّد لهم أجهزة'}.get(state, ''),
+        {'all': 'يبصمون على كل الأجهزة', 'limited': 'محدّد لهم أجهزة'}.get(state, ''),
         ('بحث: ' + q) if q else '') if x)
     return render_template('device_access_print.html', groups=sorted(groups.items()), devices=devices,
                            totals=totals, count=count, limited=limited, stuck_n=stuck_n, header=header,
@@ -242,7 +242,7 @@ def device_lookup_page():
     pin = str(data.get('pin') or '').strip()
     dev = conn.execute('SELECT * FROM fingerprint_devices WHERE id = ?', (int(data.get('device_id') or 0),)).fetchone()
     if not dev or not pin:
-        return jsonify({'success': False, 'message': 'اختار الجهاز واكتب رقم الموظف'}), 400
+        return jsonify({'success': False, 'message': 'اختر الجهاز وأدخل رقم الموظف'}), 400
     da.ensure_schema(conn)
     emp = conn.execute('SELECT id, name, card_number, password, privilege, is_active, branch_location '
                        'FROM employees WHERE CAST(employee_number AS TEXT) = ?', (pin,)).fetchone()
@@ -482,17 +482,17 @@ def punch_shift_page():
             devs = [int(x) for x in data.get('devices') or []]
             minutes = int(data.get('minutes') or 0)
             if not devs or not minutes or not data.get('date_from') or not data.get('date_to'):
-                return jsonify({'success': False, 'message': 'اختار الأجهزة والفترة وعدد الدقائق'}), 400
+                return jsonify({'success': False, 'message': 'اختر الأجهزة والفترة وعدد الدقائق'}), 400
             # الكهربا لما بتفصل ساعة الجهاز ممكن ترجع أيام — مش ساعة بس.
             if abs(minutes) > 366 * 24 * 60:
-                return jsonify({'success': False, 'message': 'أقصى تصحيح سنة'}), 400
+                return jsonify({'success': False, 'message': 'الحد الأقصى للتصحيح سنة واحدة'}), 400
             if action == 'apply':
                 res = ps.apply(conn, devs, data['date_from'], data['date_to'], minutes, session.get('user_id'))
             else:
                 res = ps.preview(conn, devs, data['date_from'], data['date_to'], minutes)
             return jsonify({'success': True, **res})
         except ValueError:
-            return jsonify({'success': False, 'message': 'التاريخ مش مظبوط'}), 400
+            return jsonify({'success': False, 'message': 'التاريخ غير صحيح'}), 400
     devices = conn.execute('SELECT id, device_name, device_ip FROM fingerprint_devices ORDER BY id').fetchall()
     names = {int(d['id']): d['device_name'] for d in devices}
     batches = []
@@ -1237,7 +1237,7 @@ def punch_reconcile_page():
         if pr.check_password(request.form.get('password')):
             session['reconcile_until'] = time.time() + 30 * 60      # نص ساعة
             return redirect(url_for('attendance.punch_reconcile_page'))
-        flash('الباسورد غلط', 'error')
+        flash('كلمة المرور غير صحيحة', 'error')
         return render_template('punch_reconcile.html', locked=True)
     if not _reconcile_unlocked():
         return render_template('punch_reconcile.html', locked=True)
@@ -1274,10 +1274,10 @@ def punch_reconcile_page():
             dd = (request.form.get('day') or '').strip()
             r = pr.delete_day_from_oracle(conn, user_id, dd, request.form.get('book_no'), session.get('user_id'))
             if r.get('ok'):
-                flash(f"اتمسح يوم {dd} من أوراكل ({r['deleted']} بصمة) — كتاب رقم {request.form.get('book_no')}. "
-                      "الحضور عندنا زي ما هو.", 'success')
+                flash(f"حُذف يوم {dd} من أوراكل ({r['deleted']} بصمة) — كتاب رقم {request.form.get('book_no')}. "
+                      "الحضور في النظام لم يتغيّر.", 'success')
             else:
-                flash(f"ماتمسحش: {r.get('error')}" + (f" (اتمسح قبل الخطأ {r['deleted']} بصمة)" if r.get('deleted') else ''),
+                flash(f"لم يُحذف: {r.get('error')}" + (f" (حُذفت {r['deleted']} بصمة قبل الخطأ)" if r.get('deleted') else ''),
                       'error')
         return redirect(url_for('attendance.punch_reconcile_page',
                                 **{k: v for k, v in request.form.items() if k in keep}))
@@ -1291,10 +1291,10 @@ def punch_reconcile_page():
             t = (request.form.get('check_time') or '').strip()
             r = pr.delete_from_oracle(conn, user_id, t, request.form.get('book_no'), session.get('user_id'))
             if r.get('ok'):
-                flash(f"اتمسحت بصمة {t} من أوراكل — كتاب رقم {request.form.get('book_no')}. "
-                      "الحضور عندنا زي ما هو.", 'success')
+                flash(f"حُذفت البصمة {t} من أوراكل — كتاب رقم {request.form.get('book_no')}. "
+                      "الحضور في النظام لم يتغيّر.", 'success')
             else:
-                flash(f"ماتمسحتش: {r.get('error')}", 'error')
+                flash(f"لم تُحذف: {r.get('error')}", 'error')
         return redirect(url_for('attendance.punch_reconcile_page',
                                 **{k: v for k, v in request.form.items() if k in keep}))
 
@@ -1311,15 +1311,15 @@ def punch_reconcile_page():
         res = pr.save(conn, user_id, days, values, windows, built.get('codes', codes),
                       request.form.get('book_no'), session.get('user_id'), clear_empty=bool(picks))
         if res.get('saved'):
-            flash(f"اتحفظ {res['saved']} بصمة (اتشال {res['replaced']} قديمة) — كتاب رقم {request.form.get('book_no')}. "
-                  f"بتتبعت لأوراكل في ثواني.", 'success')
+            flash(f"حُفظت {res['saved']} بصمة (أُزيلت {res['replaced']} قديمة) — كتاب رقم {request.form.get('book_no')}. "
+                  f"ستُرسل إلى أوراكل خلال ثوانٍ.", 'success')
         if res.get('cleared') or res.get('oracle_deleted'):
-            flash(f"الخانات اللي اتفضّت: اتشال {res.get('cleared', 0)} بصمة عندنا، واتمسح {res.get('oracle_deleted', 0)} "
+            flash(f"الخانات التي أُفرغت: أُزيلت {res.get('cleared', 0)} بصمة من النظام، وحُذفت {res.get('oracle_deleted', 0)} "
                   f"من أوراكل — كتاب رقم {request.form.get('book_no')}.", 'success')
         if not (res.get('saved') or res.get('cleared') or res.get('oracle_deleted') or res.get('errors')):
-            flash('مفيش تغيير يتحفظ', 'warning')
+            flash('لا توجد تغييرات للحفظ', 'warning')
         if res.get('locked'):
-            flash('أيام في شهر كشفه اتقفل ماتلمستش: ' + '، '.join(res['locked']), 'warning')
+            flash('أيام في شهر كشفه مُقفل ولم تُعدَّل: ' + '، '.join(res['locked']), 'warning')
         for e in res.get('errors', [])[:15]:
             flash(e, 'error')
         q = {k: v for k, v in request.form.items() if k in (
@@ -1422,7 +1422,7 @@ def oracle_history():
         LIMIT 200
     ''').fetchall()
     table_name = _odb.table_name()
-    sync_interval = f"أول بأول (كل {_odb.SYNC_SECONDS} ثواني)"
+    sync_interval = f"فوريًا (كل {_odb.SYNC_SECONDS} ثوانٍ)"
     
     return render_template('oracle_history.html', 
                           history=history, 
@@ -1462,13 +1462,13 @@ def sync_missing_to_oracle():
             try:
                 _dtm.strptime(v, '%Y-%m-%d')
             except ValueError:
-                return jsonify({'success': False, 'message': f'تاريخ غلط: {v}'})
+                return jsonify({'success': False, 'message': f'تاريخ غير صحيح: {v}'})
     if since and until and until < since:
         return jsonify({'success': False, 'message': 'تاريخ النهاية قبل تاريخ البداية'})
     try:
         added = backfill(since, until=until, resend=resend)
-        rng = (f' من {since}' if since else '') + (f' لحد {until}' if until else '')
-        msg = (f'اتحطّت {added} بصمة{rng} في الطابور تاني — اللي موجود في أوراكل بيتعدّى ومابيتكررش'
+        rng = (f' من {since}' if since else '') + (f' حتى {until}' if until else '')
+        msg = (f'أُعيدت {added} بصمة{rng} إلى الطابور — البصمات الموجودة في أوراكل تُتخطّى ولا تتكرر'
                if resend else f'تم إضافة {added} حركة جديدة{rng} إلى طابور المزامنة')
         return jsonify({'success': True, 'message': msg, 'added_count': added})
     except ValueError as e:
@@ -1518,10 +1518,10 @@ def oracle_check_upload():
     except ValueError as e:
         r = {'ok': False, 'error': str(e)}
     if r.get('ok'):
-        flash(f"اتحطّت {r['queued']} بصمة ناقصة في الطابور (من {r['missing']}) — بتتبعت خلال ثواني. "
-              "افحص تاني بعد شوية تتأكد.", 'success')
+        flash(f"أُضيفت {r['queued']} بصمة ناقصة إلى الطابور (من {r['missing']}) — ستُرسل خلال ثوانٍ. "
+              "أعد الفحص بعد قليل للتأكد.", 'success')
     else:
-        flash(f"ماقدرناش نرفع الناقص: {r.get('error')}", 'error')
+        flash(f"تعذّر رفع الناقص: {r.get('error')}", 'error')
     return redirect(url_for('attendance.oracle_check', since=since, until=until, run=1))
 
 
@@ -1534,7 +1534,7 @@ def oracle_retry():
     if not is_oracle_enabled():
         return jsonify({'success': False, 'message': gettext('x.oracle_is_disabled')})
     n = retry_failed()
-    return jsonify({'success': True, 'message': f'هتتبعت دلوقتي ({n} حركة رجعت للطابور)'})
+    return jsonify({'success': True, 'message': f'ستُرسل الآن ({n} حركة أُعيدت إلى الطابور)'})
 
 @attendance_bp.route('/api/adms/sync_users/<int:device_id>', methods=['POST'])
 @login_required

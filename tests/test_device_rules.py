@@ -187,13 +187,13 @@ def test_auto_branch_and_page(env, monkeypatch):
     m = da2.restriction_map(con)
     assert m['201'][1] == {1} and m['202'][1] == {2} and '203' not in m
     page = client.get('/fingerprint/device-access').get_data(as_text=True)
-    assert 'مين يبصم فين' in page and 'موظف 201' in page
+    assert 'من يبصم وأين' in page and 'موظف 201' in page
     page = client.get('/fingerprint/punch-shift').get_data(as_text=True)
     assert 'تصحيح وقت البصمات' in page and 'SNADMS1' in page
     j = client.post('/fingerprint/punch-shift', json={'action': 'preview', 'devices': [2], 'minutes': -60,
                                                       'date_from': '2026-10-01 00:00', 'date_to': '2026-10-11 23:59'}).get_json()
     assert j['success'] and j['count'] == 0
-    assert 'مين يبصم فين' in client.get('/fingerprint/devices').get_data(as_text=True)
+    assert 'من يبصم وأين' in client.get('/fingerprint/devices').get_data(as_text=True)
 
 
 # ------------------------------------------------------------ تصحيح وقت البصمات
@@ -305,7 +305,7 @@ def test_branches_come_from_the_branches_page_and_can_be_assigned(env, monkeypat
         s.update({'user_id': uid, 'role': 'admin', 'username': 'admin'})
     page = client.get('/fingerprint/device-access').get_data(as_text=True)
     assert 'value="فرع حولي"' in page, 'فرع من صفحة الفروع، حتى لو مفيش موظف فيه لسه'
-    assert 'موظف مالهمش فرع' in page
+    assert 'موظف ليس لهم فرع' in page
     j = client.post('/fingerprint/device-access/save', json={'set_branch': 'فرع حولي', 'nums': ['203']}).get_json()
     assert j['moved'] == 1
     assert con.execute("SELECT branch_location FROM employees WHERE employee_number = '203'").fetchone()[0] == 'فرع حولي'
@@ -357,7 +357,7 @@ def test_print_report_groups_by_branch_and_filters(env, monkeypatch):
     with client.session_transaction() as s:
         s.update({'user_id': uid, 'role': 'admin', 'username': 'admin'})
     page = client.get('/fingerprint/device-access/print').get_data(as_text=True)
-    assert 'تقرير مين يبصم فين' in page and 'الفرع: الإدارة' in page and 'الفرع: السوق' in page
+    assert 'تقرير من يبصم وأين' in page and 'الفرع: الإدارة' in page and 'الفرع: السوق' in page
     assert 'كل الأجهزة' in page and 'موظف 202' in page
     row = page[page.index('موظف 202'):page.index('موظف 202') + 600]
     assert 'السوق' in row and 'الإدارة' in row and 'SNADMS1' not in row, 'بأسماء الفروع مش الأجهزة'
@@ -456,7 +456,7 @@ def test_remove_stopped_button(env, monkeypatch):
     with client.session_transaction() as s:
         s.update({'user_id': uid, 'role': 'admin', 'username': 'admin'})
     page = client.get('/fingerprint/device-access').get_data(as_text=True)
-    assert 'شيل الموقوفين من أجهزة ADMS' in page
+    assert 'إزالة الموقوفين من أجهزة ADMS' in page
     j = client.post('/fingerprint/device-access/remove-stopped').get_json()
     assert j['employees'] == 2 and j['deleted'] == 1 and j['backup'] == 1, j
     cmds = {(r[0], r[1]) for r in con.execute("SELECT command_type, payload FROM adms_commands WHERE device_id = 2")}
@@ -575,7 +575,7 @@ def test_fingerprint_settings_page_changes_mode_and_reapplies(env, monkeypatch):
     with client.session_transaction() as s:
         s.update({'user_id': uid, 'role': 'admin', 'username': 'admin'})
     page = client.get('/fingerprint/settings').get_data(as_text=True)
-    assert 'إعدادات البصمة' in page and 'مسح بصماته بس' in page and 'تعطيل الموظف' in page
+    assert 'إعدادات البصمة' in page and 'حذف بصماته فقط' in page and 'تعطيل الموظف' in page
     j = client.post('/fingerprint/settings', json={'devices': [{'id': 2, 'mode': 'disable'}]}).get_json()
     assert j['changed'] == 1 and j['commands'] >= 1, j
     assert con.execute('SELECT lock_mode FROM fingerprint_devices WHERE id = 2').fetchone()[0] == 'disable'
@@ -619,7 +619,7 @@ def test_punch_shift_page_takes_days(env):
     with c.session_transaction() as s:
         s.update({'user_id': uid, 'role': 'admin', 'username': 'admin'})
     page = c.get('/fingerprint/punch-shift').get_data(as_text=True)
-    assert 'id="days"' in page and 'رجّع' in page
+    assert 'id="days"' in page and 'التراجع' in page
     body = {'action': 'preview', 'devices': [2], 'date_from': '2026-10-02 00:00', 'date_to': '2026-10-09 23:59'}
     assert c.post('/fingerprint/punch-shift', json=dict(body, minutes=-3 * 1440 - 90)).get_json()['success'], 'أيام وساعات'
     j = c.post('/fingerprint/punch-shift', json=dict(body, minutes=-400 * 1440)).get_json()

@@ -361,11 +361,11 @@ def payslip():
     else:
         slips = []
         if run is not None and run['unlocked_at']:
-            notice = 'قسيمة الشهر ده اتسحبت للتعديل — النسخة المعدلة هتظهر هنا بعد اعتمادها.'
+            notice = 'سُحبت قسيمة هذا الشهر للتعديل — ستظهر النسخة المعدّلة هنا بعد اعتمادها.'
         elif run is not None and run['status'] == 'approved':
-            notice = 'كشف الشهر ده اتعتمد — القسيمة هتظهر هنا لما تتنشر.'
+            notice = 'اعتُمد كشف هذا الشهر — ستظهر القسيمة هنا عند نشرها.'
         elif run is not None:
-            notice = 'كشف الشهر ده لسه ماتعتمدش — القسيمة هتظهر هنا بعد الاعتماد.'
+            notice = 'لم يُعتمد كشف هذا الشهر بعد — ستظهر القسيمة هنا بعد الاعتماد.'
     return render_template('payslip.html', slips=slips, month=month, year=year, notice=notice,
                            company=sysx.get('company_name', ''),
                            currency=sysx.get('currency_symbol', ''), lang=str(get_locale()))
@@ -526,7 +526,7 @@ def api_attendance():
         if d.get('late_mins'):
             extra.append(f"تأخير {d['late_mins']} دقيقة")
         if d.get('early_mins'):
-            extra.append(f"انصراف بدري {d['early_mins']} دقيقة")
+            extra.append(f"انصراف مبكر {d['early_mins']} دقيقة")
         if extra:
             label += ' — ' + '، '.join(extra)
         data.append({'date': d['date'], 'check_in': fmt(d.get('check_in')), 'check_out': fmt(d.get('check_out')),

@@ -32,10 +32,10 @@
                         <input type="hidden" name="type_id" value="{{ item.type.id }}">
 
                         <div class="form-group row">
-                            <label class="col-sm-4 col-form-label">التصنيف (بيحدد سياسات الحساب)</label>
+                            <label class="col-sm-4 col-form-label">التصنيف (يحدد سياسات الحساب)</label>
                             <div class="col-sm-8">
                                 <select class="form-select" name="law_kind">
-                                    <option value="">— من غير تصنيف (بيتعرف من الاسم) —</option>
+                                    <option value="">— دون تصنيف (يُحدَّد من الاسم) —</option>
                                     {% for k, l in leave_kinds %}<option value="{{ k }}" {{ 'selected' if item.type.law_kind == k }}>{{ l }}</option>{% endfor %}
                                 </select>
                             </div>

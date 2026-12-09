@@ -781,7 +781,7 @@
           scGrid[wd] = (scGrid[wd] || []).filter(function (x) { return okIds[x.station_id]; });
           dropped += before - scGrid[wd].length;
         });
-        if (dropped) { note('شِلنا ' + dropped + ' محطة موقوفة أو خارج مناطقه من الجدول — احفظ لتثبيت ده', false); }
+        if (dropped) { note('أُزيلت ' + dropped + ' محطة موقوفة أو خارج مناطقه من الجدول — احفظ لتثبيت ذلك', false); }
         paintSched();
         paintHistory(j.history || []);
       });

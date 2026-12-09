@@ -968,7 +968,7 @@ def explain_day_api():
     except (KeyError, ValueError):
         return jsonify({'success': False, 'message': 'بيانات ناقصة'}), 400
     if not r:
-        return jsonify({'success': False, 'message': 'مفيش بيانات لليوم ده'}), 404
+        return jsonify({'success': False, 'message': 'لا توجد بيانات لهذا اليوم'}), 404
     return jsonify({'success': True, **r})
 
 
@@ -1752,7 +1752,7 @@ def monthly_employees_report_api():
                     if status in ('Weekend Work', 'Holiday Work'):
                         # شغل يوم راحة/عطلة: الرمز والساعات (كلّها أوفرتايم).
                         val = {'code': 'W' if status == 'Weekend Work' else 'H', 'ot_hours': round(work_hours, 4),
-                               'tooltip': 'شغل يوم راحة — أوفرتايم' if status == 'Weekend Work' else 'شغل عطلة رسمية — أوفرتايم'}
+                               'tooltip': 'عمل في يوم راحة — عمل إضافي' if status == 'Weekend Work' else 'عمل في عطلة رسمية — عمل إضافي'}
                     elif status == 'Weekend':
                         val = {'code': 'W', 'tooltip': 'إجازة أسبوعية'}
                     elif status == 'Holiday':

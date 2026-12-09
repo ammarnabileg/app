@@ -72,8 +72,8 @@
   </div>
 
   <div class="warn" id="gpsWarn" style="display:none">
-    <b>الموقع مقفول.</b> الرحلة مش بتتسجّل من غير إذن الموقع — افتح إعدادات المتصفّح
-    واسمح لهذا الموقع بالوصول لموقعك، وبعدين ارجع للصفحة.
+    <b>الموقع مغلق.</b> لا تُسجَّل الرحلة بدون إذن الموقع — افتح إعدادات المتصفّح
+    واسمح لهذا الموقع بالوصول إلى موقعك، ثم ارجع إلى الصفحة.
   </div>
 
   <button id="btnStart" class="btn btn-primary w-100 mb-2 py-3">ابدأ الرحلة</button>
@@ -149,7 +149,7 @@
     if (err && err.code === 1) {
       // الإذنُ مرفوض: تنبيهٌ ثابت لا رسالةٌ تختفي — والرحلةُ لا تُسجّل شيئًا.
       $('gpsWarn').style.display = 'block';
-      $('tripState').textContent = 'الرحلة متوقّفة — الموقع مقفول';
+      $('tripState').textContent = 'الرحلة متوقّفة — الموقع مغلق';
       return;
     }
     toast('تعذّرت قراءة الموقع: ' + (err.message || err.code), false);
@@ -285,12 +285,12 @@
     }
     if (!navigator.geolocation) { return Promise.reject(new Error('لا خدمة موقع')); }
     return read(true, 15000).catch(function (e) {
-      if (e && e.code === 1) { $('gpsWarn').style.display = 'block'; throw new Error('الموقع مقفول — اسمح للموقع من إعدادات المتصفّح'); }
+      if (e && e.code === 1) { $('gpsWarn').style.display = 'block'; throw new Error('الموقع مغلق — اسمح بالوصول إلى الموقع من إعدادات المتصفّح'); }
       if (lastFix && Date.now() - lastFix.t < 60000) {
         return { lat: lastFix.lat, lon: lastFix.lon, accuracy: lastFix.accuracy };
       }
       return read(false, 10000).catch(function () {
-        throw new Error('تعذّر تحديد موقعك — اقترب من باب المحل أو شبّاك وجرّب تاني');
+        throw new Error('تعذّر تحديد موقعك — اقترب من باب المحل أو من نافذة وحاول مرة أخرى');
       });
     });
   }
@@ -428,7 +428,7 @@
       startWatch();
       keepAwake();
       if (!silent) { toast('الرحلة بدأت — أبقِ الشاشة مفتوحة'); }
-    }).catch(function () { toast('مفيش اتصال — حاول تاني', false); });
+    }).catch(function () { toast('لا يوجد اتصال — حاول مرة أخرى', false); });
   }
 
   $('btnStart').addEventListener('click', function () { startTrip(false); });
@@ -440,7 +440,7 @@
   $('btnStop').addEventListener('click', function () {
     flush().then(function () { return endTrip(false); }).then(function (j) {
       if (j && j.code === 'open_visit') {
-        if (!window.confirm(j.message + '\n\nتنهي الرحلة برضه؟')) { return null; }
+        if (!window.confirm(j.message + '\n\nهل تريد إنهاء الرحلة على أي حال؟')) { return null; }
         return endTrip(true);
       }
       return j;
@@ -458,7 +458,7 @@
       if (j.summary && j.summary.missed && j.summary.missed.length) {
         toast('لم تُزَر: ' + j.summary.missed.join('، '), false);
       }
-    }).catch(function () { toast('مفيش اتصال — الرحلة لسه شغّالة، جرّب تاني', false); });
+    }).catch(function () { toast('لا يوجد اتصال — الرحلة ما زالت جارية، حاول مرة أخرى', false); });
   });
 
   function deviceId() {

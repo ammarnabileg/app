@@ -22,20 +22,20 @@
 <div class="d-flex justify-content-between flex-wrap align-items-center pt-3 pb-2 mb-3 border-bottom gap-2">
     <div>
         <h1 class="h2 mb-0"><i class="fas fa-user-check me-2"></i>تسوية البصمة</h1>
-        <div class="report-desc">دخول · تواجد · خروج — تكملة بصمات ناقصة لموظف <b>بكتاب معتمد</b>. كل تسوية متسجّلة برقم الكتاب
-            ومين عملها وإمتى، ومتعلّم عليها في الحضور، وبتوصل أوراكل زي أي بصمة.</div>
+        <div class="report-desc">دخول · تواجد · خروج — تكملة بصمات ناقصة لموظف <b>بكتاب معتمد</b>. كل تسوية مسجّلة برقم الكتاب
+            ومن أجراها ومتى، ومعلَّمة في الحضور، وتصل إلى أوراكل مثل أي بصمة.</div>
     </div>
     <div class="d-flex gap-2 align-items-center">
         {% if not locked and data and data.calendar %}
         <div class="border rounded px-3 py-1 rc-tally bg-white">
             <span class="h4 mb-0 text-warning rc-mono">{{ data.holes }}</span>
-            <span class="small text-muted">يوم عمل فيه بصمة ناقصة</span>
+            <span class="small text-muted">يوم عمل به بصمة ناقصة</span>
         </div>
         {% endif %}
         <a href="{{ url_for('attendance.oracle_control') }}" class="btn btn-outline-secondary"><i class="fas fa-database me-1"></i>أوراكل</a>
         {% if not locked %}
         <form method="post" class="d-inline"><input type="hidden" name="action" value="lock">
-            <button class="btn btn-outline-dark" title="اقفل الصفحة"><i class="fas fa-lock"></i></button></form>
+            <button class="btn btn-outline-dark" title="أقفل الصفحة"><i class="fas fa-lock"></i></button></form>
         {% endif %}
     </div>
 </div>
@@ -45,20 +45,20 @@
     <div class="col-md-5">
         <div class="card shadow-sm">
             <div class="card-body">
-                <h5 class="card-title"><i class="fas fa-lock me-2"></i>الصفحة دي بباسورد لوحدها</h5>
+                <h5 class="card-title"><i class="fas fa-lock me-2"></i>لهذه الصفحة كلمة مرور خاصة بها</h5>
                 <form method="post">
                     <input type="hidden" name="action" value="unlock">
-                    <input type="password" name="password" class="form-control mb-3" placeholder="باسورد تسوية البصمة" autofocus required>
+                    <input type="password" name="password" class="form-control mb-3" placeholder="كلمة مرور تسوية البصمة" autofocus required>
                     <button class="btn btn-primary w-100">فتح</button>
                 </form>
-                <div class="small text-muted mt-2">بتفضل مفتوحة نص ساعة، وبعدها بتتقفل لوحدها.</div>
+                <div class="small text-muted mt-2">تبقى مفتوحة نصف ساعة، ثم تُقفل تلقائيًا.</div>
             </div>
         </div>
     </div>
 </div>
 {% else %}
 
-{% if cfg_error %}<div class="alert alert-danger">الإعدادات مش صحيحة ومااتحمّلش حاجة: <span class="rc-mono">{{ cfg_error }}</span></div>{% endif %}
+{% if cfg_error %}<div class="alert alert-danger">الإعدادات غير صحيحة ولم يُحمَّل أي شيء: <span class="rc-mono">{{ cfg_error }}</span></div>{% endif %}
 {% if db_error %}<div class="alert alert-danger">{{ db_error }}</div>{% endif %}
 
 <form method="get" class="card shadow-sm mb-3">
@@ -77,7 +77,7 @@
             <summary class="small fw-bold text-muted">النوافذ والأكواد والأوقات المقترحة</summary>
             <div class="row g-3 mt-1">
                 <div class="col-lg-4">
-                    <div class="small text-muted mb-1">نوافذ الأعمدة (ساعات 0–24): كل بصمة بتتصنّف بالنافذة اللي واقعة فيها. لازم مرتّبة ومش متداخلة.</div>
+                    <div class="small text-muted mb-1">نوافذ الأعمدة (ساعات 0–24): تُصنَّف كل بصمة حسب النافذة التي تقع فيها. يجب أن تكون مرتّبة وغير متداخلة.</div>
                     {% for f, key, label in fields %}
                     <div class="input-group input-group-sm mb-1">
                         <span class="input-group-text" style="width:70px">{{ label }}</span>
@@ -88,7 +88,7 @@
                     {% endfor %}
                 </div>
                 <div class="col-lg-4">
-                    <div class="small text-muted mb-1">كود CHECKTYPE لكل نافذة (فاضي = الأكتر استخدامًا في بصمات الجهاز للموظف ده):</div>
+                    <div class="small text-muted mb-1">كود CHECKTYPE لكل نافذة (فارغ = الأكثر استخدامًا في بصمات الجهاز لهذا الموظف):</div>
                     {% for f, key, label in fields %}
                     <div class="input-group input-group-sm mb-1">
                         <span class="input-group-text" style="width:70px">{{ label }}</span>
@@ -100,7 +100,7 @@
                     {% endfor %}
                 </div>
                 <div class="col-lg-4">
-                    <div class="small text-muted mb-1">الأوقات المقترحة للأيام الناقصة (لازم تقع جوه نافذتها، وتقدر تعدّل كل يوم لوحده):</div>
+                    <div class="small text-muted mb-1">الأوقات المقترحة للأيام الناقصة (يجب أن تقع داخل نافذتها، ويمكنك تعديل كل يوم على حدة):</div>
                     {% for f, key, label in fields %}
                     <div class="input-group input-group-sm mb-1">
                         <span class="input-group-text" style="width:70px">{{ label }}</span>
@@ -114,12 +114,12 @@
 </form>
 
 {% if data and data.orphans %}
-<div class="alert alert-warning small">بصمات خارج النوافذ — مش ظاهرة في الجدول ومش هيلمسها الحفظ:
+<div class="alert alert-warning small">بصمات خارج النوافذ — لا تظهر في الجدول ولن يغيّرها الحفظ:
     <span class="rc-mono">{% for o in data.orphans %}{{ o.date }} {{ o.time }} (نوع {{ o.type or 'NULL' }}){{ '، ' if not loop.last }}{% endfor %}</span></div>
 {% endif %}
 
 {% if not user_id %}
-<div class="alert alert-light border">اكتب الرقم الوظيفي فوق عشان تظهر بصمات الشهر.</div>
+<div class="alert alert-light border">أدخل الرقم الوظيفي في الأعلى لعرض بصمات الشهر.</div>
 {% elif data and data.calendar %}
 <div class="mb-2"><b>{{ data.employee['name'] }}</b> <span class="text-muted">— {{ data.employee['employee_number'] }} · {{ data.employee['department'] or '' }}</span></div>
 <form method="post" id="rcSave">
@@ -140,14 +140,14 @@
                 <tbody>
                 {% for day in data.calendar %}
                 <tr class="{{ 'rc-rest' if day.is_weekend }} {{ 'rc-holed' if day.holed }}">
-                    <td><input type="checkbox" class="form-check-input rc-pick" title="الخانات الناقصة في اليوم ده" {{ 'data-hole=1' if day.holed }}></td>
+                    <td><input type="checkbox" class="form-check-input rc-pick" title="الخانات الناقصة في هذا اليوم" {{ 'data-hole=1' if day.holed }}></td>
                     <td><div class="rc-mono small">{{ day.date }}</div><div class="small text-muted">{{ AR[day.dow] }}{{ ' · إجازة' if day.is_weekend }}</div></td>
                     {% for f, key, label in fields %}
                     {% set actual = day['actual_' ~ f] %}{% set sugg = day['s_' ~ f] %}
                     <td><div class="d-flex align-items-center gap-1">
                         {# كل خانة لوحدها: اللي متعلّم عليها بس هي اللي بتتحفظ #}
                         <input type="checkbox" class="form-check-input rc-cell flex-shrink-0" name="pick" value="{{ f }}_{{ day.date }}"
-                               title="سوّي {{ label }} اليوم ده" {{ 'data-missing=1' if not actual and not day.is_weekend }}>
+                               title="سوِّ {{ label }} هذا اليوم" {{ 'data-missing=1' if not actual and not day.is_weekend }}>
                         {% if actual %}
                             <span class="rc-mono small rc-shown">{{ actual }}</span>
                             {% if day['adj_' ~ f] %}<span class="badge bg-info text-dark rc-adj rc-shown" title="تسوية سابقة">تسوية</span>{% endif %}
@@ -173,9 +173,9 @@
                 <input name="book_no" class="form-control rc-mono" required placeholder="مطلوب">
             </div>
             <button class="btn btn-success"><i class="fas fa-save me-1"></i>حفظ الخانات المحددة</button>
-            <small class="text-muted">بيتحفظ بس الخانة اللي عليها علامة (دخول أو تواجد أو خروج) — الباقي في اليوم مابيتلمسش.
-                علامة اليوم بتعلّم الخانات الناقصة فيه، وتقدر تشيل منها. الحفظ بيستبدل اللي في نفس النافذة (والقديم متسجّل في السجل).
-                <b>خانة متعلّم عليها وفاضية = بصمتها بتتشال عندنا وبتتمسح من أوراكل.</b></small>
+            <small class="text-muted">تُحفظ الخانة المعلَّمة فقط (دخول أو تواجد أو خروج) — لا يتغيّر باقي اليوم.
+                علامة اليوم تعلّم الخانات الناقصة فيه، ويمكنك إلغاء بعضها. الحفظ يستبدل ما في نفس النافذة (ويُسجَّل القديم في السجل).
+                <b>خانة معلَّمة وفارغة = تُزال بصمتها من النظام وتُحذف من أوراكل.</b></small>
         </div>
     </div>
 </form>
@@ -200,22 +200,22 @@
         {% endif %}
     </div>
     {% if not oracle.ok %}
-    <div class="card-body text-danger small"><i class="fas fa-plug me-1"></i>ماقدرناش نقرا من أوراكل: <span dir="ltr">{{ oracle.error }}</span></div>
+    <div class="card-body text-danger small"><i class="fas fa-plug me-1"></i>تعذّرت القراءة من أوراكل: <span dir="ltr">{{ oracle.error }}</span></div>
     {% elif not oracle.rows %}
-    <div class="card-body text-muted small">مفيش بصمات للموظف ده في أوراكل في الشهر ده.</div>
+    <div class="card-body text-muted small">لا توجد بصمات لهذا الموظف في أوراكل في هذا الشهر.</div>
     {% else %}
     <div class="table-responsive" style="max-height:360px">
         <table class="table table-sm mb-0 small align-middle">
-            <thead class="table-light"><tr><th>الوقت في أوراكل</th><th>CHECKTYPE</th><th>عندنا</th><th></th></tr></thead>
+            <thead class="table-light"><tr><th>الوقت في أوراكل</th><th>CHECKTYPE</th><th>في النظام</th><th></th></tr></thead>
             <tbody>
             {% for r in oracle.rows %}
             <tr>
                 <td class="rc-mono" dir="ltr" style="text-align:start">{{ r.time }}</td>
                 <td class="rc-mono">{{ r.type }}</td>
-                <td>{% if r.local %}<span class="badge bg-success">موجودة</span>{% else %}<span class="badge bg-warning text-dark">في أوراكل بس</span>{% endif %}</td>
+                <td>{% if r.local %}<span class="badge bg-success">موجودة</span>{% else %}<span class="badge bg-warning text-dark">في أوراكل فقط</span>{% endif %}</td>
                 <td class="text-end">
                     <button class="btn btn-sm btn-outline-danger rc-odel" name="check_time" value="{{ r.time }}">
-                        <i class="fas fa-trash-alt me-1"></i>امسح من أوراكل
+                        <i class="fas fa-trash-alt me-1"></i>احذف من أوراكل
                     </button>
                 </td>
             </tr>
@@ -225,15 +225,15 @@
     </div>
     <div class="card-footer bg-white small">
         <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
-            <span class="fw-bold">امسح يوم كامل:</span>
+            <span class="fw-bold">احذف يومًا كاملًا:</span>
             <input type="date" name="day" class="form-control form-control-sm" style="max-width:170px"
                    min="{{ '%04d-%02d-01'|format(year, month) }}">
             <button class="btn btn-sm btn-danger rc-odel" name="action" value="oracle_delete_day">
-                <i class="fas fa-calendar-times me-1"></i>امسح كل بصمات اليوم ده من أوراكل
+                <i class="fas fa-calendar-times me-1"></i>احذف كل بصمات هذا اليوم من أوراكل
             </button>
         </div>
-        <div class="text-muted">المسح من جدول أوراكل بس — الحضور عندنا زي ما هو، وكل بصمة اتمسحت متسجّلة في سجل التسويات برقم الكتاب.
-        البصمة اللي اتمسحت بكتاب مابترجعش تاني من «فحص أوراكل» ولا «ارفع الناقص».</div>
+        <div class="text-muted">الحذف من جدول أوراكل فقط — يبقى الحضور في النظام كما هو، وكل بصمة محذوفة مسجّلة في سجل التسويات برقم الكتاب.
+        البصمة المحذوفة بكتاب لا تعود مرة أخرى من «فحص أوراكل» ولا «ارفع الناقص».</div>
     </div>
     {% endif %}
 </form>
@@ -246,16 +246,16 @@
             <div class="card-header bg-white"><i class="fas fa-history me-1"></i>سجل التسويات {{ '— ' ~ user_id if user_id }}</div>
             <div class="table-responsive" style="max-height:320px">
                 <table class="table table-sm mb-0 small">
-                    <thead class="table-light"><tr><th>إمتى</th><th>مين</th><th>الموظف</th><th>اليوم</th><th>النافذة</th><th>القديم</th><th>الجديد</th><th>الكتاب</th></tr></thead>
+                    <thead class="table-light"><tr><th>متى</th><th>من</th><th>الموظف</th><th>اليوم</th><th>النافذة</th><th>القديم</th><th>الجديد</th><th>الكتاب</th></tr></thead>
                     <tbody>
                     {% for h in history %}
                     <tr><td class="rc-mono">{{ h['created_at'] }}</td><td>{{ h['username'] or '—' }}</td>
                         <td>{{ h['employee_number'] }} — {{ h['name'] }}</td><td class="rc-mono">{{ h['day'] }}</td>
-                        <td>{{ {'in':'دخول','pres':'تواجد','out':'خروج','oracle_del':'مسح من أوراكل'}.get(h['field'], h['field']) }}</td>
+                        <td>{{ {'in':'دخول','pres':'تواجد','out':'خروج','oracle_del':'حذف من أوراكل'}.get(h['field'], h['field']) }}</td>
                         <td class="rc-mono">{{ (h['old_times'] or '[]')|replace('[','')|replace(']','')|replace('"','') or '—' }}</td>
                         <td class="rc-mono">{{ h['new_time'][11:] }}</td><td class="rc-mono">{{ h['book_no'] }}</td></tr>
                     {% else %}
-                    <tr><td colspan="8" class="text-center text-muted">مفيش تسويات لسه</td></tr>
+                    <tr><td colspan="8" class="text-center text-muted">لا توجد تسويات بعد</td></tr>
                     {% endfor %}
                     </tbody>
                 </table>
@@ -264,7 +264,7 @@
     </div>
     <div class="col-lg-4">
         <form method="post" class="card shadow-sm">
-            <div class="card-header bg-white"><i class="fas fa-key me-1"></i>تغيير باسورد الصفحة</div>
+            <div class="card-header bg-white"><i class="fas fa-key me-1"></i>تغيير كلمة مرور الصفحة</div>
             <div class="card-body">
                 <input type="hidden" name="action" value="password">
                 <input type="password" name="old_password" class="form-control form-control-sm mb-2" placeholder="الحالي" required>
@@ -322,13 +322,13 @@ if (all) all.addEventListener('change', function () {
 document.querySelectorAll('.rc-odel').forEach(function (b) {
     b.addEventListener('click', function (e) {
         var form = document.getElementById('rcOracle');
-        if (!form.book_no.value.trim()) { e.preventDefault(); alert('اكتب رقم الكتاب المعتمد الأول.'); form.book_no.focus(); return; }
+        if (!form.book_no.value.trim()) { e.preventDefault(); alert('أدخل رقم الكتاب المعتمد أولًا.'); form.book_no.focus(); return; }
         var msg;
         if (b.value === 'oracle_delete_day') {
-            if (!form.day.value) { e.preventDefault(); alert('اختار اليوم الأول.'); form.day.focus(); return; }
-            msg = 'تمسح كل بصمات يوم ' + form.day.value + ' من أوراكل؟ (الحضور عندنا مش هيتلمس)';
+            if (!form.day.value) { e.preventDefault(); alert('اختر اليوم أولًا.'); form.day.focus(); return; }
+            msg = 'هل تريد حذف كل بصمات يوم ' + form.day.value + ' من أوراكل؟ (لن يتغيّر الحضور في النظام)';
         } else {
-            msg = 'تمسح بصمة ' + b.value + ' من أوراكل؟ (الحضور عندنا مش هيتلمس)';
+            msg = 'هل تريد حذف بصمة ' + b.value + ' من أوراكل؟ (لن يتغيّر الحضور في النظام)';
         }
         if (!confirm(msg)) e.preventDefault();
     });
@@ -340,9 +340,9 @@ if (f) f.addEventListener('submit', function (e) {
     var empty = Array.prototype.filter.call(document.querySelectorAll('.rc-cell:checked'), function (c) {
         var i = c.closest('td').querySelector('.rc-time'); return i && !i.value.trim();
     }).length;
-    var msg = n + ' خانة هتتسوّى بكتاب رقم ' + f.book_no.value + '.';
-    if (empty) msg += '\n' + empty + ' خانة فاضية: بصمتها هتتشال عندنا وتتمسح من أوراكل.';
-    if (!confirm(msg + ' تكمل؟')) e.preventDefault();
+    var msg = n + ' خانة ستُسوّى بكتاب رقم ' + f.book_no.value + '.';
+    if (empty) msg += '\n' + empty + ' خانة فارغة: ستُزال بصمتها من النظام وتُحذف من أوراكل.';
+    if (!confirm(msg + ' هل تريد المتابعة؟')) e.preventDefault();
 });
 </script>
 {% endblock %}

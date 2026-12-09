@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>تقرير مين يبصم فين — {{ now[:10] }}</title>
+<title>تقرير من يبصم وأين — {{ now[:10] }}</title>
 <style>
     @page { size: A4 portrait; margin: 10mm; }
     body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; font-size: 10px; color: #000; margin: 0; }
@@ -38,19 +38,19 @@
 
 <div class="noprint" style="margin-bottom:10px">
     <button class="btn" onclick="window.print()">🖨 طباعة / حفظ PDF</button>
-    <span style="font-size:11px;color:#555;margin-inline-start:8px">لحفظه PDF: اختار «Save as PDF» أو «Microsoft Print to PDF» في نافذة الطباعة.</span>
+    <span style="font-size:11px;color:#555;margin-inline-start:8px">لحفظه PDF: اختر «Save as PDF» أو «Microsoft Print to PDF» في نافذة الطباعة.</span>
 </div>
 
 {% if header %}<div class="doc-header">{{ header }}</div>{% endif %}
 
-<h1>تقرير مين يبصم فين</h1>
+<h1>تقرير من يبصم وأين</h1>
 <div class="sub">بتاريخ {{ now }}{% if filt %} · {{ filt }}{% endif %}</div>
 
 <div class="stats">
-    <div>الموظفين في التقرير<b>{{ count }}</b></div>
-    <div>بيبصموا على كل الأجهزة<b>{{ count - limited }}</b></div>
+    <div>الموظفون في التقرير<b>{{ count }}</b></div>
+    <div>يبصمون على كل الأجهزة<b>{{ count - limited }}</b></div>
     <div>محدّد لهم أجهزة<b>{{ limited }}</b></div>
-    <div>مش هيعرفوا يبصموا<b>{{ stuck_n }}</b></div>
+    <div>لن يتمكنوا من البصم<b>{{ stuck_n }}</b></div>
 </div>
 
 <table>
@@ -78,8 +78,8 @@
             <td>{{ r.department }}</td>
             <td>{% if r.all %}<span class="all">كل الأجهزة</span>{% else %}{{ r.allowed|join('، ') }}
                 {% if r.since %}<div class="warn" style="color:#666">من {{ r.since }}</div>{% endif %}{% endif %}
-                {% if r.stuck %}<div class="warn">⚠ مالوش بصمة تنفع على ولا جهاز من دول</div>
-                {% elif r.no_bio %}<div class="warn">مالوش بصمة تنفع على: {{ r.no_bio|join('، ') }}</div>{% endif %}</td>
+                {% if r.stuck %}<div class="warn">⚠ ليس له بصمة صالحة على أي من هذه الأجهزة</div>
+                {% elif r.no_bio %}<div class="warn">ليس له بصمة صالحة على: {{ r.no_bio|join('، ') }}</div>{% endif %}</td>
             <td class="deny">{{ r.denied|join('، ') if r.denied else '—' }}</td>
         </tr>
         {% endfor %}
@@ -87,12 +87,12 @@
     </table>
 </div>
 {% else %}
-<p style="text-align:center;color:#777">مفيش موظفين بالفلتر ده.</p>
+<p style="text-align:center;color:#777">لا يوجد موظفون بهذا الفلتر.</p>
 {% endfor %}
 
 <div class="legend">
-    «متوقف على»: الجهاز بيرفض بصمته (أجهزة IP بتعطّله، وأجهزة ADMS بتمسحه وبصماته محفوظة)، ولو بصمة وصلت منه مابتتحسبش في الحضور.
-    الصف الأصفر: موظف محدّد له أجهزة مفيش ولا واحد فيها بصمته تنفع عليه — لازم يبصم على واحد منها مرة.
+    «متوقف على»: الجهاز يرفض بصمته (أجهزة IP تعطّله، وأجهزة ADMS تحذفه مع حفظ بصماته)، وإذا وصلت منه بصمة فلا تُحتسب في الحضور.
+    الصف الأصفر: موظف حُدّدت له أجهزة لا تصلح بصمته على أيٍّ منها — يجب أن يبصم على أحدها مرة.
 </div>
 
 <div class="sign">

@@ -94,7 +94,7 @@ def slips_saved(conn, month, year, employee_id=None):
     return out
 
 
-REASONS = {'net_floor': 'الصافي ماكفاش', 'penalty_cap': 'سقف الجزاءات (م 38)', 'loan_cap': 'حد خصم السلف (م 59)',
+REASONS = {'net_floor': 'الصافي غير كافٍ', 'penalty_cap': 'سقف الجزاءات (م 38)', 'loan_cap': 'حد خصم السلف (م 59)',
            'debt_cap': 'حد خصم الديون (م 59)'}
 
 

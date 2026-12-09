@@ -4,8 +4,8 @@
 <div class="container-fluid">
     <div class="pt-3 pb-2 mb-3 border-bottom">
         <h1 class="h2"><i class="fas fa-gavel me-2"></i>صندوق حصيلة الجزاءات</h1>
-        <div class="report-desc">الجزاءات التأديبية اللي اتخصمت في كشوف معتمدة (المادة 40) — حساب منفصل، مش إيراد للشركة.
-            خصم الغياب وأجر الوقت اللي ماتشتغلش والصرف الزائد مش جزاءات ومش هنا. فتح الشهر بيعكس قيوده.</div>
+        <div class="report-desc">الجزاءات التأديبية التي خُصمت في كشوف معتمدة (المادة 40) — حساب منفصل، وليست إيرادًا للشركة.
+            خصم الغياب وأجر الوقت غير المعمول والصرف الزائد ليست جزاءات ولا تظهر هنا. إعادة فتح الشهر تعكس قيوده.</div>
     </div>
     <div class="alert alert-light border">رصيد الصندوق: <b class="num">{{ '%.3f'|format(balance) }}</b> د.ك</div>
     <table class="table table-sm" data-no-grid>
@@ -15,9 +15,9 @@
         <tr class="{{ 'text-muted' if r.status == 'reversed' }}">
             <td>{{ r.month }}/{{ r.year }}</td><td>{{ r.employee }}</td><td>{{ r.name }}</td><td>{{ r.reason or '' }}</td>
             <td class="num">{{ '%.3f'|format(r.amount) }}</td>
-            <td>{{ 'متسجل' if r.status == 'recorded' else 'اتعكس: ' ~ (r.reverse_reason or '') }}</td>
+            <td>{{ 'مسجّل' if r.status == 'recorded' else 'معكوس: ' ~ (r.reverse_reason or '') }}</td>
         </tr>
-        {% else %}<tr><td colspan="6" class="text-muted">مفيش جزاءات متسجلة لسه.</td></tr>{% endfor %}
+        {% else %}<tr><td colspan="6" class="text-muted">لا توجد جزاءات مسجّلة بعد.</td></tr>{% endfor %}
         </tbody>
     </table>
 </div>

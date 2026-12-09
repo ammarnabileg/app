@@ -53,7 +53,7 @@ def test_approval_applies_only_to_the_version_the_owner_saw(env):
     run = _run(conn)
     ok, msg = rc.approve_payroll(conn, {'month': 9, 'year': 2026, 'run_id': 7,
                                         'signature': '7|2026-09-30 09:59:00|1', 'by': 'هاني'})
-    assert not ok and 'اتعدّل' in msg
+    assert not ok and 'عُدّل الكشف' in msg
     assert conn.execute('SELECT status FROM payroll_runs WHERE id = 7').fetchone()[0] == 'saved'
 
     ok, msg = rc.approve_payroll(conn, {'month': 9, 'year': 2026, 'run_id': 7,
@@ -277,7 +277,7 @@ def test_prepare_keeps_hours_already_attested_at_the_office(env):
     assert ok, msg
     r = conn.execute('SELECT notes, approved_by FROM payroll_hours_approvals WHERE employee_id = 1 AND month = 9').fetchone()
     assert r['notes'] == 'راجعها المحاسب' and r['approved_by'] == 5
-    assert '1 موظّف ساعاتهم كانت متثبّتة' in msg
+    assert '1 موظّف كانت ساعاتهم مثبّتة' in msg
 
 
 def test_prepare_again_refreshes_the_draft_so_an_old_approval_is_refused(env):
@@ -323,7 +323,7 @@ def test_prepare_command_syncs_devices_first_then_reports(env, monkeypatch):
             break
         time.sleep(0.05)
     assert order[0] == ('sync', 'portal') and order[1] == ('prepare',)
-    assert r['ok'] == 1 and 'اتجهّز' in r['message']
+    assert r['ok'] == 1 and 'تم تجهيز' in r['message']
 
 
 # ------------------------------------------------------------ مَن يسأل البوّابة (عطبُ ٢.٢٩/٢.٣٠)
@@ -453,7 +453,7 @@ def test_a_crashing_command_still_ends_with_a_result(env, monkeypatch):
     monkeypatch.setattr(rc, '_prepare', boom)
     rc.execute(conn, {'id': 'p8', 'type': 'prepare_payroll', 'payload': {'month': 9, 'year': 2026}})
     r = _wait_done(conn, 'p8')
-    assert r['done_at'] and r['ok'] == 0 and 'اطلبه تاني' in r['message']
+    assert r['done_at'] and r['ok'] == 0 and 'اطلبه مرة أخرى' in r['message']
     assert 'p8' not in rc._RUNNING
 
 
@@ -499,7 +499,7 @@ def test_employees_someone_already_edited_are_named_not_changed(env):
     db, das, rc, conn = env
     _device_employee(conn, 1, '21', dept='المبيعات', salary=300)   # عدّله المسؤول — قد يكون تاريخُه صحيحًا
     ok, msg = rc.prepare_payroll(conn, {'month': 9, 'year': 2026})
-    assert not ok and 'مفيش موظّفين في فترة 9/2026' in msg
+    assert not ok and 'لا يوجد موظفون في فترة 9/2026' in msg
     assert 'ج21 (21)' in msg and 'صحّح تاريخ التعيين' in msg
     assert conn.execute('SELECT hire_date FROM employees WHERE id = 1').fetchone()[0] == '2026-10-01'
     assert conn.execute('SELECT COUNT(*) FROM payroll_runs').fetchone()[0] == 0, 'لا كشفَ فارغ'

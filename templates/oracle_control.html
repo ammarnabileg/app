@@ -87,24 +87,24 @@
                                 <input type="date" class="form-control form-control-sm" id="sync_since">
                             </div>
                             <div class="col-sm-4">
-                                <label class="form-label small mb-1" for="sync_until">لحد (اختياري)</label>
+                                <label class="form-label small mb-1" for="sync_until">حتى (اختياري)</label>
                                 <input type="date" class="form-control form-control-sm" id="sync_until">
                             </div>
                             <div class="col-sm-4">
                                 <button type="button" class="btn btn-sm btn-success w-100" onclick="syncRange()">
-                                    <i class="fas fa-paper-plane me-1"></i>ابعت
+                                    <i class="fas fa-paper-plane me-1"></i>إرسال
                                 </button>
                             </div>
                         </div>
                         <div class="form-check mt-2">
                             <input class="form-check-input" type="checkbox" id="sync_resend">
                             <label class="form-check-label small" for="sync_resend">
-                                ابعت تاني حتى اللي اتبعت قبل كده (لجدول جديد، أو لو اتمسح حاجة من أوراكل)
+                                أعد الإرسال حتى لما أُرسل سابقًا (لجدول جديد، أو إذا حُذف شيء من أوراكل)
                             </label>
                         </div>
                         <div class="form-text">
-                            من غير الاختيار ده: بيبعت اللي ماتبعتش بس. ومعاه أو من غيره <strong>مفيش تكرار</strong>:
-                            قبل كل بصمة بيتأكد إنها (نفس الموظف ونفس الوقت) مش موجودة في جدول أوراكل.
+                            دون هذا الخيار: يُرسل ما لم يُرسل فقط. ومعه أو دونه <strong>لا يحدث تكرار</strong>:
+                            قبل كل بصمة يتحقق النظام من أنها (الموظف نفسه والوقت نفسه) غير موجودة في جدول أوراكل.
                         </div>
                     </div>
                     {% endif %}
@@ -176,11 +176,11 @@
     </div>
 
     <div class="alert {{ 'alert-danger' if stats.last_error else ('alert-success' if stats.last_ok_at else 'alert-secondary') }} small">
-        <i class="fas fa-sync me-1"></i>المزامنة <b>أول بأول</b>: أي بصمة جهاز بتدخل الحضور بتتبعت لأوراكل في ثواني (كل {{ stats.interval_seconds }} ثواني بالكتير).
+        <i class="fas fa-sync me-1"></i>المزامنة <b>فورية</b>: أي بصمة جهاز تدخل الحضور تُرسل إلى أوراكل خلال ثوانٍ (كل {{ stats.interval_seconds }} ثوانٍ على الأكثر).
         {% if stats.last_ok_at %}<div>آخر مزامنة نجحت: <span dir="ltr">{{ stats.last_ok_at }}</span></div>{% endif %}
         {% if stats.last_error %}<div>آخر خطأ (<span dir="ltr">{{ stats.last_error_at }}</span>): <span dir="ltr">{{ stats.last_error }}</span>
-            — البصمات بتفضل في الطابور وبتتبعت لما أوراكل يرجع.</div>{% endif %}
-        {% if stats.retrying %}<div>{{ stats.retrying }} حركة بتتعاد محاولتها.</div>{% endif %}
+            — تبقى البصمات في الطابور وتُرسل عند عودة أوراكل.</div>{% endif %}
+        {% if stats.retrying %}<div>{{ stats.retrying }} حركة تُعاد محاولة إرسالها.</div>{% endif %}
     </div>
 
     <div class="row g-3">
@@ -223,11 +223,11 @@
         const until = document.getElementById('sync_until').value;
         const resend = document.getElementById('sync_resend').checked;
         if (resend && !since) {
-            showAlert('اختار تاريخ البداية الأول', 'danger');
+            showAlert('اختر تاريخ البداية أولًا', 'danger');
             return;
         }
-        if (resend && !confirm('هيتبعت تاني كل البصمات' + (since ? ' من ' + since : '') + (until ? ' لحد ' + until : '')
-                               + '. اللي موجود في أوراكل هيتعدّى ومش هيتكرر. نكمل؟')) {
+        if (resend && !confirm('ستُعاد إرسال كل البصمات' + (since ? ' من ' + since : '') + (until ? ' حتى ' + until : '')
+                               + '. البصمات الموجودة في أوراكل ستُتخطّى ولن تتكرر. هل تريد المتابعة؟')) {
             return;
         }
         fetch("{{ url_for('attendance.sync_missing_to_oracle') }}", {

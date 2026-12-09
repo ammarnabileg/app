@@ -8,10 +8,10 @@
         <i class="fas fa-lock text-secondary" style="font-size: 4rem;"></i>
     </div>
     {% if feature == 'full_edition' %}
-    <h1 class="h3 fw-bold mb-3">الشاشة دي مش في النسخة المجانية</h1>
-    <p class="lead text-muted mb-2">النسخة المجانية فيها الأجهزة والبصمات وسجل الحركات وتصديره، لحد 25 موظف.</p>
-    <p class="text-muted mb-4">النسخة الكاملة بتفتح التقارير، والرواتب، والإجازات، و«مين يبصم فين»، وأوراكل، والبوابة، وكل الباقي —
-        على نفس بياناتك من غير ما تدخّل حاجة تاني.</p>
+    <h1 class="h3 fw-bold mb-3">هذه الشاشة غير متاحة في النسخة المجانية</h1>
+    <p class="lead text-muted mb-2">تتضمن النسخة المجانية الأجهزة والبصمات وسجل الحركات وتصديره، حتى 25 موظفًا.</p>
+    <p class="text-muted mb-4">النسخة الكاملة تتيح التقارير، والرواتب، والإجازات، و«من يبصم وأين»، وأوراكل، والبوابة، وكل الباقي —
+        على بياناتك نفسها دون إعادة إدخال أي شيء.</p>
     {% else %}
     <h1 class="h3 fw-bold mb-3">{{ _('x.feature_not_in_plan', feature=feature_label) }}</h1>
     <p class="lead text-muted mb-4">{{ _('x.feature_not_in_plan_details') }}</p>

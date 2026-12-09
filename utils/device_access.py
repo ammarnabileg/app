@@ -1080,7 +1080,7 @@ def push_direct(conn, device, employees, templates='all'):
                     # لكلّ إصبع نسختُه بإصدار هذا الجهاز (utils/biometric_templates).
                     from utils import biometric_templates as bio
                     if templates == 'missing' and old is not None:
-                        details.append({'user': emp['name'], 'status': 'success', 'message': 'اتحدّثت بياناته'})
+                        details.append({'user': emp['name'], 'status': 'success', 'message': 'حُدّثت بياناته'})
                         continue
                     rows, skipped = bio.pick(conn, pin, {1: bio.norm_ver(fp_ver)} if fp_ver else {}, types={1})
                     any_saved = conn.execute("SELECT 1 FROM fingerprint_templates WHERE pin = ? "
@@ -1109,8 +1109,8 @@ def push_direct(conn, device, employees, templates='all'):
                         msg += ' بدون بصمات — لا بصمات محفوظة له (اسحبها من جهازه أولًا)'
                     if skipped:
                         status = 'warning'
-                        msg += (f' — {skipped} صباع محفوظ بإصدار غير إصدار الجهاز ({fp_ver or "؟"})'
-                                f'، يبصم عليه مرة واحدة وتسحبها منه')
+                        msg += (f' — {skipped} إصبع محفوظ بإصدار يختلف عن إصدار الجهاز ({fp_ver or "؟"})'
+                                f'، ليبصم عليه مرة واحدة ثم اسحبها منه')
                     details.append({'user': emp['name'], 'status': status, 'message': msg})
                 except Exception as e:              # noqa: BLE001
                     details.append({'user': emp['name'], 'status': 'error',

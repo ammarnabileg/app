@@ -6,12 +6,12 @@
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
     <div>
         <h1 class="h2"><i class="fas fa-history me-2"></i>تصحيح وقت البصمات</h1>
-        <div class="report-desc">لو ساعة جهاز كانت غلط (متقدّمة ساعة، أو يوم بعد ما الكهربا فصلت)، كل البصمات اللي سجّلها في الفترة دي بتتزاح بالمدة اللي تختارها.
-            بتتصلّح بصمات الأجهزة بس، مش اللي اتدخّلت باليد. الشهور اللي كشف رواتبها اتقفل مابتتلمسش. وكل تصحيح ينفع يترجع.</div>
+        <div class="report-desc">إذا كانت ساعة الجهاز خاطئة (متقدّمة ساعة، أو يومًا بعد انقطاع الكهرباء)، تُزاح كل البصمات التي سجّلها في هذه الفترة بالمدة التي تختارها.
+            تُصحَّح بصمات الأجهزة فقط، لا البصمات المُدخلة يدويًا. الشهور التي أُقفل كشف رواتبها لا تتأثر. ويمكن التراجع عن أي تصحيح.</div>
     </div>
     <div class="btn-toolbar mb-2 mb-md-0">
         <a href="{{ url_for('attendance.devices') }}" class="btn btn-outline-secondary">
-            <i class="fas fa-arrow-left me-2"></i>رجوع للأجهزة
+            <i class="fas fa-arrow-left me-2"></i>العودة إلى الأجهزة
         </a>
     </div>
 </div>
@@ -19,7 +19,7 @@
 <div class="card shadow-sm mb-3">
     <div class="card-body">
         <div class="mb-3">
-            <label class="form-label fw-bold">الأجهزة اللي ساعتها كانت غلط</label>
+            <label class="form-label fw-bold">الأجهزة التي كانت ساعتها خاطئة</label>
             <div>
                 {% for d in devices %}
                 <label class="form-check form-check-inline">
@@ -31,32 +31,32 @@
         </div>
         <div class="row g-2 align-items-end">
             <div class="col-md-3">
-                <label class="form-label small">من (وقت البصمة زي ما هو متسجّل)</label>
+                <label class="form-label small">من (وقت البصمة كما هو مسجّل)</label>
                 <input type="datetime-local" id="d-from" class="form-control form-control-sm" step="1">
             </div>
             <div class="col-md-3">
-                <label class="form-label small">لحد</label>
+                <label class="form-label small">إلى</label>
                 <input type="datetime-local" id="d-to" class="form-control form-control-sm" step="1">
             </div>
             <div class="col-md-4">
                 <label class="form-label small">الإزاحة</label>
                 <div class="input-group input-group-sm">
                     <select id="dir" class="form-select" style="max-width:96px">
-                        <option value="-1" selected>رجّع</option>
-                        <option value="1">قدّم</option>
+                        <option value="-1" selected>أرجِع</option>
+                        <option value="1">قدِّم</option>
                     </select>
                     <input type="number" id="days" class="form-control" value="0" min="0" max="366" step="1" title="أيام">
                     <span class="input-group-text">يوم</span>
                     <input type="number" id="hours" class="form-control" value="1" min="0" max="23" step="1" title="ساعات">
                     <span class="input-group-text">س</span>
-                    <input type="number" id="mins" class="form-control" value="0" min="0" max="59" step="1" title="دقايق">
+                    <input type="number" id="mins" class="form-control" value="0" min="0" max="59" step="1" title="دقائق">
                     <span class="input-group-text">د</span>
                 </div>
-                <div class="form-text">مثلًا: الجهاز سجّل بصمات الخميس على إنها الجمعة ← «رجّع» 1 يوم.</div>
+                <div class="form-text">مثلًا: سجّل الجهاز بصمات الخميس على أنها الجمعة ← «أرجِع» يومًا واحدًا.</div>
             </div>
             <div class="col-md-2 d-flex gap-2">
                 <button class="btn btn-outline-primary btn-sm" onclick="run('preview')"><i class="fas fa-eye me-1"></i>معاينة</button>
-                <button class="btn btn-danger btn-sm" id="apply-btn" onclick="run('apply')" disabled><i class="fas fa-check me-1"></i>صلّح</button>
+                <button class="btn btn-danger btn-sm" id="apply-btn" onclick="run('apply')" disabled><i class="fas fa-check me-1"></i>صحّح</button>
             </div>
         </div>
         <div id="result" class="mt-3"></div>
@@ -64,10 +64,10 @@
 </div>
 
 <div class="card shadow-sm">
-    <div class="card-header bg-white"><i class="fas fa-list me-2"></i>التصحيحات اللي اتعملت</div>
+    <div class="card-header bg-white"><i class="fas fa-list me-2"></i>التصحيحات المُنفَّذة</div>
     <div class="table-responsive">
         <table class="table table-sm mb-0 align-middle">
-            <thead class="table-light"><tr><th>#</th><th>الأجهزة</th><th>الفترة</th><th>الإزاحة</th><th>البصمات</th><th>اتعمل</th><th></th></tr></thead>
+            <thead class="table-light"><tr><th>#</th><th>الأجهزة</th><th>الفترة</th><th>الإزاحة</th><th>البصمات</th><th>تاريخ التنفيذ</th><th></th></tr></thead>
             <tbody>
             {% for b in batches %}
             <tr class="{{ 'text-muted' if b['undone_at'] else '' }}">
@@ -75,15 +75,15 @@
                 <td>{{ b['device_names'] }}</td>
                 <td dir="ltr" class="small">{{ b['date_from'] }} → {{ b['date_to'] }}</td>
                 {% set m = b['minutes']|int %}{% set a = m|abs %}
-                <td>{{ 'رجّع' if m < 0 else 'قدّم' }}
+                <td>{{ 'أرجِع' if m < 0 else 'قدِّم' }}
                     {% if a // 1440 %}{{ a // 1440 }} يوم {% endif %}{% if (a % 1440) // 60 %}{{ (a % 1440) // 60 }} ساعة {% endif %}{% if a % 60 %}{{ a % 60 }} دقيقة{% endif %}</td>
                 <td>{{ b['moved'] }}</td>
                 <td dir="ltr" class="small">{{ b['created_at'] }}</td>
-                <td>{% if b['undone_at'] %}<span class="badge bg-secondary">اترجع {{ b['undone_at'] }}</span>
-                    {% else %}<button class="btn btn-sm btn-outline-secondary" onclick="undo({{ b['id'] }})">ترجيع</button>{% endif %}</td>
+                <td>{% if b['undone_at'] %}<span class="badge bg-secondary">تم التراجع {{ b['undone_at'] }}</span>
+                    {% else %}<button class="btn btn-sm btn-outline-secondary" onclick="undo({{ b['id'] }})">تراجع</button>{% endif %}</td>
             </tr>
             {% else %}
-            <tr><td colspan="7" class="text-center text-muted">لسه مفيش</td></tr>
+            <tr><td colspan="7" class="text-center text-muted">لا يوجد بعد</td></tr>
             {% endfor %}
             </tbody>
         </table>
@@ -120,25 +120,25 @@ function esc(s) { const d = document.createElement('div'); d.textContent = s; re
 async function run(action) {
     const p = params();
     if (action === 'apply') {
-        if (JSON.stringify(p) !== lastKey) return alert('اعمل معاينة الأول');
-        if (!confirm('هتتصلّح البصمات دي. تكمل؟ (ينفع ترجّعها بعدين)')) return;
+        if (JSON.stringify(p) !== lastKey) return alert('اعرض المعاينة أولًا');
+        if (!confirm('ستُصحَّح هذه البصمات. هل تريد المتابعة؟ (يمكنك التراجع لاحقًا)')) return;
     }
     const j = await post({action, ...p});
     const box = document.getElementById('result');
-    if (!j.success) { box.innerHTML = `<div class="alert alert-danger">${esc(j.message || 'حصل خطأ')}</div>`; return; }
+    if (!j.success) { box.innerHTML = `<div class="alert alert-danger">${esc(j.message || 'حدث خطأ')}</div>`; return; }
     if (action === 'apply') {
-        alert(`اتصلّح ${j.moved} بصمة`);
+        alert(`تم تصحيح ${j.moved} بصمة`);
         location.reload();
         return;
     }
     lastKey = JSON.stringify(p);
     let html = `<div class="alert ${j.count ? 'alert-info' : 'alert-warning'} mb-2">
-        هتتصلّح <b>${j.count}</b> بصمة لـ <b>${j.employees}</b> موظف.`;
-    if (j.locked) html += `<br>${j.locked} بصمة في شهر كشفه مقفول — مش هتتلمس.`;
-    if (j.duplicates) html += `<br>${j.duplicates} بصمة وقتها الجديد موجود أصلًا لنفس الموظف — هتتساب.`;
+        ستُصحَّح <b>${j.count}</b> بصمة لـ <b>${j.employees}</b> موظف.`;
+    if (j.locked) html += `<br>${j.locked} بصمة في شهر كشفه مقفل — لن تتغيّر.`;
+    if (j.duplicates) html += `<br>${j.duplicates} بصمة وقتها الجديد موجود أصلًا لنفس الموظف — ستُترك.`;
     html += '</div>';
     if (j.sample.length) {
-        html += '<table class="table table-sm small"><thead><tr><th>الموظف</th><th>متسجّلة</th><th>هتبقى</th></tr></thead><tbody>';
+        html += '<table class="table table-sm small"><thead><tr><th>الموظف</th><th>المسجّل</th><th>سيصبح</th></tr></thead><tbody>';
         j.sample.forEach(s => { html += `<tr><td>${esc(s.employee)}</td><td dir="ltr">${s.old}</td><td dir="ltr" class="text-success">${s.new}</td></tr>`; });
         html += '</tbody></table>';
     }
@@ -146,9 +146,9 @@ async function run(action) {
     document.getElementById('apply-btn').disabled = !j.count;
 }
 async function undo(id) {
-    if (!confirm('ترجّع التصحيح ده؟')) return;
+    if (!confirm('هل تريد التراجع عن هذا التصحيح؟')) return;
     const j = await post({action: 'undo', batch: id});
-    alert(`اترجعت ${j.restored} بصمة`);
+    alert(`تمت استعادة ${j.restored} بصمة`);
     location.reload();
 }
 </script>

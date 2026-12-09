@@ -41,20 +41,20 @@
         </div>
     </nav>
     <div class="stg-main">
-    <div class="stg-empty" id="stgEmpty" hidden>مفيش إعداد بالاسم ده. جرّب كلمة تانية.</div>
+    <div class="stg-empty" id="stgEmpty" hidden>لا يوجد إعداد بهذا الاسم. جرّب كلمة أخرى.</div>
     <div data-sec="payroll" class="card stg-moved">
         <div class="card-body">
-            <h2 class="h5"><i class="fas fa-sliders-h me-2"></i>إعدادات الرواتب والجزاءات اتنقلت لصفحة واحدة</h2>
+            <h2 class="h5"><i class="fas fa-sliders-h me-2"></i>نُقلت إعدادات الرواتب والجزاءات إلى صفحة واحدة</h2>
             <p class="mb-2">الأجر اليومي، والإضافي، والتأخير والانصراف، والبصمة الناقصة والتواجد، والسلف، والتأمينات، والربط المحاسبي —
-                كلها دلوقتي في <b>سياسات الحضور والرواتب</b>، وكل تغيير ليه تاريخ سريان، وممكن يكون للشركة كلها أو لفرع أو موظف أو نوع إجازة.</p>
+                أصبحت كلها الآن في <b>سياسات الحضور والرواتب</b>، ولكل تغيير تاريخ سريان، ويمكن أن يكون للشركة كلها أو لفرع أو موظف أو نوع إجازة.</p>
             <a class="btn btn-success" href="{{ url_for('payroll.policies_page') }}"><i class="fas fa-arrow-left me-1"></i> افتح سياسات الحضور والرواتب</a>
         </div>
     </div>
     <div data-sec="attendance" class="card stg-moved">
         <div class="card-body">
             <h2 class="h5"><i class="fas fa-user-clock me-2"></i>السماح والإجازات والاستئذان</h2>
-            <p class="mb-2">سماح التأخير والانصراف، وسياستهم، وأيام الإجازة المكتسبة، وحدود الاستئذان اتنقلوا لـ <b>سياسات الحضور والرواتب</b>
-                (أقسام «الشفتات والحضور» و«التأخير» و«الإجازات»). هنا فاضل بصمة البوابة وساعة أجهزة البصمة.</p>
+            <p class="mb-2">سماح التأخير والانصراف، وسياستهم، وأيام الإجازة المكتسبة، وحدود الاستئذان نُقلت إلى <b>سياسات الحضور والرواتب</b>
+                (أقسام «الشفتات والحضور» و«التأخير» و«الإجازات»). بقي هنا بصمة البوابة وساعة أجهزة البصمة.</p>
             <a class="btn btn-outline-success" href="{{ url_for('payroll.policies_page') }}#sec-late"><i class="fas fa-arrow-left me-1"></i> افتح السماح والتأخير</a>
         </div>
     </div>
@@ -552,15 +552,15 @@
         <div class="card-header"><i class="fas fa-clock me-2"></i>ساعة أجهزة البصمة (ADMS)</div>
         <div class="card-body">
             <p class="small text-muted mb-2">
-                البرنامج بيضبط ساعة الأجهزة كل ٢٤ ساعة على <b>توقيت الشركة</b> (الكويت {{ device_clock.company_label }}).
-                ولو جهاز فيرمويره بيزوّد من عنده (توقيت صيفي مثلًا) وطلع متقدّم بعد الضبط، البرنامج بيكتشف ده من
-                بصماته ويعوّضه <b>للجهاز ده بس</b> ويبعتله ضبط جديد — من غير ما تغيّر حاجة هنا.
+                يضبط البرنامج ساعة الأجهزة كل ٢٤ ساعة على <b>توقيت الشركة</b> (الكويت {{ device_clock.company_label }}).
+                وإذا كان برنامج الجهاز الداخلي يضيف وقتًا من تلقاء نفسه (التوقيت الصيفي مثلًا) فظهر متقدّمًا بعد الضبط، يكتشف البرنامج ذلك من
+                بصماته ويعوّضه <b>لهذا الجهاز فقط</b> ويرسل إليه ضبطًا جديدًا — دون أن تغيّر شيئًا هنا.
             </p>
             <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
                 <select name="device_tz_offset_minutes" class="form-select form-select-sm" style="max-width: 160px" dir="ltr">
                     {% for m, l in device_clock.choices %}<option value="{{ m }}" {% if m == device_clock.offset %}selected{% endif %}>{{ l }}</option>{% endfor %}
                 </select>
-                <label class="small"><input type="checkbox" name="sync_now" value="1" checked> ابعت ضبط الوقت للأجهزة دلوقتي</label>
+                <label class="small"><input type="checkbox" name="sync_now" value="1" checked> أرسل ضبط الوقت إلى الأجهزة الآن</label>
                 <button class="btn btn-sm btn-primary">حفظ</button>
             </div>
             {% if device_clock.devices %}
@@ -570,20 +570,20 @@
                 {% for d in device_clock.devices %}
                 <tr><td>{{ d.device_name }} <span class="text-muted" dir="ltr">{{ d.device_ip or '' }}</span></td>
                     <td class="{{ 'text-danger fw-bold' if d.clock_skew_seconds and d.clock_skew_seconds > 120 else '' }}">{{ d.skew_label }}
-                        {% if d.clock_correction_seconds and d.clock_skew_seconds and d.clock_skew_seconds > 120 %}<div class="small text-warning fw-normal">لسه فيه فرق بعد التعويض — اتأكد إن NTP والتوقيت الصيفي مقفولين على الجهاز، وبعدها «إلغاء التعويض» عشان يتعلّم من جديد</div>{% endif %}</td>
-                    <td>{% if d.clock_rtdata_at %}<span class="text-success">بياخد الوقت من السيرفر بنفسه</span>
+                        {% if d.clock_correction_seconds and d.clock_skew_seconds and d.clock_skew_seconds > 120 %}<div class="small text-warning fw-normal">ما زال هناك فرق بعد التعويض — تأكد من إيقاف NTP والتوقيت الصيفي على الجهاز، ثم اضغط «إلغاء التعويض» ليُعاد القياس من جديد</div>{% endif %}</td>
+                    <td>{% if d.clock_rtdata_at %}<span class="text-success">يأخذ الوقت من الخادم تلقائيًا</span>
                         <div class="small text-muted" dir="ltr">{{ d.clock_rtdata_at }}</div>{% else %}{{ d.correction_label }}{% endif %}</td>
                     <td dir="ltr">{{ d.clock_checked_at or '—' }}</td>
                     <td>{% if d.clock_correction_seconds %}<button class="btn btn-sm btn-link p-0" name="reset_device" value="{{ d.id }}"
-                        onclick="return confirm('تلغي تعويض الجهاز ده؟')">إلغاء التعويض</button>{% endif %}</td></tr>
+                        onclick="return confirm('هل تريد إلغاء تعويض هذا الجهاز؟')">إلغاء التعويض</button>{% endif %}</td></tr>
                 {% endfor %}
                 </tbody>
             </table>
-            <div class="small text-muted mt-1">بيتقاس من أول بصمة أو عملية لحظية بعد الضبط: حدث بوقت «في المستقبل» = ساعة الجهاز متقدّمة،
-                فالبرنامج بيسجّل التعويض ويبعت ضبط جديد، وبعدها لازم يبان «مظبوط».</div>
+            <div class="small text-muted mt-1">يُقاس من أول بصمة أو عملية لحظية بعد الضبط: حدث بوقت «في المستقبل» = ساعة الجهاز متقدّمة،
+                فيسجّل البرنامج التعويض ويرسل ضبطًا جديدًا، وبعدها يجب أن يظهر «مضبوط».</div>
             {% endif %}
             <a href="{{ url_for('attendance.punch_shift_page') }}" class="btn btn-sm btn-outline-secondary mt-2">
-                <i class="fas fa-history me-1"></i>تصحيح وقت بصمات اتسجّلت بساعة غلط</a>
+                <i class="fas fa-history me-1"></i>تصحيح وقت بصمات سُجّلت بساعة خاطئة</a>
         </div>
     </form>
 </div>
@@ -717,8 +717,8 @@ function captureCurrentLocation() {
   const form = document.getElementById('stgForm');
   const dirtyEl = document.getElementById('stgDirty');
   let dirty = false;
-  form.addEventListener('input', () => { dirty = true; dirtyEl.textContent = 'فيه تغييرات لسه ماتحفظتش'; dirtyEl.classList.add('on'); });
-  form.addEventListener('change', () => { dirty = true; dirtyEl.textContent = 'فيه تغييرات لسه ماتحفظتش'; dirtyEl.classList.add('on'); });
+  form.addEventListener('input', () => { dirty = true; dirtyEl.textContent = 'توجد تغييرات لم تُحفظ بعد'; dirtyEl.classList.add('on'); });
+  form.addEventListener('change', () => { dirty = true; dirtyEl.textContent = 'توجد تغييرات لم تُحفظ بعد'; dirtyEl.classList.add('on'); });
   form.addEventListener('submit', () => { dirty = false; });
   window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
   show(current);

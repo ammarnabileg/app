@@ -63,12 +63,12 @@ STATUS_LABELS = {
     'court_review': 'حجز قضائي — مراجعة',
     'review_only': 'للمراجعة فقط',
     'not_executed': 'غير منفّذ',
-    'scheduled': 'اتجدول',
-    'waived': 'اتسقط',
-    'reversed': 'اتعكس (الشهر اتفتح)',
-    'settled_eos': 'اتخصم من التصفية النهائية',
+    'scheduled': 'جُدوِل',
+    'waived': 'أُسقط',
+    'reversed': 'عُكس (أُعيد فتح الشهر)',
+    'settled_eos': 'خُصم من التصفية النهائية',
 }
-REASON_LABELS = {'net_floor': 'الصافي مايكفيش', 'penalty_cap': 'سقف الجزاءات', 'loan_cap': 'حد خصم السلف',
+REASON_LABELS = {'net_floor': 'الصافي لا يكفي', 'penalty_cap': 'سقف الجزاءات', 'loan_cap': 'حد خصم السلف',
                  'debt_cap': 'حد خصم الديون (م 59)'}
 OPEN = ('pending_review', 'court_review', 'review_only')
 SCHEDULABLE = ('pending_review', 'court_review', 'review_only')
@@ -160,14 +160,14 @@ def schedule(conn, balance_id, month, year, user_id, amount=None, note=''):
     ensure_schema(conn)
     b = conn.execute('SELECT * FROM payroll_deduction_balances WHERE id = ?', (balance_id,)).fetchone()
     if not b or b['status'] not in SCHEDULABLE:
-        raise ValueError('الرصيد ده مايتجدولش')
+        raise ValueError('لا يمكن جدولة هذا الرصيد')
     if b['status'] == 'review_only' and len((note or '').strip()) < 3:
-        raise ValueError('الجزاء الإداري مايتجدولش غير بقرار مكتوب — اكتب السبب')
+        raise ValueError('لا يُجدول الجزاء الإداري إلا بقرار مكتوب — اكتب السبب')
     if is_period_locked(conn, int(month), int(year)):
-        raise ValueError('الشهر ده مقفول')
+        raise ValueError('هذا الشهر مقفل')
     amt = round(float(amount if amount not in (None, '') else b['remaining']), 3)
     if amt <= 0 or amt > float(b['remaining']) + 0.0005:
-        raise ValueError(f"المبلغ لازم يكون بين 0 و {b['remaining']}")
+        raise ValueError(f"يجب أن يكون المبلغ بين 0 و {b['remaining']}")
     it = conn.execute('SELECT id FROM payroll_item_types WHERE code = ?', (b['code'],)).fetchone() \
         or conn.execute("SELECT id FROM payroll_item_types WHERE code = 'overpayment_recovery'").fetchone()
     cur = conn.execute('''INSERT INTO payroll_transactions (employee_id, item_type_id, month, year, amount, reason,
@@ -194,7 +194,7 @@ def waive(conn, balance_id, user_id, note):
         raise ValueError('اكتب سبب الإسقاط')
     b = conn.execute('SELECT status FROM payroll_deduction_balances WHERE id = ?', (balance_id,)).fetchone()
     if not b or b['status'] not in OPEN + ('not_executed',):
-        raise ValueError('الرصيد ده مش مفتوح')
+        raise ValueError('هذا الرصيد غير مفتوح')
     conn.execute('''UPDATE payroll_deduction_balances SET status = 'waived', decided_by = ?, decided_at = CURRENT_TIMESTAMP,
                     note = ? WHERE id = ?''', (user_id, note.strip(), balance_id))
 

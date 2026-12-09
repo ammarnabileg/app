@@ -99,7 +99,7 @@ def test_short_overtime_waits_for_review_and_is_listed(web):
     assert any(w['code'] == 'ot_pending_review' and w['mins'] == 10 for w in r['law_warnings'])
     assert not any(w['code'] == 'ot_week_3d' for w in r['law_warnings']), 'م 66 على المعتمد بس'
     html = c.get(f'/payroll/overtime-approvals?month={MONTH}&year={YEAR}').get_data(as_text=True)
-    assert 'محتاج مراجعة' in html
+    assert 'يحتاج إلى مراجعة' in html
     c.post(f'/payroll/overtime-approvals?month={MONTH}&year={YEAR}', data={f'ot_1_{day}': str(10 / 60)})
     assert any(a['code'] == 'overtime' for a in _row(pe, conn)['allowances'])
 
@@ -306,13 +306,13 @@ def test_manual_publish_keeps_the_payslip_hidden_until_published(web):
     conn.commit()
     p = _portal_client(conn, A, 1)
     body = p.get(f'/portal/payslip?month={MONTH}&year={YEAR}').get_data(as_text=True)
-    assert 'data-emp=' not in body and 'لما تتنشر' in body
+    assert 'data-emp=' not in body and 'عند نشرها' in body
     r = c.post('/api/payroll/monthly/publish', json={'month': MONTH, 'year': YEAR})
     assert r.get_json()['success']
     assert 'data-emp=' in p.get(f'/portal/payslip?month={MONTH}&year={YEAR}').get_data(as_text=True)
     pe.unlock_run(conn, MONTH, YEAR, 1, 'تصحيح أرقام الشهر')
     conn.commit()
-    assert 'اتسحبت' in p.get(f'/portal/payslip?month={MONTH}&year={YEAR}').get_data(as_text=True)
+    assert 'سُحبت' in p.get(f'/portal/payslip?month={MONTH}&year={YEAR}').get_data(as_text=True)
 
 
 def test_a_single_evening_punch_is_a_missing_check_in_not_nine_hours_late(web):

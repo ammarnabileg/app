@@ -53,10 +53,10 @@ def delete_employees():
     device_ids = _ints(request.form.getlist('device_ids')) if mode == 'devices' else []
     note = (request.form.get('note') or '').strip()[:300]
     if not ids:
-        flash('اختار موظف واحد على الأقل', 'warning')
+        flash('اختر موظفًا واحدًا على الأقل', 'warning')
         return redirect(url_for('sensitive.index', tab='employees'))
     if mode == 'devices' and not device_ids:
-        flash('اخترت «من النظام والأجهزة» ومفيش ولا جهاز متعلَّم — علّم الأجهزة أو اختار «من النظام فقط»', 'warning')
+        flash('اخترت «من النظام والأجهزة» دون تحديد أي جهاز — حدّد الأجهزة أو اختر «من النظام فقط»', 'warning')
         return redirect(url_for('sensitive.index', tab='employees'))
     conn = get_db_connection()
     queue = []
@@ -67,7 +67,7 @@ def delete_employees():
             done += 1
     sensitive_ops.flush_direct(queue)
     where = 'من النظام والأجهزة المختارة' if mode == 'devices' else 'من النظام فقط'
-    flash(f'اتمسح {done} موظف {where} — موجودين في سلّة المحذوفات لو حبيت ترجّعهم', 'success')
+    flash(f'حُذف {done} موظف {where} — يمكنك استرجاعهم من سلّة المحذوفات', 'success')
     return redirect(url_for('sensitive.index', tab='bin'))
 
 
@@ -78,11 +78,11 @@ def delete_devices():
     ids = _ints(request.form.getlist('device_ids'))
     note = (request.form.get('note') or '').strip()[:300]
     if not ids:
-        flash('اختار جهاز واحد على الأقل', 'warning')
+        flash('اختر جهازًا واحدًا على الأقل', 'warning')
         return redirect(url_for('sensitive.index', tab='devices'))
     conn = get_db_connection()
     done = sum(1 for d in ids if sensitive_ops.delete_device(conn, d, note=note))
-    flash(f'اتمسح {done} جهاز — موجودين في سلّة المحذوفات لو حبيت ترجّعهم', 'success')
+    flash(f'حُذف {done} جهاز — يمكنك استرجاعها من سلّة المحذوفات', 'success')
     return redirect(url_for('sensitive.index', tab='bin'))
 
 

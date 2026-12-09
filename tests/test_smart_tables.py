@@ -90,7 +90,7 @@ def test_export_asks_all_or_filtered_only_when_a_table_is_filtered():
     """
     src = open(JS, encoding='utf-8').read()
     for needle in ("function exportCandidate()", "if (!cand) return;", "table_to_sheet", "aoa_to_sheet",
-                   "'المعروض بعد الفلتر'", "'المتعلَّم عليهم بس'", "'الكل'", "e.stopImmediatePropagation()",
+                   "'المعروض بعد الفلتر'", "'المحدَّدة فقط'", "'الكل'", "e.stopImmediatePropagation()",
                    "/static/vendor/libs/xlsx.full.min.js", "استيراد|import"):
         assert needle in src, needle
     # اسمُ الملف لاتينيّ: بعضُ المتصفّحات تُسقط الاسمَ العربيّ فيصير «download».

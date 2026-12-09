@@ -29,9 +29,9 @@ def explain_day(conn, employee_id, day):
     st = row['status']
     reason = _STATUS.get(st, st)
     if st == 'weekly_off':
-        reason += ' — من أيام الراحة السارية في اليوم ده (تاريخ أيام الراحة أو ملف الموظف)'
+        reason += ' — من أيام الراحة السارية في هذا اليوم (تاريخ أيام الراحة أو ملف الموظف)'
         if row.get('in_leave'):
-            reason += f" — داخل فترة إجازة «{row.get('leave_type') or ''}» ومابتتحسبش منها (سياسة النوع)"
+            reason += f" — داخل فترة إجازة «{row.get('leave_type') or ''}» ولا يُحتسب منها (سياسة النوع)"
     elif st == 'holiday':
         reason += f" — {row.get('holiday_name') or ''}"
         if row.get('in_leave'):
@@ -45,7 +45,7 @@ def explain_day(conn, employee_id, day):
             v, s_, r = P.resolve(key, emp['id'], d, leave_kind=k)
             lines.append(('سياسة الإجازة', pe.policy_source(P, key, emp, d) if s_ != 'leave_kind' else
                           f"{key}: {v} — سياسة نوع الإجازة من {r['effective_from']}"))
-    lines.append(('الشفت', f"{row.get('shift_name') or emp['shift_name'] or '—'} — الشفت الساري في اليوم ده (تاريخ الشفتات)"))
+    lines.append(('الشفت', f"{row.get('shift_name') or emp['shift_name'] or '—'} — الشفت الساري في هذا اليوم (تاريخ الشفتات)"))
     if row.get('punch_count'):
         fmt = lambda t: t.strftime('%H:%M') if hasattr(t, 'strftime') else str(t)
         lines.append(('البصمات', f"دخول {fmt(row.get('check_in'))} · خروج {fmt(row.get('check_out'))} · "
@@ -56,7 +56,7 @@ def explain_day(conn, employee_id, day):
         lines += [('سياسة', src('grace_late_minutes')), ('سياسة', src('late_arrival_policy')),
                   ('سياسة', src('late_count_from'))]
     if row.get('early_mins'):
-        lines.append(('الانصراف بدري', f"{row['early_mins']} دقيقة محسوبة"))
+        lines.append(('الانصراف المبكر', f"{row['early_mins']} دقيقة محسوبة"))
         lines += [('سياسة', src('early_departure_grace_minutes')), ('سياسة', src('early_departure_policy'))]
     if row.get('ot_mins'):
         lines.append(('الإضافي', f"{row['ot_mins']} دقيقة ({ {'weekday': 'يوم عادي', 'weekend': 'راحة', 'holiday': 'عطلة'}.get(row.get('ot_kind'), '') })"))

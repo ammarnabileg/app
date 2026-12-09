@@ -2045,7 +2045,7 @@
                 if (badge) badge.textContent = MN[data.month - 1] + ' ' + data.year +
                     (data.period && data.period.start ? ` (${data.period.start} → ${data.period.end})` : '');
                 if (!data.success || !data.records.length) {
-                    container.innerHTML = '<div style="text-align: center; color: var(--ios-subtext); padding: 30px;">مفيش أيام في الدورة دي</div>';
+                    container.innerHTML = '<div style="text-align: center; color: var(--ios-subtext); padding: 30px;">لا توجد أيام في هذه الدورة</div>';
                     return;
                 }
 

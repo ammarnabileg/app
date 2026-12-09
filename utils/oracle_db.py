@@ -615,9 +615,9 @@ def backfill(since=None, conn=None, until=None, resend=False):
     موجودة في الجدول (`oracle_dedupe`) — فاللي موجود بيتعدّى. ولازم تاريخ بداية: من غيره ده كل التاريخ.
     """
     if resend and not since:
-        raise ValueError('اختار تاريخ البداية — «ابعت تاني» من غير تاريخ معناه كل البصمات من أول يوم')
+        raise ValueError('اختر تاريخ البداية — «إعادة الإرسال» دون تاريخ تعني كل البصمات من أول يوم')
     if resend and str(get_setting('oracle_dedupe', '') or '1').strip() == '0':
-        raise ValueError('منع التكرار في أوراكل مقفول (oracle_dedupe = 0) — «ابعت تاني» كده ممكن يكرر البصمات')
+        raise ValueError('منع التكرار في أوراكل معطّل (oracle_dedupe = 0) — «إعادة الإرسال» بهذا الشكل قد تكرّر البصمات')
     own = conn is None
     c = conn or _local()
     try:
@@ -692,7 +692,7 @@ def _range(since, until):
     if b <= a:
         raise ValueError('تاريخ النهاية قبل تاريخ البداية')
     if (b - a).days > CHECK_MAX_DAYS:
-        raise ValueError(f'الفترة أطول من {CHECK_MAX_DAYS} يوم — قسّمها')
+        raise ValueError(f'الفترة أطول من {CHECK_MAX_DAYS} يوم — قسّمها إلى فترات أقصر')
     return a, b
 
 
@@ -802,7 +802,7 @@ def oracle_punches(user_id, start, end, oracle_conn=None):
     {'ok', 'rows': [{'time', 'type'}]} أو {'ok': False, 'error'}."""
     uid = ''.join(ch for ch in str(user_id or '') if ch.isdigit())
     if not uid:
-        return {'ok': False, 'error': 'رقم الموظف مش أرقام — جدول أوراكل بياخد أرقام بس'}
+        return {'ok': False, 'error': 'رقم الموظف ليس رقميًا — جدول أوراكل يقبل الأرقام فقط'}
     ora = oracle_conn or get_oracle_connection()
     if ora is None:
         st = get_sync_queue_stats()
@@ -832,7 +832,7 @@ def delete_from_oracle(user_id, check_time, oracle_conn=None, conn=None):
     uid = ''.join(ch for ch in str(user_id or '') if ch.isdigit())
     t = _time_key(check_time)
     if not uid or t is None:
-        return {'ok': False, 'error': 'رقم الموظف أو الوقت غلط'}
+        return {'ok': False, 'error': 'رقم الموظف أو الوقت غير صحيح'}
     ora = oracle_conn or get_oracle_connection()
     if ora is None:
         st = get_sync_queue_stats()

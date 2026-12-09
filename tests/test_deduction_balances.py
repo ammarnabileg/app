@@ -82,7 +82,7 @@ def test_schedule_once_and_admin_penalty_needs_a_decision(web):
     assert left and left[0]['remaining'] == pytest.approx(b['remaining'] - round(b['remaining'] / 2, 3), abs=0.002)
     conn.commit()
     page = c.get('/payroll/deduction-balances?status=').get_data(as_text=True)
-    assert 'خصومات ماتنفّذتش' in page and 'اتجدول' in page
+    assert 'خصومات لم تُنفَّذ' in page and 'جُدوِل' in page
 
 
 def test_attendance_penalty_cut_is_not_a_debt(web):

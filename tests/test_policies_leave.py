@@ -79,6 +79,6 @@ def test_punch_on_leave_day_can_count_as_work(web):
 
 def test_pages_show_classification_and_matrix(web):
     c, conn, A, pe = web
-    assert 'التصنيف (بيحدد سياسات الحساب)' in c.get('/leave_settings').get_data(as_text=True)
+    assert 'التصنيف (يحدد سياسات الحساب)' in c.get('/leave_settings').get_data(as_text=True)
     page = c.get('/payroll/policies').get_data(as_text=True)
     assert 'لكل نوع إجازة' in page and 'تطبيق على النوع' in page

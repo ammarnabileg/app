@@ -63,7 +63,7 @@ def test_free_after_trial_locks_everything_but_devices(client, monkeypatch):
     for url in ('/payroll/monthly', '/fingerprint/device-access', '/attendance/oracle', '/fingerprint/smart_reports',
                 '/leaves', '/reports/first-last'):
         r = c.get(url)
-        assert r.status_code == 403 and 'مش في النسخة المجانية' in r.get_data(as_text=True), url
+        assert r.status_code == 403 and 'غير متاحة في النسخة المجانية' in r.get_data(as_text=True), url
     page = c.get('/fingerprint/devices').get_data(as_text=True)
     assert 'النسخة المجانية' in page and '/payroll/monthly' in page, 'البانر وقائمة المقفول للقفل في القائمة'
     # جهاز ADMS بيكلّم السيرفر عادي

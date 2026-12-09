@@ -224,17 +224,17 @@ def restore(conn, bin_id, reupload=False, who=None):
     if not item:
         return False, 'العنصر غير موجود في السلّة'
     if item['restored_at']:
-        return False, 'اتسترجع قبل كده'
+        return False, 'تم استرجاعه سابقًا'
     who = who or actor()
     data = json.loads(item['payload'])
     if item['kind'] == 'employee':
         if conn.execute('SELECT 1 FROM employees WHERE id = ?', (data.get('id'),)).fetchone():
-            return False, 'رقم الموظف في الجدول مستخدم حاليًا — مينفعش يرجع بنفس الرقم'
+            return False, 'رقم الموظف في الجدول مستخدم حاليًا — لا يمكن استرجاعه بنفس الرقم'
         other = conn.execute('SELECT name FROM employees WHERE employee_number = ?',
                              (data.get('employee_number'),)).fetchone()
         if other:
             return False, (f"الرقم الوظيفي {data.get('employee_number')} مستخدم حاليًا للموظف "
-                           f"«{other['name']}» — غيّر رقمه الأول وبعدين استرجع")
+                           f"«{other['name']}» — غيّر رقمه أولًا ثم استرجع")
         _insert_back(conn, 'employees', data)
         try:
             from utils import device_access
@@ -257,19 +257,19 @@ def restore(conn, bin_id, reupload=False, who=None):
             pass
         if details:
             reupload_employee(data.get('id'), [d['id'] for d in scope['devices']])
-        return True, f"اتسترجع {item['label']}" + (f' — {details}' if details else '')
+        return True, f"تم استرجاع {item['label']}" + (f' — {details}' if details else '')
     if item['kind'] == 'device':
         if conn.execute('SELECT 1 FROM fingerprint_devices WHERE id = ?', (data.get('id'),)).fetchone():
             return False, 'رقم الجهاز في الجدول مستخدم حاليًا'
         if data.get('device_ip') and conn.execute('SELECT 1 FROM fingerprint_devices WHERE device_ip = ?',
                                                   (data.get('device_ip'),)).fetchone():
-            return False, f"فيه جهاز تاني بنفس العنوان {data.get('device_ip')} — امسحه أو غيّر عنوانه الأول"
+            return False, f"يوجد جهاز آخر بنفس العنوان {data.get('device_ip')} — احذفه أو غيّر عنوانه أولًا"
         _insert_back(conn, 'fingerprint_devices', data)
         conn.execute("UPDATE recycle_bin SET restored_at = CURRENT_TIMESTAMP, restored_by = ? WHERE id = ?",
                      (who['name'], bin_id))
         log(conn, 'device.restore', 'device', data.get('id'), item['label'], '', who)
         conn.commit()
-        return True, f"اتسترجع {item['label']}"
+        return True, f"تم استرجاع {item['label']}"
     return False, 'نوع غير معروف'
 
 

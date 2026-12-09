@@ -34,7 +34,7 @@ LEAVE_KINDS = [('annual', 'سنوية'), ('sick', 'مرضية'), ('emergency', '
 SECTIONS = [
     ('wage', 'الأجر والراتب'),
     ('attendance', 'الشفتات والحضور'),
-    ('late', 'التأخير والانصراف بدري'),
+    ('late', 'التأخير والانصراف المبكر'),
     ('overtime', 'الإضافي'),
     ('leave', 'الإجازات'),
     ('deductions', 'الخصومات والسلف'),
@@ -42,9 +42,9 @@ SECTIONS = [
     ('accounting', 'الربط المحاسبي (القيد)'),
 ]
 
-_UNEXEC = [('pending_review', 'بانتظار المراجعة (يتجدول بقرار)'), ('court_review', 'حجز قضائي — مراجعة'),
-           ('review_only', 'للمراجعة فقط (قرار مكتوب للتحصيل)'), ('not_executed', 'غير منفّذ (مش دين)')]
-_ITEM_IN = [('follow', 'تبع سياسة الحساب'), ('1', 'يدخل'), ('0', 'مايدخلش')]
+_UNEXEC = [('pending_review', 'بانتظار المراجعة (يُجدوَل بقرار)'), ('court_review', 'حجز قضائي — مراجعة'),
+           ('review_only', 'للمراجعة فقط (قرار مكتوب للتحصيل)'), ('not_executed', 'غير منفّذ (ليس دينًا)')]
+_ITEM_IN = [('follow', 'تبع سياسة الحساب'), ('1', 'يدخل'), ('0', 'لا يدخل')]
 ITEM_CALCS = ('absence', 'late', 'overtime', 'pifss', 'loan_cap')
 
 # key: (القسم، الاسم، النوع، الاختيارات، الافتراضي في الكود، قانوني؟، يوم بيوم؟)
@@ -53,95 +53,95 @@ _R = [
     # --- الأجر
     ('daily_rate_basis', 'wage', 'قاسم الأجر اليومي', 'choice',
      [('26', '26 يوم'), ('30', '30 يوم'), ('working', 'أيام الجدول'), ('custom', 'رقم تحدده الشركة')], '26', False, False),
-    ('proration_basis', 'wage', 'تناسب راتب التعيين/الخروج في نص الدورة', 'choice',
+    ('proration_basis', 'wage', 'تناسب راتب التعيين/الخروج في منتصف الدورة', 'choice',
      [('daily_rate', 'بقاسم الأجر اليومي (الحالي)'), ('calendar', 'أيام تقويمية ÷ أيام الدورة'),
-      ('schedule', 'أيام الجدول ÷ أيام شغل الدورة')], 'daily_rate', True, False),
-    ('daily_rate_custom_divisor', 'wage', 'القاسم المخصص (لو «رقم تحدده الشركة»)', 'number', None, '26', False, False),
+      ('schedule', 'أيام الجدول ÷ أيام عمل الدورة')], 'daily_rate', True, False),
+    ('daily_rate_custom_divisor', 'wage', 'القاسم المخصص (إذا اخترت «رقم تحدده الشركة»)', 'number', None, '26', False, False),
     ('hourly_rate_basis', 'wage', 'أساس أجر الساعة', 'choice',
      [('shift', 'ساعات شفت اليوم'), ('fixed', 'عدد ساعات ثابت')], 'shift', False, False),
-    ('hourly_rate_fixed_hours', 'wage', 'ساعات اليوم لأجر الساعة (لو «ثابت»)', 'number', None, '8', False, False),
+    ('hourly_rate_fixed_hours', 'wage', 'ساعات اليوم لأجر الساعة (إذا اخترت «ثابت»)', 'number', None, '8', False, False),
     ('salary_day_basis', 'wage', 'الراتب المستخدم في خصم/إضافي اليوم', 'choice',
      [('period_average', 'متوسط راتب الدورة'), ('day', 'الراتب الساري في اليوم نفسه')], 'period_average', False, False),
     # الافتراضي موحّد على الأجر الشامل زي الغياب (2.45.91): قبل كده التأخير والإضافي والجزاءات كانوا على الأساسي بس.
     ('late_wage_base', 'wage', 'أساس خصم التأخير والانصراف', 'choice',
-     [('wage', 'الأساسي + البدلات الثابتة'), ('basic', 'الأساسي بس')], 'wage', True, False),
+     [('wage', 'الأساسي + البدلات الثابتة'), ('basic', 'الأساسي فقط')], 'wage', True, False),
     ('overtime_wage_base', 'wage', 'أساس أجر الإضافي', 'choice',
-     [('wage', 'الأساسي + البدلات الثابتة'), ('basic', 'الأساسي بس')], 'wage', True, False),
+     [('wage', 'الأساسي + البدلات الثابتة'), ('basic', 'الأساسي فقط')], 'wage', True, False),
     ('penalty_wage_base', 'wage', 'أساس جزاء البصمة الناقصة والتواجد وشرائح المرضية', 'choice',
-     [('wage', 'الأساسي + البدلات الثابتة'), ('basic', 'الأساسي بس')], 'wage', True, False),
+     [('wage', 'الأساسي + البدلات الثابتة'), ('basic', 'الأساسي فقط')], 'wage', True, False),
     ('loan_cap_wage_base', 'wage', 'الأجر لحد أقساط السلف', 'choice',
-     [('wage', 'الأساسي + البدلات الثابتة'), ('basic', 'الأساسي بس')], 'wage', False, False),
+     [('wage', 'الأساسي + البدلات الثابتة'), ('basic', 'الأساسي فقط')], 'wage', False, False),
     ('pifss_wage_base', 'wage', 'الأجر الخاضع للتأمينات', 'choice',
-     [('wage', 'الأساسي + البدلات الثابتة'), ('basic', 'الأساسي بس')], 'wage', True, False),
+     [('wage', 'الأساسي + البدلات الثابتة'), ('basic', 'الأساسي فقط')], 'wage', True, False),
     ('absence_deduction_base', 'wage', 'أساس خصم الغياب', 'choice',
-     [('wage', 'الأساسي + البدلات الثابتة'), ('basic', 'الأساسي بس')], 'wage', False, False),
+     [('wage', 'الأساسي + البدلات الثابتة'), ('basic', 'الأساسي فقط')], 'wage', False, False),
     ('rounding_display_decimals', 'wage', 'علامات عشرية للمبالغ', 'number', None, '2', False, False),
     # --- الحضور
-    ('default_hours_per_day', 'attendance', 'ساعات اليوم لو الموظف مالوش شفت', 'number', None, '8', False, False),
-    ('default_weekly_off', 'attendance', 'أيام الراحة لو مش متسجلة للموظف', 'choice',
-     [('5,6', 'الجمعة والسبت'), ('5', 'الجمعة بس'), ('6,0', 'السبت والأحد'), ('0', 'الأحد بس'), ('4,5', 'الخميس والجمعة')],
+    ('default_hours_per_day', 'attendance', 'ساعات اليوم إذا لم يكن للموظف شفت', 'number', None, '8', False, False),
+    ('default_weekly_off', 'attendance', 'أيام الراحة إذا لم تُسجَّل للموظف', 'choice',
+     [('5,6', 'الجمعة والسبت'), ('5', 'الجمعة فقط'), ('6,0', 'السبت والأحد'), ('0', 'الأحد فقط'), ('4,5', 'الخميس والجمعة')],
      '5,6', False, False),
     ('missing_punch_policy', 'attendance', 'سياسة البصمة الناقصة', 'choice',
      [('invalid', 'اليوم غير صالح (يوم كامل)'), ('penalty_tiered', 'عقوبة متدرجة')], 'penalty_tiered', False, False),
     ('missing_punch_penalty_1', 'attendance', 'البصمة الناقصة — أول مرة (يوم)', 'number', None, '0', False, False),
-    ('missing_punch_penalty_2', 'attendance', 'البصمة الناقصة — تاني مرة (يوم)', 'number', None, '0.25', False, False),
-    ('missing_punch_penalty_3', 'attendance', 'البصمة الناقصة — من التالتة (يوم لكل مرة)', 'number', None, '1.0', False, False),
+    ('missing_punch_penalty_2', 'attendance', 'البصمة الناقصة — المرة الثانية (يوم)', 'number', None, '0.25', False, False),
+    ('missing_punch_penalty_3', 'attendance', 'البصمة الناقصة — من المرة الثالثة (يوم لكل مرة)', 'number', None, '1.0', False, False),
     ('presence_missing_policy', 'attendance', 'سياسة بصمة التواجد', 'choice',
      [('warning', 'إنذار'), ('deduct_fraction', 'جزء من يوم'), ('penalty_tiered', 'متدرج')], 'warning', False, False),
-    ('presence_penalty_day_fraction', 'attendance', 'جزاء التواجد — جزء اليوم لكل مرة (لو «جزء من يوم»)', 'number', None, '0.25', False, False),
-    ('presence_penalty_1', 'attendance', 'جزاء التواجد — أول مرة (يوم، لو متدرج)', 'number', None, '0', False, False),
-    ('presence_penalty_2', 'attendance', 'جزاء التواجد — تاني مرة (يوم)', 'number', None, '0.25', False, False),
-    ('presence_penalty_3', 'attendance', 'جزاء التواجد — من التالتة (يوم لكل مرة)', 'number', None, '0.5', False, False),
+    ('presence_penalty_day_fraction', 'attendance', 'جزاء التواجد — جزء اليوم لكل مرة (إذا اخترت «جزء من يوم»)', 'number', None, '0.25', False, False),
+    ('presence_penalty_1', 'attendance', 'جزاء التواجد — أول مرة (يوم، إذا كان متدرجًا)', 'number', None, '0', False, False),
+    ('presence_penalty_2', 'attendance', 'جزاء التواجد — المرة الثانية (يوم)', 'number', None, '0.25', False, False),
+    ('presence_penalty_3', 'attendance', 'جزاء التواجد — من المرة الثالثة (يوم لكل مرة)', 'number', None, '0.5', False, False),
     ('presence_penalty_monthly_cap_days', 'attendance', 'حد جزاء التواجد في الشهر (يوم)', 'number', None, '5', False, False),
     # --- التأخير (يوم بيوم)
     ('grace_late_minutes', 'late', 'سماح التأخير (دقيقة)', 'number', None, '10', False, True),
     ('late_arrival_policy', 'late', 'سياسة التأخير', 'choice',
-     [('actual_time', 'بالدقيقة'), ('quarter_day', 'ربع يوم'), ('half_day', 'نص يوم'),
+     [('actual_time', 'بالدقيقة'), ('quarter_day', 'ربع يوم'), ('half_day', 'نصف يوم'),
       ('full_day', 'يوم كامل'), ('warning', 'إنذار')], 'actual_time', False, True),
-    ('grace_early_minutes', 'late', 'سماح الدخول بدري (قديم — بيستخدم لو سماح الانصراف فاضي)', 'number', None, '5', False, True),
-    ('early_departure_grace_minutes', 'late', 'سماح الانصراف بدري (دقيقة)', 'number', None, '5', False, True),
-    ('early_departure_policy', 'late', 'سياسة الانصراف بدري', 'choice',
-     [('actual_time', 'بالدقيقة'), ('quarter_day', 'ربع يوم'), ('half_day', 'نص يوم'),
+    ('grace_early_minutes', 'late', 'سماح الدخول المبكر (قديم — يُستخدم إذا كان سماح الانصراف فارغًا)', 'number', None, '5', False, True),
+    ('early_departure_grace_minutes', 'late', 'سماح الانصراف المبكر (دقيقة)', 'number', None, '5', False, True),
+    ('early_departure_policy', 'late', 'سياسة الانصراف المبكر', 'choice',
+     [('actual_time', 'بالدقيقة'), ('quarter_day', 'ربع يوم'), ('half_day', 'نصف يوم'),
       ('full_day', 'يوم كامل'), ('warning', 'إنذار')], 'actual_time', False, True),
-    ('late_count_from', 'late', 'التأخير بعد السماح بيتحسب من', 'choice',
-     [('shift_start', 'بداية الشفت (كله)'), ('grace_end', 'نهاية السماح (الزيادة بس)')], 'shift_start', False, True),
-    ('early_count_from', 'late', 'الانصراف بدري بعد السماح بيتحسب من', 'choice',
-     [('shift_end', 'نهاية الشفت (كله)'), ('grace_end', 'نهاية السماح (الزيادة بس)')], 'shift_end', False, True),
+    ('late_count_from', 'late', 'يُحتسب التأخير بعد السماح من', 'choice',
+     [('shift_start', 'بداية الشفت (كاملًا)'), ('grace_end', 'نهاية السماح (الزيادة فقط)')], 'shift_start', False, True),
+    ('early_count_from', 'late', 'يُحتسب الانصراف المبكر بعد السماح من', 'choice',
+     [('shift_end', 'نهاية الشفت (كاملًا)'), ('grace_end', 'نهاية السماح (الزيادة فقط)')], 'shift_end', False, True),
     ('hourly_perm_effect', 'late', 'الاستئذان عند بداية/نهاية الشفت', 'choice',
-     [('cancel', 'يلغي التأخير/الانصراف كله'), ('reduce', 'يقلله بمدة الاستئذان بس')], 'cancel', False, True),
+     [('cancel', 'يلغي التأخير/الانصراف بالكامل'), ('reduce', 'يُنقصه بمدة الاستئذان فقط')], 'cancel', False, True),
     ('penalty_monthly_cap_days', 'late', 'سقف الجزاءات في الشهر (أيام أجر)', 'number', None, '5', True, False),
     # --- الإضافي
-    ('overtime_net_of_late', 'overtime', 'الإضافي يتخصم منه التأخير؟', 'choice',
-     [('0', 'لأ'), ('1', 'أيوه')], '0', False, True),
+    ('overtime_net_of_late', 'overtime', 'هل يُخصم التأخير من الإضافي؟', 'choice',
+     [('0', 'لا'), ('1', 'نعم')], '0', False, True),
     ('overtime_round_to_minutes', 'overtime', 'تقريب الإضافي (دقيقة)', 'number', None, '0', False, True),
-    ('overtime_review_minutes', 'overtime', 'إضافي أقل من كده محتاج مراجعة قبل الصرف (دقيقة)', 'number', None, '15', True, True),
-    ('overtime_min_minutes', 'overtime', 'أقل إضافي في اليوم بيتحسب (دقيقة)', 'number', None, '0', False, True),
-    ('overtime_requires_approval', 'overtime', 'الإضافي محتاج موافقة؟', 'choice',
-     [('0', 'لأ — من البصمة'), ('1', 'أيوه — بحد الموافقة على اليوم')], '0', False, True),
-    ('overtime_cap_action', 'overtime', 'لو الإضافي عدّى حد الشهر', 'choice',
-     [('warn', 'تنبيه (الساعات بتتصرف)'), ('block', 'يمنع حفظ الكشف لحد المراجعة')], 'warn', False, False),
+    ('overtime_review_minutes', 'overtime', 'الإضافي الأقل من هذا يحتاج إلى مراجعة قبل الصرف (دقيقة)', 'number', None, '15', True, True),
+    ('overtime_min_minutes', 'overtime', 'أقل إضافي يُحتسب في اليوم (دقيقة)', 'number', None, '0', False, True),
+    ('overtime_requires_approval', 'overtime', 'هل يحتاج الإضافي إلى موافقة؟', 'choice',
+     [('0', 'لا — من البصمة'), ('1', 'نعم — بحد الموافقة على اليوم')], '0', False, True),
+    ('overtime_cap_action', 'overtime', 'إذا تجاوز الإضافي حد الشهر', 'choice',
+     [('warn', 'تنبيه (تُصرف الساعات)'), ('block', 'يمنع حفظ الكشف حتى المراجعة')], 'warn', False, False),
     ('comp_rest_policy', 'overtime', 'الراحة البديلة', 'choice',
-     [('none', 'مش متابعة'), ('track', 'متابعة رصيد (يوم عن كل يوم راحة/عطلة اشتغله)')], 'none', True, False),
+     [('none', 'غير متابعة'), ('track', 'متابعة رصيد (يوم عن كل يوم راحة/عطلة عمل فيه)')], 'none', True, False),
     ('comp_rest_min_hours', 'overtime', 'أقل ساعات في يوم الراحة/العطلة تستحق راحة بديلة', 'number', None, '4', True, False),
     ('weekday_ot_multiplier', 'overtime', 'معامل الإضافي — يوم عادي', 'number', None, '1.25', True, False),
     ('weekend_ot_multiplier', 'overtime', 'معامل الإضافي — راحة', 'number', None, '1.5', True, False),
     ('holiday_ot_multiplier', 'overtime', 'معامل الإضافي — عطلة رسمية', 'number', None, '2.0', True, False),
     ('overtime_cap_monthly_hours', 'overtime', 'حد الإضافي في الشهر (ساعة — تنبيه)', 'number', None, '60', True, False),
     # --- الإجازات (الافتراضي لكل الأنواع — وكل نوع يقدر ياخد قيمته بنطاق «نوع إجازة»)
-    ('leave_day_basis', 'leave', 'أيام الإجازة بتتحسب', 'choice',
+    ('leave_day_basis', 'leave', 'تُحتسب أيام الإجازة', 'choice',
      [('working', 'أيام عمل'), ('calendar', 'أيام تقويمية')], 'working', False, True),
-    ('leave_excludes_rest', 'leave', 'أيام الراحة جوه الإجازة (لو أيام عمل)', 'choice',
-     [('1', 'مابتتحسبش إجازة — تفضل راحة'), ('0', 'بتتحسب إجازة')], '1', False, True),
-    ('leave_excludes_holidays', 'leave', 'العطلات الرسمية جوه الإجازة (لو أيام عمل)', 'choice',
-     [('1', 'مابتتحسبش إجازة — تفضل عطلة'), ('0', 'بتتحسب إجازة')], '1', False, True),
-    ('leave_punch_policy', 'leave', 'لو فيه بصمة في يوم إجازة', 'choice',
-     [('keep_leave', 'اليوم يفضل إجازة (والساعات بتتسجل)'), ('count_as_work', 'اليوم يتحسب شغل، مش إجازة')],
+    ('leave_excludes_rest', 'leave', 'أيام الراحة داخل الإجازة (إذا كانت أيام عمل)', 'choice',
+     [('1', 'لا تُحتسب إجازة — تبقى راحة'), ('0', 'تُحتسب إجازة')], '1', False, True),
+    ('leave_excludes_holidays', 'leave', 'العطلات الرسمية داخل الإجازة (إذا كانت أيام عمل)', 'choice',
+     [('1', 'لا تُحتسب إجازة — تبقى عطلة'), ('0', 'تُحتسب إجازة')], '1', False, True),
+    ('leave_punch_policy', 'leave', 'إذا وُجدت بصمة في يوم إجازة', 'choice',
+     [('keep_leave', 'يبقى اليوم إجازة (وتُسجَّل الساعات)'), ('count_as_work', 'يُحتسب اليوم عملًا، لا إجازة')],
      'keep_leave', False, True),
     ('sick_chronic_case', 'leave', 'حالة مرض مزمن (لموظف — بقرار مكتوب)', 'choice',
-     [('none', 'مفيش — الشرائح العادية'),
-      ('no_deduction', 'الأيام بتتعد في الشرائح ومابيتخصمش عنها (قرار الشركة/رأي قانوني)')], 'none', True, False),
-    ('sick_tier_count_basis', 'leave', 'عدّ أيام شرائح المرضية (م 69 — محتاج رأي قانوني)', 'choice',
-     [('working', 'أيام الشغل بس (الحالي)'), ('calendar', 'أيام تقويمية (الراحة والعطلات بتتعد)')], 'working', True, False),
+     [('none', 'لا يوجد — الشرائح العادية'),
+      ('no_deduction', 'تُعدّ الأيام في الشرائح ولا يُخصم عنها (قرار الشركة/رأي قانوني)')], 'none', True, False),
+    ('sick_tier_count_basis', 'leave', 'عدّ أيام شرائح المرضية (م 69 — يحتاج إلى رأي قانوني)', 'choice',
+     [('working', 'أيام العمل فقط (الحالي)'), ('calendar', 'أيام تقويمية (تُعدّ الراحة والعطلات)')], 'working', True, False),
     ('sick_tier_year_basis', 'leave', 'سنة شرائح المرضية', 'choice',
      [('calendar', 'السنة الميلادية'), ('hire', 'سنة الخدمة (من تاريخ التعيين)')], 'calendar', True, False),
     ('leave_earned_per_month', 'leave', 'أيام الإجازة السنوية المكتسبة في الشهر', 'number', None, '2.5', True, False),
@@ -149,14 +149,14 @@ _R = [
     ('hourly_perm_max_hours_per_day', 'leave', 'أقصى ساعات استئذان في اليوم', 'number', None, '2', False, False),
     ('hourly_perm_max_days_per_month', 'leave', 'أقصى أيام استئذان في الشهر', 'number', None, '4', False, False),
     # --- الخصومات
-    ('net_floor_order', 'deductions', 'أولوية الترحيل لما الصافي مايكفيش', 'choice',
+    ('net_floor_order', 'deductions', 'أولوية الترحيل عندما لا يكفي الصافي', 'choice',
      [('loans_tx_penalties', 'السلف ← البنود اليدوية ← الجزاءات'), ('penalties_tx_loans', 'الجزاءات ← البنود اليدوية ← السلف'),
       ('tx_loans_penalties', 'البنود اليدوية ← السلف ← الجزاءات')], 'loans_tx_penalties', False, False),
     ('unexecuted_overpayment_recovery', 'deductions', 'باقي «استرداد صرف زائد»', 'choice', _UNEXEC, 'pending_review', False, False),
     ('unexecuted_court_garnishment', 'deductions', 'باقي «الحجز القضائي»', 'choice', _UNEXEC, 'court_review', True, False),
     ('unexecuted_admin_penalty', 'deductions', 'باقي «الجزاء الإداري»', 'choice', _UNEXEC, 'review_only', False, False),
     ('unexecuted_attendance', 'deductions', 'باقي جزاءات الحضور (تأخير/انصراف/بصمة/تواجد)', 'choice', _UNEXEC, 'not_executed', False, False),
-    ('unexecuted_other', 'deductions', 'باقي أي بند تاني', 'choice', _UNEXEC, 'pending_review', False, False),
+    ('unexecuted_other', 'deductions', 'باقي أي بند آخر', 'choice', _UNEXEC, 'pending_review', False, False),
     # البدلات بند بند (نطاق «بند» = كود البند): تتبع سياسة الحساب، أو تدخل، أو ماتدخلش.
     ('item_in_absence', 'deductions', 'البند في أجر يوم الغياب', 'choice', _ITEM_IN, 'follow', False, False),
     ('item_in_late', 'deductions', 'البند في أجر التأخير', 'choice', _ITEM_IN, 'follow', False, False),
@@ -164,12 +164,12 @@ _R = [
     ('item_in_pifss', 'deductions', 'البند في الأجر الخاضع للتأمينات', 'choice', _ITEM_IN, 'follow', True, False),
     ('item_in_loan_cap', 'deductions', 'البند في أجر حد السلف', 'choice', _ITEM_IN, 'follow', False, False),
     ('admin_penalty_in_cap', 'deductions', 'الجزاء الإداري داخل سقف الجزاءات (م 38)', 'choice',
-     [('1', 'أيوه — مع جزاءات الحضور تحت أجر 5 أيام'), ('0', 'لأ — بره السقف')], '1', True, False),
+     [('1', 'نعم — مع جزاءات الحضور ضمن أجر 5 أيام'), ('0', 'لا — خارج السقف')], '1', True, False),
     ('payslip_publish', 'deductions', 'نشر القسيمة للموظف', 'choice',
-     [('on_lock', 'مع الاعتماد النهائي'), ('manual', 'بزرار «نشر» منفصل بعد الاعتماد')], 'on_lock', False, False),
+     [('on_lock', 'مع الاعتماد النهائي'), ('manual', 'بزر «نشر» منفصل بعد الاعتماد')], 'on_lock', False, False),
     ('unlock_reason_min_chars', 'deductions', 'أقل عدد حروف لسبب فتح الشهر المعتمد', 'number', None, '10', False, False),
     ('debt_cap_includes_overpayment', 'deductions', 'استرداد الصرف الزائد داخل حد الديون (م 59)', 'choice',
-     [('1', 'أيوه — مع السلف في نفس الحد'), ('0', 'لأ — من غير حد')], '1', True, False),
+     [('1', 'نعم — مع السلف في الحد نفسه'), ('0', 'لا — بلا حد')], '1', True, False),
     ('loan_deduction_cap_pct', 'deductions', 'حد خصم الديون والسلف (% من الأجر — م 59)', 'number', None, '10', True, False),
     # --- التأمينات
     ('gl_salaries_expense', 'accounting', 'حساب مصروف الرواتب (مدين)', 'text', None, 'مصروف الرواتب والأجور', False, False),
@@ -177,15 +177,15 @@ _R = [
     ('gl_salaries_payable', 'accounting', 'حساب الرواتب المستحقة — الصافي (دائن)', 'text', None, 'رواتب مستحقة الدفع', False, False),
     ('gl_pifss_payable', 'accounting', 'حساب التأمينات المستحقة (دائن)', 'text', None, 'التأمينات الاجتماعية المستحقة', False, False),
     ('gl_employee_loans', 'accounting', 'حساب سلف الموظفين (دائن)', 'text', None, 'سلف الموظفين', False, False),
-    ('gl_penalties_income', 'accounting', 'حساب حصيلة الجزاءات (دائن — م 40، مش إيراد)', 'text', None, 'صندوق حصيلة الجزاءات', True, False),
-    ('gl_employee_receivables', 'accounting', 'حساب ذمم الموظفين (مدين: تأمينات ماتخصمتش — دائن: استرداد صرف زائد ومتأخرات)', 'text', None, 'ذمم موظفين', False, False),
-    ('gl_other_deductions', 'accounting', 'حساب الخصومات الأخرى (حجز قضائي/عهدة/أي بند تاني — دائن)', 'text', None, 'خصومات موظفين أخرى', False, False),
-    ('pifss_enabled', 'insurance', 'تفعيل التأمينات', 'choice', [('0', 'مقفول'), ('1', 'مفعّل')], '0', True, False),
-    ('pifss_subject', 'insurance', 'مين خاضع للتأمينات', 'choice',
-     [('kuwaiti', 'الكويتيين بس (من الجنسية)'), ('kuwaiti_gcc', 'الكويتيين + مواطني دول الخليج (مد الحماية)'),
+    ('gl_penalties_income', 'accounting', 'حساب حصيلة الجزاءات (دائن — م 40، ليس إيرادًا)', 'text', None, 'صندوق حصيلة الجزاءات', True, False),
+    ('gl_employee_receivables', 'accounting', 'حساب ذمم الموظفين (مدين: تأمينات لم تُخصم — دائن: استرداد صرف زائد ومتأخرات)', 'text', None, 'ذمم موظفين', False, False),
+    ('gl_other_deductions', 'accounting', 'حساب الخصومات الأخرى (حجز قضائي/عهدة/أي بند آخر — دائن)', 'text', None, 'خصومات موظفين أخرى', False, False),
+    ('pifss_enabled', 'insurance', 'تفعيل التأمينات', 'choice', [('0', 'معطّل'), ('1', 'مفعّل')], '0', True, False),
+    ('pifss_subject', 'insurance', 'من يخضع للتأمينات', 'choice',
+     [('kuwaiti', 'الكويتيون فقط (من الجنسية)'), ('kuwaiti_gcc', 'الكويتيون + مواطنو دول الخليج (مد الحماية)'),
       ('all', 'كل الموظفين')], 'kuwaiti', True, False),
-    ('pifss_zero_earned', 'insurance', 'التأمينات في شهر من غير أي أجر مستحق', 'choice',
-     [('charge', 'بتتحسب (حصة الشركة، وحصة الموظف رصيد عليه)'), ('skip', 'مابتتحسبش للشهر ده')], 'charge', True, False),
+    ('pifss_zero_earned', 'insurance', 'التأمينات في شهر بلا أي أجر مستحق', 'choice',
+     [('charge', 'تُحتسب (حصة الشركة، وحصة الموظف رصيد عليه)'), ('skip', 'لا تُحتسب لهذا الشهر')], 'charge', True, False),
     ('pifss_employee_pct', 'insurance', 'نسبة الموظف %', 'number', None, '10.5', True, False),
     ('pifss_employer_pct', 'insurance', 'نسبة الشركة %', 'number', None, '11.5', True, False),
     ('pifss_salary_cap', 'insurance', 'سقف الأجر الخاضع', 'number', None, '2750', True, False),
@@ -347,7 +347,7 @@ def validate(key, value):
             raise ValueError(f"«{meta['label']}» تاريخ (سنة-شهر-يوم)")
     if meta['type'] == 'text':
         if not v or len(v) > 120:
-            raise ValueError(f"«{meta['label']}» نص (لحد 120 حرف)")
+            raise ValueError(f"«{meta['label']}» نص (حتى 120 حرفًا)")
         return v
     if meta['type'] == 'choice':
         if v not in {c for c, _ in meta['choices']}:
@@ -356,9 +356,9 @@ def validate(key, value):
         try:
             n = float(v)
         except ValueError:
-            raise ValueError(f"«{meta['label']}» لازم رقم")
+            raise ValueError(f"«{meta['label']}» يجب أن يكون رقمًا")
         if n < 0:
-            raise ValueError(f"«{meta['label']}» مايبقاش سالب")
+            raise ValueError(f"«{meta['label']}» لا يمكن أن يكون سالبًا")
         v = ('%g' % n)
     return v
 
@@ -370,11 +370,11 @@ def add(conn, key, value, effective_from, user_id, scope='company', scope_id=Non
     if scope not in SCOPES:
         raise ValueError('نطاق غير معروف')
     if scope != 'company' and not str(scope_id or '').strip():
-        raise ValueError('حدد الموظف أو المجموعة')
+        raise ValueError('حدّد الموظف أو المجموعة')
     try:
         eff = datetime.strptime(str(effective_from)[:10], '%Y-%m-%d').date().isoformat()
     except ValueError:
-        raise ValueError('تاريخ السريان غلط')
+        raise ValueError('تاريخ السريان غير صحيح')
     if len((note or '').strip()) < 3:
         raise ValueError('اكتب سبب التغيير')
     cur = conn.execute('''INSERT INTO payroll_policies (key, value, scope, scope_id, effective_from, note, created_by)
@@ -391,7 +391,7 @@ def revoke(conn, policy_id, user_id, reason):
     n = conn.execute('''UPDATE payroll_policies SET revoked_by = ?, revoked_at = CURRENT_TIMESTAMP, revoke_reason = ?
                         WHERE id = ? AND revoked_at IS NULL''', (user_id, reason.strip(), int(policy_id))).rowcount
     if not n:
-        raise ValueError('السياسة دي مش موجودة أو اتلغت')
+        raise ValueError('هذه السياسة غير موجودة أو أُلغيت')
 
 
 def history(conn, key=None):
@@ -556,15 +556,15 @@ def add_pifss_fund(conn, name, employee_pct, employer_pct, salary_cap, effective
     if country not in dict(GCC_COUNTRIES):
         raise ValueError('الدولة غير معروفة')
     if len((name or '').strip()) < 2:
-        raise ValueError('اسم الصندوق')
+        raise ValueError('أدخل اسم الصندوق')
     try:
         e, r = float(employee_pct), float(employer_pct)
         cap = float(salary_cap) if str(salary_cap or '').strip() else None
         eff = datetime.strptime(str(effective_from)[:10], '%Y-%m-%d').date().isoformat()
     except ValueError:
-        raise ValueError('النسب والسقف أرقام، والتاريخ صحيح')
+        raise ValueError('يجب أن تكون النسب والسقف أرقامًا، والتاريخ صحيحًا')
     if not (0 <= e <= 100 and 0 <= r <= 100):
-        raise ValueError('النسبة من 0 لـ 100')
+        raise ValueError('النسبة من 0 إلى 100')
     cur = conn.execute('''INSERT INTO pifss_funds (name, employee_pct, employer_pct, salary_cap, country, effective_from,
                           note, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)''',
                        (name.strip(), e, r, cap, country, eff, note or None, user_id))

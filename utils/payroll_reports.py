@@ -97,7 +97,7 @@ def build(conn, month, year, dept=None, with_days=True):
                     d['code'] == u.get('code') and d['no'] == r['employee_number'] for d in ded_det):
                 ded_det.append({'no': r['employee_number'], 'name': name, 'item': u.get('name_ar') or u.get('code'),
                                 'code': u.get('code'), 'amount': 0.0, 'carried': round(float(u['remaining']), 3),
-                                'how': 'اتحسب وماتخصمش الشهر ده — اترحّل رصيد'})
+                                'how': 'احتُسب ولم يُخصم هذا الشهر — رُحّل رصيدًا'})
         if per:
             ded_sum.append({'no': r['employee_number'], 'name': name, 'department': m['department'],
                             'items': per, 'total': round(sum(per.values()), 3)})
@@ -173,7 +173,7 @@ def workbook(rep, company=''):
           ['', 'الإجمالي', '', o['weekday_hours'], o['weekday_amount'], o['weekend_hours'], o['weekend_amount'],
            o['holiday_hours'], o['holiday_amount'], o['hours'], o['amount']], [9, 26, 16, 10, 12, 10, 12, 10, 12, 13, 13])
     sheet(wb.create_sheet(), 'الإضافي تفصيلي', [('رقم', 'no'), ('الاسم', 'name'), ('اليوم', 'date'), ('النوع', 'kind'),
-                                                ('الخروج', 'check_out'), ('الدقايق', 'minutes'), ('الساعات', 'hours'),
+                                                ('الخروج', 'check_out'), ('الدقائق', 'minutes'), ('الساعات', 'hours'),
                                                 ('المبلغ', 'amount')], rep['ot_days'],
           ['', 'الإجمالي', '', '', '', sum(x['minutes'] for x in rep['ot_days']),
            round(sum(x['hours'] for x in rep['ot_days']), 2), round(sum(x['amount'] for x in rep['ot_days']), 3)],
@@ -186,7 +186,7 @@ def workbook(rep, company=''):
           ['', 'الإجمالي', ''] + [rep['ded_totals'][c] for c, _ in codes] + [rep['ded_total']],
           [9, 26, 16] + [14] * len(codes) + [12])
     sheet(wb.create_sheet(), 'الخصومات تفصيلي', [('رقم', 'no'), ('الاسم', 'name'), ('البند', 'item'), ('المخصوم', 'amount'),
-                                                 ('المرحّل', 'carried'), ('اتحسب إزاي', 'how')], rep['ded_detail'],
+                                                 ('المرحّل', 'carried'), ('طريقة الاحتساب', 'how')], rep['ded_detail'],
           ['', 'الإجمالي', '', round(sum(x['amount'] for x in rep['ded_detail']), 3),
            round(sum(x['carried'] for x in rep['ded_detail']), 3), ''], [9, 26, 34, 12, 12, 70])
     return wb

@@ -196,9 +196,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     const bx = document.getElementById('eosBalances');
                     const f3 = v => Number(v || 0).toFixed(3);
                     let bh = '';
-                    if (c.loans_total) bh += `<div>سلف متبقية بتتخصم: <b>${f3(c.loans_total)}</b></div>`;
-                    if ((c.balances || []).length) bh += '<div>أرصدة مستحقة بتتخصم: ' + c.balances.map(b => `${b.name} <b>${f3(b.remaining)}</b>`).join('، ') + '</div>';
-                    if ((c.balances_review || []).length) bh += '<div>محتاج قرار ومش هيتخصم لوحده: ' + c.balances_review.map(b => `${b.name} ${f3(b.remaining)}`).join('، ') + '</div>';
+                    if (c.loans_total) bh += `<div>سلف متبقية ستُخصم: <b>${f3(c.loans_total)}</b></div>`;
+                    if ((c.balances || []).length) bh += '<div>أرصدة مستحقة ستُخصم: ' + c.balances.map(b => `${b.name} <b>${f3(b.remaining)}</b>`).join('، ') + '</div>';
+                    if ((c.balances_review || []).length) bh += '<div>يحتاج إلى قرار ولن يُخصم تلقائيًا: ' + c.balances_review.map(b => `${b.name} ${f3(b.remaining)}`).join('، ') + '</div>';
                     if (bh) bh += `<div class="mt-1">الصافي بعد الخصم: <b>${f3(c.net)}</b></div>`;
                     bx.innerHTML = bh; bx.classList.toggle('d-none', !bh);
                     document.getElementById('pifssHint').textContent = c.is_kuwaiti

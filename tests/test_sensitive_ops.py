@@ -284,7 +284,7 @@ def test_fingers_of_another_algorithm_version_are_not_sent(web, monkeypatch):
     monkeypatch.setattr(da, '_connect', lambda d: dst)
     emp = con.execute("SELECT * FROM employees WHERE id = 1").fetchone()
     details, ver = da.push_direct(con, {'id': 1, 'device_ip': 'x'}, [emp])
-    assert details[0]['status'] == 'warning' and 'بإصدار غير إصدار الجهاز' in details[0]['message']
+    assert details[0]['status'] == 'warning' and 'بإصدار يختلف عن إصدار الجهاز' in details[0]['message']
     assert _user(dst, '101') is not None and not dst.templates
 
 

@@ -1,61 +1,61 @@
 {% extends "base.html" %}
 
-{% block title %}مين يبصم فين{% endblock %}
+{% block title %}من يبصم وأين{% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
     <div>
-        <h1 class="h2"><i class="fas fa-user-lock me-2"></i>مين يبصم فين</h1>
-        <div class="report-desc">كل الموظفين بيتنزّلوا على كل الأجهزة ببصماتهم عادي، والموظف اللي تحدّد له أجهزة يبقى <b>متوقف</b> على باقي الأجهزة: الجهاز نفسه يرفض بصمته. على الأجهزة القديمة (IP) بيتعطّل وهو على الجهاز. وعلى أجهزة ADMS (زي SpeedFace) الجهاز مابيقبلش أمر التعطيل، فالموظف بيفضل متسجّل عليه بس بصماته (صوابع ووش وكف) بتتمسح منه والكارت والباسورد بيتشالوا، بعد ما بصماته تتحفظ عندنا. ولو سمحت له تاني بترجع عليه بصماته. ولو بصمة وصلت من جهاز مش مسموح له، مابتتحسبش في الحضور.</div>
+        <h1 class="h2"><i class="fas fa-user-lock me-2"></i>من يبصم وأين</h1>
+        <div class="report-desc">يُنزَّل جميع الموظفين على كل الأجهزة ببصماتهم بشكل طبيعي، والموظف الذي تُحدَّد له أجهزة يصبح <b>متوقفًا</b> على باقي الأجهزة: الجهاز نفسه يرفض بصمته. على الأجهزة القديمة (IP) يُعطَّل وهو على الجهاز. أما أجهزة ADMS (مثل SpeedFace) فلا تقبل أمر التعطيل، فيبقى الموظف مسجّلًا عليها لكن تُحذف بصماته (الأصابع والوجه والكف) ويُزال الكارت وكلمة المرور، بعد حفظ بصماته في النظام. وإذا سمحت له مرة أخرى تعود بصماته إلى الجهاز. وإذا وصلت بصمة من جهاز غير مسموح له، فلا تُحتسب في الحضور.</div>
     </div>
     <div class="btn-toolbar mb-2 mb-md-0">
         <a href="{{ url_for('attendance.fingerprint_settings_page') }}" class="btn btn-outline-secondary me-2">
             <i class="fas fa-sliders-h me-2"></i>إعدادات البصمة
         </a>
-        <button class="btn btn-primary me-2" onclick="printReport()" title="بنفس الفلاتر اللي مختارها">
+        <button class="btn btn-primary me-2" onclick="printReport()" title="بنفس الفلاتر المختارة">
             <i class="fas fa-file-pdf me-2"></i>طباعة التقرير / PDF
         </button>
         <a href="{{ url_for('attendance.devices') }}" class="btn btn-outline-secondary">
-            <i class="fas fa-arrow-left me-2"></i>رجوع للأجهزة
+            <i class="fas fa-arrow-left me-2"></i>العودة إلى الأجهزة
         </a>
     </div>
 </div>
 
 {% if not devices %}
-<div class="alert alert-warning">مفيش أجهزة شغالة.</div>
+<div class="alert alert-warning">لا توجد أجهزة تعمل.</div>
 {% else %}
 
 <div class="alert alert-light border small mb-3">
-    <div class="fw-bold mb-1"><i class="fas fa-info-circle me-1 text-primary"></i>قبل ما تحدّد: بصمة الموظف لازم تنفع على الجهاز</div>
-    كل جهاز بيقرا البصمة بإصدار معيّن، والبصمة اللي اتسجّلت على جهاز بإصدار تاني مابتشتغلش عليه. عشان كده جنب كل خانة علامة:
-    <span class="ms-2"><i class="fas fa-check-circle text-success"></i> بصمته تنفع على الجهاز</span>
-    <span class="ms-2"><i class="fas fa-exclamation-triangle text-warning"></i> مالوش بصمة تنفع عليه: لازم يبصم عليه مرة الأول</span>
-    <span class="ms-2"><i class="fas fa-question-circle text-secondary"></i> إصدار الجهاز لسه مش معروف (بيتعرف بعد أول مزامنة)</span>
-    <span class="ms-2"><i class="fas fa-times-circle text-danger"></i> مالوش بصمات محفوظة خالص</span>
-    <div class="mt-1">ولو حدّدت لموظف أجهزة مفيش ولا واحد فيها بصمته تنفع عليه، البرنامج هينبّهك قبل الحفظ، عشان مايتحبسش من غير ما يعرف يبصم في أي حتة.</div>
+    <div class="fw-bold mb-1"><i class="fas fa-info-circle me-1 text-primary"></i>قبل التحديد: يجب أن تكون بصمة الموظف صالحة على الجهاز</div>
+    يقرأ كل جهاز البصمة بإصدار معيّن، والبصمة المسجّلة على جهاز بإصدار آخر لا تعمل عليه. لذلك توجد بجانب كل خانة علامة:
+    <span class="ms-2"><i class="fas fa-check-circle text-success"></i> بصمته صالحة على الجهاز</span>
+    <span class="ms-2"><i class="fas fa-exclamation-triangle text-warning"></i> ليس له بصمة صالحة عليه: يجب أن يبصم عليه مرة أولًا</span>
+    <span class="ms-2"><i class="fas fa-question-circle text-secondary"></i> إصدار الجهاز غير معروف بعد (يُعرف بعد أول مزامنة)</span>
+    <span class="ms-2"><i class="fas fa-times-circle text-danger"></i> ليس له أي بصمات محفوظة</span>
+    <div class="mt-1">وإذا حدّدت لموظف أجهزة لا تصلح بصمته على أيٍّ منها، فسينبّهك البرنامج قبل الحفظ، حتى لا يبقى دون قدرة على البصم في أي مكان.</div>
 </div>
 
 {% if stopped_count %}
 <div class="alert alert-light border d-flex flex-wrap align-items-center gap-2 small">
     <i class="fas fa-user-slash text-danger"></i>
-    <span><b>{{ stopped_count }}</b> موظف موقوف (غير نشط أو منتهي خدمته). اللي اتوقفوا قبل التحديث ممكن يكونوا لسه على أجهزة ADMS
-        وبيبصموا، لأن الجهاز كان بيتجاهل أمر التعطيل. الزرار ده بيمسح بصماتهم (والكارت والباسورد) من كل أجهزة ADMS وهم بيفضلوا متسجّلين، بعد ما بصماتهم تتحفظ عندنا،
-        ولو رجّعت حد فيهم نشط بترجع بصماته على الجهاز.</span>
-    <button class="btn btn-sm btn-outline-danger ms-auto" onclick="removeStopped()"><i class="fas fa-user-minus me-1"></i>شيل الموقوفين من أجهزة ADMS</button>
+    <span><b>{{ stopped_count }}</b> موظف موقوف (غير نشط أو منتهية خدمته). الذين أُوقفوا قبل التحديث قد يكونون ما زالوا على أجهزة ADMS
+        ويبصمون، لأن الجهاز كان يتجاهل أمر التعطيل. هذا الزر يحذف بصماتهم (والكارت وكلمة المرور) من كل أجهزة ADMS مع بقائهم مسجّلين، بعد حفظ بصماتهم في النظام،
+        وإذا أعدت أحدهم إلى حالة نشط تعود بصماته إلى الجهاز.</span>
+    <button class="btn btn-sm btn-outline-danger ms-auto" onclick="removeStopped()"><i class="fas fa-user-minus me-1"></i>إزالة الموقوفين من أجهزة ADMS</button>
 </div>
 {% endif %}
 {% set no_branch = branch_counts.get('', 0) %}
 {% if no_branch %}
 <div class="alert alert-warning small">
     <i class="fas fa-exclamation-triangle me-1"></i>
-    <b>{{ no_branch }}</b> موظف مالهمش فرع في بياناتهم. الفروع اللي في صفحة الفروع بتظهر هنا، بس الموظف لازم يتحدّد له فرعه
-    عشان «كل واحد على أجهزة فرعه» تشتغل: اختار «بدون فرع» من الفلتر، حدّد الموظفين، واختار فرعهم من «حطّهم في فرع».
+    <b>{{ no_branch }}</b> موظف ليس لهم فرع في بياناتهم. تظهر هنا الفروع الموجودة في صفحة الفروع، لكن يجب تحديد فرع كل موظف
+    حتى يعمل خيار «كل موظف على أجهزة فرعه»: اختر «بدون فرع» من الفلتر، وحدّد الموظفين، ثم اختر فرعهم من «انقلهم إلى فرع».
 </div>
 {% endif %}
 {% set nob = devices|selectattr('branch_name', 'none')|list + devices|selectattr('branch_name', 'equalto', '')|list %}
 {% if nob %}
 <div class="alert alert-warning small">
-    <i class="fas fa-microchip me-1"></i>أجهزة مالهاش فرع: <b>{{ nob|map(attribute='device_name')|join('، ') }}</b> —
+    <i class="fas fa-microchip me-1"></i>أجهزة ليس لها فرع: <b>{{ nob|map(attribute='device_name')|join('، ') }}</b> —
     حدّد فرع كل جهاز من صفحة الأجهزة (تعديل الجهاز).
 </div>
 {% endif %}
@@ -86,7 +86,7 @@
                 <label class="form-label small">الحالة</label>
                 <select id="f-state" class="form-select form-select-sm">
                     <option value="">الكل</option>
-                    <option value="all">بيبصم على كل الأجهزة</option>
+                    <option value="all">يبصم على كل الأجهزة</option>
                     <option value="limited">محدّد له أجهزة</option>
                 </select>
             </div>
@@ -96,24 +96,24 @@
 
 <div class="card shadow-sm mb-3 border-primary">
     <div class="card-header bg-white py-2"><b>للموظفين المحدّدين (<span id="sel-count">0</span>)</b>
-        <span class="small text-muted ms-2">حدّد الموظفين من الجدول تحت (أو «تحديد الكل» بعد الفلتر)، وبعدين:</span></div>
+        <span class="small text-muted ms-2">حدّد الموظفين من الجدول أدناه (أو «تحديد الكل» بعد الفلتر)، ثم:</span></div>
     <div class="card-body py-2">
         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
             <span class="badge bg-primary">1</span>
-            <span class="small fw-bold">حطّهم في فرع:</span>
+            <span class="small fw-bold">انقلهم إلى فرع:</span>
             <select id="move-branch" class="form-select form-select-sm" style="max-width: 200px">
-                <option value="">— اختار الفرع —</option>
-                {% for b in branches %}<option value="{{ b }}">{{ b }}{% if branch_devices.get(b) %} ({{ branch_devices[b]|length }} جهاز){% else %} (مالوش أجهزة){% endif %}</option>{% endfor %}
+                <option value="">— اختر الفرع —</option>
+                {% for b in branches %}<option value="{{ b }}">{{ b }}{% if branch_devices.get(b) %} ({{ branch_devices[b]|length }} جهاز){% else %} (لا توجد أجهزة){% endif %}</option>{% endfor %}
             </select>
             <label class="form-check form-check-inline mb-0 small">
                 <input class="form-check-input" type="checkbox" id="move-restrict" checked>
-                <span class="form-check-label">ويبصموا على أجهزة الفرع ده بس</span>
+                <span class="form-check-label">ويبصمون على أجهزة هذا الفرع فقط</span>
             </label>
-            <button class="btn btn-sm btn-primary" onclick="moveBranch()"><i class="fas fa-people-arrows me-1"></i>حطّهم</button>
+            <button class="btn btn-sm btn-primary" onclick="moveBranch()"><i class="fas fa-people-arrows me-1"></i>انقلهم</button>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-2">
             <span class="badge bg-secondary">2</span>
-            <span class="small fw-bold">أو اختار يبصموا فين من غير ما تغيّر فرعهم:</span>
+            <span class="small fw-bold">أو اختر أين يبصمون دون تغيير فرعهم:</span>
             {% for b, ids in branch_devices|dictsort %}
             <label class="form-check form-check-inline mb-0" title="{% for d in devices if d['id'] in ids %}{{ d['device_name'] }} {% endfor %}">
                 <input class="form-check-input bulk-dev" type="checkbox" value="{{ ids|join(',') }}">
@@ -124,13 +124,13 @@
             {% for d in devices if d['id'] not in placed %}
             <label class="form-check form-check-inline mb-0">
                 <input class="form-check-input bulk-dev" type="checkbox" value="{{ d['id'] }}">
-                <span class="form-check-label small">{{ d['device_name'] }} <span class="text-muted">(جهاز من غير فرع)</span></span>
+                <span class="form-check-label small">{{ d['device_name'] }} <span class="text-muted">(جهاز بدون فرع)</span></span>
             </label>
             {% endfor %}
             <button class="btn btn-sm btn-outline-primary" onclick="bulkSet()"><i class="fas fa-check me-1"></i>طبّق</button>
-            <button class="btn btn-sm btn-outline-success" onclick="bulkAll()"><i class="fas fa-globe me-1"></i>يبصموا في كل الفروع</button>
+            <button class="btn btn-sm btn-outline-success" onclick="bulkAll()"><i class="fas fa-globe me-1"></i>يبصمون في كل الفروع</button>
             <button class="btn btn-sm btn-outline-secondary" onclick="bulkBranch()" title="الفرع المكتوب في بيانات الموظف">
-                <i class="fas fa-code-branch me-1"></i>كل واحد في فرعه المكتوب في بياناته
+                <i class="fas fa-code-branch me-1"></i>كل موظف في الفرع المسجّل في بياناته
             </button>
         </div>
     </div>
@@ -138,7 +138,7 @@
 
 <div class="card shadow-sm mb-3">
     <div class="card-header bg-white d-flex justify-content-between align-items-center">
-        <span><i class="fas fa-users me-2"></i>الموظفين النشطين <span class="badge bg-secondary" id="vis-count"></span></span>
+        <span><i class="fas fa-users me-2"></i>الموظفون النشطون <span class="badge bg-secondary" id="vis-count"></span></span>
         <button class="btn btn-success btn-sm" id="save-btn" onclick="saveChanged()" disabled>
             <i class="fas fa-save me-1"></i>حفظ التعديلات (<span id="dirty-count">0</span>)
         </button>
@@ -154,10 +154,10 @@
                     <th>الفرع</th>
                     <th>الحالة</th>
                     {% for d in devices %}
-                    <th class="text-center small"><span class="fw-bold">{{ d['branch_name'] or 'من غير فرع' }}</span>
+                    <th class="text-center small"><span class="fw-bold">{{ d['branch_name'] or 'بدون فرع' }}</span>
                         <br><span class="fw-normal">{{ d['device_name'] }}</span>
                         <span class="badge {{ 'bg-dark' if d['is_adms'] else 'bg-secondary' }} fw-normal">{{ 'ADMS' if d['is_adms'] else 'IP' }}</span>
-                        <br><span class="text-muted fw-normal" dir="ltr">{{ dev_labels.get(d['id']) or 'الإصدار مش معروف' }}</span></th>
+                        <br><span class="text-muted fw-normal" dir="ltr">{{ dev_labels.get(d['id']) or 'الإصدار غير معروف' }}</span></th>
                     {% endfor %}
                 </tr>
             </thead>
@@ -178,10 +178,10 @@
                     <td class="text-center text-nowrap">
                         <input type="checkbox" class="form-check-input dev" value="{{ d['id'] }}" data-ready="{{ rd }}"
                                {% if allowed is none or d['id'] in allowed %}checked{% endif %}>
-                        {% if rd == 'ok' %}<i class="fas fa-check-circle text-success small" title="بصمته تنفع على الجهاز ده"></i>
-                        {% elif rd == 'none' %}<i class="fas fa-exclamation-triangle text-warning small" title="مالوش بصمة بإصدار الجهاز ده — لازم يبصم عليه مرة"></i>
-                        {% elif rd == 'empty' %}<i class="fas fa-times-circle text-danger small" title="مالوش بصمات محفوظة"></i>
-                        {% else %}<i class="fas fa-question-circle text-secondary small" title="إصدار الجهاز لسه مش معروف"></i>{% endif %}
+                        {% if rd == 'ok' %}<i class="fas fa-check-circle text-success small" title="بصمته صالحة على هذا الجهاز"></i>
+                        {% elif rd == 'none' %}<i class="fas fa-exclamation-triangle text-warning small" title="ليس له بصمة بإصدار هذا الجهاز — يجب أن يبصم عليه مرة"></i>
+                        {% elif rd == 'empty' %}<i class="fas fa-times-circle text-danger small" title="ليس له بصمات محفوظة"></i>
+                        {% else %}<i class="fas fa-question-circle text-secondary small" title="إصدار الجهاز غير معروف بعد"></i>{% endif %}
                     </td>
                     {% endfor %}
                 </tr>
@@ -194,16 +194,16 @@
 {% if ignored %}
 <div class="card shadow-sm mb-4" id="ignored-card">
     <div class="card-header bg-white d-flex flex-wrap align-items-center gap-2">
-        <span><i class="fas fa-ban me-2 text-danger"></i>بصمات وصلت من جهاز مش مسموح للموظف (مااتحسبتش) <span class="badge bg-secondary">{{ ignored|length }}</span></span>
+        <span><i class="fas fa-ban me-2 text-danger"></i>بصمات وصلت من جهاز غير مسموح للموظف (لم تُحتسب) <span class="badge bg-secondary">{{ ignored|length }}</span></span>
         <div class="ms-auto d-flex flex-wrap gap-2 align-items-center">
             <label class="form-check form-check-inline mb-0 small">
                 <input class="form-check-input" type="checkbox" id="ign-allow">
-                <span class="form-check-label">وخلّيه يبصم على الجهاز ده من هنا ورايح</span>
+                <span class="form-check-label">واسمح له بالبصم على هذا الجهاز من الآن فصاعدًا</span>
             </label>
             <button class="btn btn-sm btn-success" onclick="acceptPunches()"><i class="fas fa-check me-1"></i>احسب المحدّدة (سماح)</button>
         </div>
     </div>
-    <div class="small text-muted px-3 pt-2">«احسب» بيدخّل البصمة في الحضور زي أي بصمة عادية. الشهور اللي كشفها اتقفل مابتتلمسش.</div>
+    <div class="small text-muted px-3 pt-2">«احسب» يُدخل البصمة في الحضور مثل أي بصمة عادية. الشهور التي أُقفل كشفها لا تتأثر.</div>
     <div class="table-responsive" style="max-height: 50vh;">
         <table class="table table-sm mb-0 align-middle">
             <thead class="table-light"><tr><th><input type="checkbox" class="form-check-input" id="ign-all"></th><th>الموظف</th><th>الجهاز</th><th>وقت البصمة</th><th></th></tr></thead>
@@ -212,7 +212,7 @@
                 <tr><td><input type="checkbox" class="form-check-input ign-row" value="{{ r['id'] }}"></td>
                     <td>{{ r['employee_number'] }} — {{ r['name'] }}</td><td>{{ r['device_name'] or '؟' }}</td>
                     <td dir="ltr">{{ r['check_time'] }}</td>
-                    <td><button class="btn btn-sm btn-link p-0" onclick="acceptPunches([{{ r['id'] }}])">احسبها</button></td></tr>
+                    <td><button class="btn btn-sm btn-link p-0" onclick="acceptPunches([{{ r['id'] }}])">احتسبها</button></td></tr>
                 {% endfor %}
             </tbody>
         </table>
@@ -243,8 +243,8 @@
         const cur = current(tr);
         const cell = tr.querySelector('.state');
         if (cur === '*') cell.innerHTML = '<span class="badge bg-success">كل الأجهزة</span>';
-        else if (cur === '') cell.innerHTML = '<span class="badge bg-danger">ولا جهاز!</span>';
-        else if (!canPunch(tr, cur.split(','))) cell.innerHTML = '<span class="badge bg-warning text-dark" title="مفيش ولا جهاز مسموح له بصمته تنفع عليه">مش هيعرف يبصم!</span>';
+        else if (cur === '') cell.innerHTML = '<span class="badge bg-danger">لا يوجد جهاز!</span>';
+        else if (!canPunch(tr, cur.split(','))) cell.innerHTML = '<span class="badge bg-warning text-dark" title="لا يوجد جهاز مسموح له تصلح عليه بصمته">لن يتمكن من البصم!</span>';
         else cell.innerHTML = '<span class="badge bg-primary">محدّد</span>';
         tr.classList.toggle('table-warning', cur !== tr.dataset.orig);
         tr.dataset.state = cur === '*' ? 'all' : 'limited';
@@ -291,23 +291,23 @@
             method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
         });
         const j = await r.json();
-        let msg = `اتحفظ: ${j.changed} موظف`;
-        if (j.commands) msg += ` — ${j.commands} أمر اتبعت لأجهزة ADMS`;
-        if (j.skipped && j.skipped.length) msg += `\n\nمااتغيّروش (${j.skipped.length}):\n` + j.skipped.slice(0, 20).join('\n');
-        if (j.warnings && j.warnings.length) msg += `\n\n⚠ دول اتحفظوا بس مالهمش بصمة تنفع على الأجهزة المسموحة لهم — لازم يبصموا عليها مرة (${j.warnings.length}):\n` + j.warnings.slice(0, 20).join('\n');
+        let msg = `تم الحفظ: ${j.changed} موظف`;
+        if (j.commands) msg += ` — ${j.commands} أمر أُرسل إلى أجهزة ADMS`;
+        if (j.skipped && j.skipped.length) msg += `\n\nلم يتغيّروا (${j.skipped.length}):\n` + j.skipped.slice(0, 20).join('\n');
+        if (j.warnings && j.warnings.length) msg += `\n\n⚠ حُفظ هؤلاء لكن ليس لهم بصمة صالحة على الأجهزة المسموحة لهم — يجب أن يبصموا عليها مرة (${j.warnings.length}):\n` + j.warnings.slice(0, 20).join('\n');
         alert(msg);
         location.reload();
     }
     function confirmStuck(list) {
         if (!list.length) return true;
-        return confirm(`⚠ الموظفين دول مالهمش بصمة تنفع على ولا جهاز من اللي اخترته، يعني مش هيعرفوا يبصموا خالص لحد ما يبصموا على الجهاز ده مرة:\n\n`
-            + list.slice(0, 25).join('\n') + (list.length > 25 ? `\n… و${list.length - 25} كمان` : '')
-            + '\n\nتكمل برضه؟');
+        return confirm(`⚠ هؤلاء الموظفون ليس لهم بصمة صالحة على أي جهاز اخترته، أي لن يتمكنوا من البصم إطلاقًا حتى يبصموا على الجهاز مرة:\n\n`
+            + list.slice(0, 25).join('\n') + (list.length > 25 ? `\n… و${list.length - 25} آخرون` : '')
+            + '\n\nهل تريد المتابعة رغم ذلك؟');
     }
     window.saveChanged = function () {
         const changed = rows.filter(tr => current(tr) !== tr.dataset.orig);
         const empty = changed.filter(tr => current(tr) === '');
-        if (empty.length) { alert('فيه موظفين مش مختار لهم ولا جهاز — اختار جهاز واحد على الأقل:\n' + empty.map(t => t.dataset.name).join('\n')); return; }
+        if (empty.length) { alert('يوجد موظفون لم يُختر لهم أي جهاز — اختر جهازًا واحدًا على الأقل:\n' + empty.map(t => t.dataset.name).join('\n')); return; }
         const stuck = changed.filter(tr => current(tr) !== '*' && !canPunch(tr, current(tr).split(','))).map(t => t.dataset.name);
         if (!confirmStuck(stuck)) return;
         post({rows: changed.map(tr => ({num: tr.dataset.num, devices: current(tr) === '*' ? null : current(tr).split(',')}))});
@@ -315,62 +315,62 @@
     window.bulkSet = function () {
         const sel = selected();
         const devs = Array.from(document.querySelectorAll('.bulk-dev:checked')).flatMap(b => b.value.split(','));
-        if (!sel.length) return alert('حدّد موظفين الأول');
-        if (!devs.length) return alert('اختار فرع واحد على الأقل');
+        if (!sel.length) return alert('حدّد الموظفين أولًا');
+        if (!devs.length) return alert('اختر فرعًا واحدًا على الأقل');
         const all = document.querySelectorAll('.bulk-dev:not(:checked)').length === 0;
         if (!all && !confirmStuck(sel.filter(tr => !canPunch(tr, devs)).map(t => t.dataset.name))) return;
         post({rows: sel.map(tr => ({num: tr.dataset.num, devices: all ? null : devs}))});
     };
     window.bulkAll = function () {
         const sel = selected();
-        if (!sel.length) return alert('حدّد موظفين الأول');
+        if (!sel.length) return alert('حدّد الموظفين أولًا');
         post({rows: sel.map(tr => ({num: tr.dataset.num, devices: null}))});
     };
     window.moveBranch = async function () {
         const sel = selected();
         const b = document.getElementById('move-branch').value;
         const restrict = document.getElementById('move-restrict').checked;
-        if (!sel.length) return alert('حدّد موظفين الأول');
-        if (!b) return alert('اختار الفرع');
+        if (!sel.length) return alert('حدّد الموظفين أولًا');
+        if (!b) return alert('اختر الفرع');
         const byBranch = {{ branch_devices|tojson }};
-        if (restrict && !byBranch[b]) return alert(`فرع «${b}» مالوش أجهزة. حدّد فرع الجهاز من صفحة الأجهزة (تعديل الجهاز) الأول، أو شيل علامة «ويبصموا على أجهزة الفرع ده بس».`);
-        let msg = `الـ ${sel.length} موظف هيتكتب فرعهم «${b}» في بياناتهم`;
-        if (restrict) msg += ` ويبصموا على أجهزته بس، ويتوقفوا على باقي الفروع`;
-        if (!confirm(msg + '. تكمل؟')) return;
+        if (restrict && !byBranch[b]) return alert(`فرع «${b}» ليس له أجهزة. حدّد فرع الجهاز من صفحة الأجهزة (تعديل الجهاز) أولًا، أو ألغِ علامة «ويبصمون على أجهزة هذا الفرع فقط».`);
+        let msg = `سيُسجَّل فرع «${b}» في بيانات ${sel.length} موظف`;
+        if (restrict) msg += ` ويبصمون على أجهزته فقط، ويُوقفون على باقي الفروع`;
+        if (!confirm(msg + '. هل تريد المتابعة؟')) return;
         if (restrict && !confirmStuck(sel.filter(tr => !canPunch(tr, byBranch[b].map(String))).map(t => t.dataset.name))) return;
         const r = await fetch("{{ url_for('attendance.device_access_save') }}", {
             method: 'POST', headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({set_branch: b, nums: sel.map(tr => tr.dataset.num), restrict: restrict})
         });
         const j = await r.json();
-        let out = `اتنقل ${j.moved} موظف لفرع «${b}».`;
-        if (restrict) out += ` واتحدّد لـ ${j.changed} منهم يبصموا على أجهزته بس.`;
+        let out = `تم نقل ${j.moved} موظف إلى فرع «${b}».`;
+        if (restrict) out += ` وحُدّد لـ ${j.changed} منهم البصم على أجهزته فقط.`;
         if (j.commands) out += ` (${j.commands} أمر لأجهزة ADMS)`;
         alert(out);
         location.reload();
     };
     window.removeStopped = async function () {
-        if (!confirm('بصمات كل الموظفين الموقوفين هتتمسح من كل أجهزة ADMS وهم هيفضلوا متسجّلين (بصماتهم بتتحفظ عندنا الأول). تكمل؟')) return;
+        if (!confirm('ستُحذف بصمات جميع الموظفين الموقوفين من كل أجهزة ADMS مع بقائهم مسجّلين (تُحفظ بصماتهم في النظام أولًا). هل تريد المتابعة؟')) return;
         const r = await fetch("{{ url_for('attendance.device_access_remove_stopped') }}", {method: 'POST'});
         const j = await r.json();
-        let msg = `${j.employees} موظف موقوف:\n- ${j.deleted} اتبعت لهم مسح البصمات (محفوظة عندنا)`;
-        if (j.backup) msg += `\n- ${j.backup} لسه بنطلب بصماتهم من الجهاز الأول، وبتتمسح أول ما توصل`;
+        let msg = `${j.employees} موظف موقوف:\n- ${j.deleted} أُرسل لهم أمر حذف البصمات (محفوظة في النظام)`;
+        if (j.backup) msg += `\n- ${j.backup} ما زلنا نطلب بصماتهم من الجهاز أولًا، وستُحذف فور وصولها`;
         alert(msg);
     };
     const ignAll = document.getElementById('ign-all');
     if (ignAll) ignAll.addEventListener('change', e => document.querySelectorAll('.ign-row').forEach(b => b.checked = e.target.checked));
     window.acceptPunches = async function (ids) {
         ids = ids || Array.from(document.querySelectorAll('.ign-row:checked')).map(b => b.value);
-        if (!ids.length) return alert('حدّد بصمات الأول');
+        if (!ids.length) return alert('حدّد البصمات أولًا');
         const allow = document.getElementById('ign-allow').checked;
-        if (!confirm(`${ids.length} بصمة هتدخل الحضور${allow ? '، والموظفين دول هيبقوا مسموح لهم يبصموا على الأجهزة دي' : ''}. تكمل؟`)) return;
+        if (!confirm(`${ids.length} بصمة ستدخل الحضور${allow ? '، وسيُسمح لهؤلاء الموظفين بالبصم على هذه الأجهزة' : ''}. هل تريد المتابعة؟`)) return;
         const r = await fetch("{{ url_for('attendance.device_access_accept_punches') }}", {
             method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ids: ids, allow_device: allow})
         });
         const j = await r.json();
-        let msg = `اتحسبت ${j.accepted} بصمة`;
-        if (j.locked) msg += `\n${j.locked} في شهر كشفه مقفول — ماتلمستش`;
-        if (j.allowed) msg += `\nواتسمح لـ ${j.allowed} موظف بالأجهزة دي`;
+        let msg = `احتُسبت ${j.accepted} بصمة`;
+        if (j.locked) msg += `\n${j.locked} في شهر كشفه مقفل — لم تُعدَّل`;
+        if (j.allowed) msg += `\nوسُمح لـ ${j.allowed} موظف بهذه الأجهزة`;
         alert(msg);
         location.reload();
     };
@@ -386,8 +386,8 @@
     };
     window.bulkBranch = function () {
         const sel = selected();
-        if (!sel.length) return alert('حدّد موظفين الأول');
-        if (!confirm(`كل واحد من الـ ${sel.length} موظف هيبصم بس على أجهزة الفرع المكتوب في بياناته. تكمل؟`)) return;
+        if (!sel.length) return alert('حدّد الموظفين أولًا');
+        if (!confirm(`كل واحد من الـ ${sel.length} موظف سيبصم فقط على أجهزة الفرع المسجّل في بياناته. هل تريد المتابعة؟`)) return;
         const byBranch = {{ branch_devices|tojson }};
         const stuck = sel.filter(tr => byBranch[tr.dataset.branch] && !canPunch(tr, byBranch[tr.dataset.branch].map(String)))
                          .map(t => `${t.dataset.name} (${t.dataset.branch})`);
