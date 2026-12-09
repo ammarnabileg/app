@@ -579,12 +579,12 @@ def test_a_hand_made_day_survives_a_schedule_change(tmp_path):
     _sched(con, 7, '2026-09-01', {0: [1]})
     con.execute('''INSERT INTO field_assignments
                    (employee_id, station_id, visit_date, source)
-                   VALUES (7, 2, '2026-12-05', 'manual')''')
+                   VALUES (7, 2, '2030-12-07', 'manual')''')
     con.commit()
 
     _sched(con, 7, '2026-11-01', {0: [1]})          # نسخة جديدة تشمل ديسمبر
 
-    plan = field.day_plan(con, 7, '2026-12-05', autogenerate=False)
+    plan = field.day_plan(con, 7, '2030-12-07', autogenerate=False)
     assert 'استثناء بيد المسؤول' in [p['name'] for p in plan]
 
 
@@ -595,12 +595,12 @@ def test_a_future_generated_day_is_rebuilt_from_the_new_version(tmp_path):
     con.commit()
 
     _sched(con, 7, '2026-09-01', {0: [1]})
-    field.generate_day(con, 7, '2026-12-05')        # سبت بعيد، من الجدول القديم
-    assert [p['name'] for p in field.day_plan(con, 7, '2026-12-05',
+    field.generate_day(con, 7, '2030-12-07')        # سبت بعيد، من الجدول القديم
+    assert [p['name'] for p in field.day_plan(con, 7, '2030-12-07',
                                               autogenerate=False)] == ['القديمة']
 
     _sched(con, 7, '2026-11-01', {0: [2]})
-    plan = field.day_plan(con, 7, '2026-12-05')     # يُعاد التوليد عند القراءة
+    plan = field.day_plan(con, 7, '2030-12-07')     # يُعاد التوليد عند القراءة
     assert [p['name'] for p in plan] == ['الجديدة']
 
 
