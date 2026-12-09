@@ -28,7 +28,7 @@ msgstr "Incorrect password"
 
 #: routes/admin_routes.py:30
 msgid "msg.attendance_cleared"
-msgstr "Attendance data cleared"
+msgstr "Attendance records cleared and sync time reset."
 
 #: routes/admin_routes.py:34
 msgid "msg.logs_cleared"
@@ -52,7 +52,7 @@ msgstr "You cannot delete the current account"
 
 #: routes/main_routes.py:101
 msgid "msg.settings_saved"
-msgstr "Settings Saved"
+msgstr "Settings saved"
 
 #: routes/main_routes.py:111
 msgid "msg.license_activated"
@@ -76,7 +76,7 @@ msgstr "Salary updated successfully"
 
 #: routes/salary_routes.py:109
 msgid "msg.salary_approved"
-msgstr "No salaries recorded"
+msgstr "Salary approved"
 
 #: routes/salary_routes.py:160
 msgid "error.generic_with_msg"
@@ -229,7 +229,7 @@ msgstr "Group ID"
 #: templates/add_employee.html:172 templates/edit_employee.html:189
 #: templates/salary_settings.html:161
 msgid "header.weekly_leave_settings"
-msgstr "Weekly Leave"
+msgstr "Weekly Days Off"
 
 #: templates/add_employee.html:176 templates/edit_employee.html:193
 msgid "label.weekly_leave_type"
@@ -261,7 +261,7 @@ msgstr "None"
 
 #: templates/add_employee.html:186 templates/edit_employee.html:213
 msgid "help.weekly_leave_type"
-msgstr "Weekly Holiday System"
+msgstr "Weekly days-off pattern"
 
 #: templates/add_employee.html:189 templates/edit_employee.html:216
 msgid "label.weekly_leave_details"
@@ -273,7 +273,7 @@ msgstr "Standard Weekend"
 
 #: templates/add_employee.html:200 templates/edit_employee.html:252
 msgid "label.weekly_leave_days"
-msgstr "Leave Days"
+msgstr "Days Off"
 
 #: templates/add_employee.html:207 templates/add_employee.html:274
 #: templates/edit_employee.html:237 templates/edit_employee.html:259
@@ -332,7 +332,7 @@ msgstr "Auto"
 
 #: templates/add_employee.html:285 templates/edit_employee.html:350
 msgid "label.previous_leave_balance"
-msgstr "Prev Balance"
+msgstr "Previous Balance"
 
 #: templates/add_employee.html:289 templates/edit_employee.html:355
 msgid "help.previous_leave_balance"
@@ -473,7 +473,7 @@ msgstr "System error"
 
 #: templates/admin_role_permissions.html:3
 msgid "page.title.role_permissions"
-msgstr "Role Permissions"
+msgstr "Role Permissions: %(role)s"
 
 #: templates/admin_role_permissions.html:8
 msgid "header.assign_permissions"
@@ -707,11 +707,11 @@ msgstr "Reset All"
 
 #: templates/attendance_excuses.html:132
 msgid "attendance.invalid_punches_title"
-msgstr "Invalid Punches"
+msgstr "Missing Punches"
 
 #: templates/attendance_excuses.html:133
 msgid "attendance.invalid_punches_desc"
-msgstr "Need Action"
+msgstr "Needs action"
 
 #: templates/attendance_excuses.html:140 templates/attendance_excuses.html:190
 #: templates/attendance_excuses.html:259 templates/attendance_summary.html:911
@@ -748,7 +748,7 @@ msgstr "Mark as Mission"
 
 #: templates/attendance_excuses.html:172
 msgid "attendance.no_invalid_punches"
-msgstr "No invalid punches"
+msgstr "No missing punches"
 
 #: templates/attendance_excuses.html:184
 msgid "attendance.excuses_history_title"
@@ -802,7 +802,7 @@ msgstr "Mission (Full Day)"
 
 #: templates/attendance_excuses.html:266
 msgid "leave.other_excuse_cancel_deduction"
-msgstr "Other (Cancel Deduction)"
+msgstr "Excuse (Cancel Deduction)"
 
 #: templates/attendance_excuses.html:287
 msgid "msg.confirm_mission_for"
@@ -810,7 +810,7 @@ msgstr "Confirm Mission for"
 
 #: templates/attendance_excuses.html:287
 msgid "msg.on_date"
-msgstr "on date"
+msgstr "on"
 
 #: templates/attendance_excuses.html:287
 msgid "msg.mission_explanation"
@@ -834,7 +834,7 @@ msgstr "Name or ID..."
 
 #: templates/attendance_summary.html:20
 msgid "attendance.all_departments"
-msgstr "All Depts"
+msgstr "All Departments"
 
 #: templates/attendance_summary.html:33 templates/salaries.html:135
 #: templates/salaries.html:231 templates/salary_reports.html:44
@@ -914,14 +914,14 @@ msgstr "Total"
 
 #: templates/attendance_summary.html:227
 msgid "error.unknown"
-msgstr "Unknown Error"
+msgstr "Unknown error"
 
 #: templates/attendance_summary.html:230
 #: templates/fingerprint_dashboard.html:303
 #: templates/fingerprint_devices.html:599 templates/salaries.html:475
 #: templates/salary_reports.html:351
 msgid "error.connection_error"
-msgstr "Connection Error"
+msgstr "Connection error"
 
 #: templates/attendance_summary.html:240
 msgid "attendance.no_data"
@@ -937,7 +937,7 @@ msgstr "Late"
 
 #: templates/attendance_summary.html:367
 msgid "error.no_table_to_export"
-msgstr "No table"
+msgstr "No table to export"
 
 #: templates/attendance_summary.html:369
 msgid "attendance.summary_sheet"
@@ -949,7 +949,7 @@ msgstr "Details"
 
 #: templates/attendance_summary.html:421 templates/attendance_summary.html:507
 msgid "error.export_failed"
-msgstr "Export Failed"
+msgstr "Export failed"
 
 #: templates/attendance_summary.html:515 templates/salary_settings.html:193
 msgid "day.sun"
@@ -986,7 +986,7 @@ msgstr "Prepared"
 #: templates/attendance_summary.html:684 templates/attendance_summary.html:738
 #: templates/attendance_summary.html:806
 msgid "msg.popup_blocked"
-msgstr "Popup Blocked"
+msgstr "Popup blocked"
 
 #: templates/attendance_summary.html:687 templates/attendance_summary.html:690
 #: templates/attendance_summary.html:809 templates/attendance_summary.html:812
@@ -1015,15 +1015,15 @@ msgstr "Print Date"
 
 #: templates/attendance_summary.html:701 templates/attendance_summary.html:755
 msgid "error.print_failed"
-msgstr "Print Failed"
+msgstr "Print failed"
 
 #: templates/attendance_summary.html:719
 msgid "error.save_failed"
-msgstr "Save Failed"
+msgstr "Save failed"
 
 #: templates/attendance_summary.html:720
 msgid "msg.deduction_saved"
-msgstr "Deduction Saved"
+msgstr "Deduction saved"
 
 #: templates/attendance_summary.html:726 templates/attendance_summary.html:727
 msgid "attendance.deduction_notice"
@@ -1047,7 +1047,7 @@ msgstr "Reason"
 
 #: templates/attendance_summary.html:758
 msgid "error.deduction_save_failed"
-msgstr "Deduction Failed"
+msgstr "Deduction failed"
 
 #: templates/attendance_summary.html:887
 msgid "menu.add_leave"
@@ -1117,7 +1117,7 @@ msgstr "HR Management System"
 
 #: templates/base.html:183
 msgid "nav.alerts.docs_expiry"
-msgstr "Docs Expiring Soon"
+msgstr "Documents Expiring Soon"
 
 #: templates/base.html:195
 msgid "nav.alerts.late_arrival"
@@ -1137,7 +1137,7 @@ msgstr "Activate License"
 
 #: templates/base.html:245
 msgid "auth.logout"
-msgstr "Logout"
+msgstr "Log Out"
 
 #: templates/base.html:264
 msgid "nav.home"
@@ -1483,7 +1483,9 @@ msgstr "Expiry Date"
 
 #: templates/documents.html:213 templates/edit_document.html:82
 msgid "help.expiry_date"
-msgstr "The document expiry date"
+msgstr ""
+"Select the expiry date (optional). You will be alerted 10 days before it "
+"expires."
 
 #: templates/documents.html:221 templates/edit_document.html:154
 msgid "label.file_name"
@@ -1662,7 +1664,7 @@ msgstr "Cost Center"
 
 #: templates/edit_employee.html:226
 msgid "text.weekly_leave_none_desc"
-msgstr "Daily Work"
+msgstr "No days off"
 
 #: templates/edit_employee.html:228
 msgid "text.weekly_leave_fri_desc"
@@ -1769,7 +1771,7 @@ msgstr "Employee List"
 
 #: templates/employees.html:69
 msgid "th.emp_number"
-msgstr "Job ID"
+msgstr "Employee Number"
 
 #: templates/employees.html:70
 msgid "th.name"
@@ -1833,7 +1835,7 @@ msgstr "Last Update"
 
 #: templates/fingerprint_attendance.html:15
 msgid "label.loading"
-msgstr "Loading"
+msgstr "Loading..."
 
 #: templates/fingerprint_attendance.html:20
 #: templates/fingerprint_devices.html:11
@@ -2181,7 +2183,7 @@ msgstr "Invalid Response"
 
 #: templates/fingerprint_dashboard.html:276
 msgid "msg.connection_success"
-msgstr "Connection Success"
+msgstr "Connected successfully"
 
 #: templates/fingerprint_dashboard.html:279
 msgid "device.serial"
@@ -2237,7 +2239,7 @@ msgstr "Sync Error"
 
 #: templates/fingerprint_dashboard.html:348
 msgid "msg.confirm_sync_users"
-msgstr "Confirm Sync Users"
+msgstr "Confirm user sync"
 
 #: templates/fingerprint_dashboard.html:353
 msgid "status.syncing_users"
@@ -2344,7 +2346,7 @@ msgstr "Port (default 4370)"
 
 #: templates/fingerprint_devices.html:160
 msgid "msg.ensure"
-msgstr "Ensure"
+msgstr "Make sure that"
 
 #: templates/fingerprint_devices.html:162
 msgid "msg.device_connected"
@@ -2356,7 +2358,7 @@ msgstr "IP Reachable"
 
 #: templates/fingerprint_devices.html:164
 msgid "msg.firewall_allowed"
-msgstr "Firewall Allowed"
+msgstr "Firewall allows the connection"
 
 #: templates/fingerprint_devices.html:172
 msgid "btn.save_device"
@@ -2380,7 +2382,7 @@ msgstr "Warning"
 
 #: templates/fingerprint_devices.html:215
 msgid "msg.edit_device_warning"
-msgstr "Changing IP might lose connection"
+msgstr "Changing the IP may disconnect the device"
 
 #: templates/fingerprint_devices.html:253
 msgid "fingerprint.network_scan"
@@ -2416,7 +2418,7 @@ msgstr "Scanning..."
 
 #: templates/fingerprint_devices.html:309
 msgid "status.searching_zkteco"
-msgstr "Searching ZKTeco..."
+msgstr "Searching for ZKTeco devices..."
 
 #: templates/fingerprint_devices.html:310
 msgid "status.please_wait"
@@ -2573,7 +2575,7 @@ msgstr "Expected Columns"
 
 #: templates/import_employees.html:28
 msgid "label.update_only_dept_pos"
-msgstr "Update Dept & Pos only"
+msgstr "Update Department & Position Only"
 
 #: templates/import_employees.html:35
 msgid "label.update_existing_only"
@@ -2613,7 +2615,7 @@ msgstr "Preview"
 
 #: templates/import_employees.html:57
 msgid "label.duplicates_in_file"
-msgstr "Duplicates"
+msgstr "Duplicates in File"
 
 #: templates/import_employees.html:61
 msgid "label.detected_headers"
@@ -2641,7 +2643,7 @@ msgstr "Welcome"
 
 #: templates/index.html:25
 msgid "alert.docs_expiry.title"
-msgstr "Documents Expiry"
+msgstr "Document Expiry"
 
 #: templates/index.html:47
 msgid "btn.view_all_docs"
@@ -2749,7 +2751,7 @@ msgstr "Salary Month"
 
 #: templates/index.html:218
 msgid "activity.net_salary"
-msgstr "Net Salary"
+msgstr "Net Pay"
 
 #: templates/index.html:219
 msgid "msg.no_activities"
@@ -2828,7 +2830,7 @@ msgstr "Total Cancellations"
 
 #: templates/leave_cancellations.html:113
 msgid "stat.total_saved_days"
-msgstr "Days Saved"
+msgstr "Days Restored"
 
 #: templates/leave_cancellations.html:122
 msgid "stat.avg_days_per_cancellation"
@@ -2884,7 +2886,7 @@ msgstr "Annual Balance"
 
 #: templates/leave_settings.html:43
 msgid "label.service_months_required"
-msgstr "Service Months Req."
+msgstr "Required Service Months"
 
 #: templates/leave_settings.html:51
 msgid "label.properties"
@@ -2892,7 +2894,7 @@ msgstr "Properties"
 
 #: templates/leave_settings.html:57
 msgid "label.is_paid_default"
-msgstr "Paid Default"
+msgstr "Paid by Default"
 
 #: templates/leave_settings.html:64
 msgid "label.requires_approval"
@@ -2957,7 +2959,7 @@ msgstr "Leave Name"
 
 #: templates/leave_settings.html:147
 msgid "placeholder.leave_name_example"
-msgstr "e.g. Annual Leave"
+msgstr "e.g. Marriage Leave"
 
 #: templates/leave_settings.html:150
 msgid "label.default_annual_balance"
@@ -3014,7 +3016,7 @@ msgstr "Paid"
 
 #: templates/leaves.html:82
 msgid "msg.balance_exceeded"
-msgstr "The balance does not allow this"
+msgstr "Insufficient balance"
 
 #: templates/leaves.html:98
 msgid "status.pending"
@@ -3107,7 +3109,7 @@ msgstr "Not available"
 
 #: templates/leaves.html:472
 msgid "error.load_failed"
-msgstr "Loading failed"
+msgstr "Failed to load"
 
 #: templates/leaves.html:491 templates/leaves.html:557
 msgid "alert.warning"
@@ -3131,7 +3133,7 @@ msgstr "Are you sure you want to update the leave status?"
 
 #: templates/leaves.html:558
 msgid "msg.has_negative_balance"
-msgstr "Has a negative balance"
+msgstr "There is a negative balance"
 
 #: templates/leaves.html:560
 msgid "label.earned_days"
@@ -3263,7 +3265,7 @@ msgstr "Department Name"
 
 #: templates/manage_structure.html:133
 msgid "placeholder.department_name"
-msgstr "Department name..."
+msgstr "e.g. Human Resources"
 
 #: templates/manage_structure.html:135 templates/manage_structure.html:178
 #: templates/official_holidays.html:138
@@ -3292,7 +3294,7 @@ msgstr "Position Name"
 
 #: templates/manage_structure.html:176
 msgid "placeholder.position_name"
-msgstr "Position name..."
+msgstr "e.g. General Manager"
 
 #: templates/manage_structure.html:216 templates/manage_structure.html:243
 msgid "confirm.are_you_sure"
@@ -3365,7 +3367,7 @@ msgstr "No official holidays"
 
 #: templates/official_holidays.html:84
 msgid "help.add_official_holidays"
-msgstr "Add official holidays so they are counted in reports and salaries"
+msgstr "Add the year's official holidays so they are excluded from attendance"
 
 #: templates/official_holidays.html:99
 msgid "title.add_official_holiday"
@@ -3389,7 +3391,7 @@ msgstr "Edit Official Holiday"
 
 #: templates/print_salary_report.html:7
 msgid "page.title.salary_slip"
-msgstr "Salary Slip"
+msgstr "Payslip"
 
 #: templates/print_salary_report.html:308
 msgid "btn.print"
@@ -3401,7 +3403,7 @@ msgstr "ONpoint HR"
 
 #: templates/print_salary_report.html:317
 msgid "header.monthly_salary_slip"
-msgstr "Monthly Salary Slip"
+msgstr "Monthly Payslip"
 
 #: templates/print_salary_report.html:319
 msgid "label.print_date"
@@ -3493,7 +3495,7 @@ msgstr "Total Deductions"
 
 #: templates/print_salary_report.html:462
 msgid "label.net_salary_paid"
-msgstr "Net Salary Paid"
+msgstr "Net Pay"
 
 #: templates/print_salary_report.html:471
 msgid "header.leave_summary"
@@ -3602,11 +3604,11 @@ msgstr "Add New Salary"
 
 #: templates/salaries.html:14
 msgid "btn.auto_calculate_salary"
-msgstr "Auto calculate"
+msgstr "Auto Calculate"
 
 #: templates/salaries.html:23
 msgid "header.salaries_list"
-msgstr "Salaries List"
+msgstr "Salary List"
 
 #: New Translations templates/salaries.html:31
 msgid "tbl.header.month_year"
@@ -3614,7 +3616,7 @@ msgstr "Month/Year"
 
 #: templates/salaries.html:32
 msgid "tbl.header.base_salary"
-msgstr "Base Salary"
+msgstr "Basic Salary"
 
 #: templates/salaries.html:33
 msgid "tbl.header.allowances"
@@ -3626,7 +3628,7 @@ msgstr "Deductions"
 
 #: templates/salaries.html:35
 msgid "tbl.header.net_salary"
-msgstr "Net Salary"
+msgstr "Net Pay"
 
 #: templates/salaries.html:36
 msgid "tbl.header.payment_date"
@@ -3669,7 +3671,7 @@ msgstr "Choose year"
 #: templates/salaries.html:164 templates/salaries.html:288
 #: templates/salaries.html:358 templates/salaries.html:526
 msgid "label.base_salary"
-msgstr "Base Salary"
+msgstr "Basic Salary"
 
 #: templates/salaries.html:196
 msgid "btn.save_salary"
@@ -3765,7 +3767,7 @@ msgstr "Absence Deduction"
 
 #: templates/salaries.html:370 templates/salary_reports.html:649
 msgid "label.late_deduction"
-msgstr "Lateness Deduction"
+msgstr "Late Arrival Deduction"
 
 #: templates/salaries.html:374 templates/salary_reports.html:653
 msgid "label.early_leave_deduction"
@@ -3778,11 +3780,11 @@ msgstr "Other Deductions"
 #: templates/salaries.html:386 templates/salaries.html:529
 #: templates/salary_reports.html:664
 msgid "label.net_salary"
-msgstr "Net Salary"
+msgstr "Net Pay"
 
 #: templates/salaries.html:399
 msgid "btn.save_calculated_salary"
-msgstr "Save Calculated Salary"
+msgstr "Approve and Save"
 
 #: templates/salaries.html:444
 msgid "error.fill_all_fields"
@@ -3853,7 +3855,7 @@ msgstr "Export PDF"
 
 #: templates/salary_reports.html:95
 msgid "btn.salary_slip"
-msgstr "Salary Slip"
+msgstr "Payslip"
 
 #: templates/salary_reports.html:118
 msgid "header.shift_info"
@@ -3977,7 +3979,7 @@ msgstr "h"
 
 #: templates/salary_reports.html:591
 msgid "msg.no_leaves_in_month"
-msgstr "No leave requests"
+msgstr "No leaves this month"
 
 #: templates/salary_reports.html:617
 msgid "currency.default"
@@ -4025,7 +4027,7 @@ msgstr "Loading PDF library..."
 
 #: templates/salary_reports.html:765
 msgid "error.pdf_creation_error"
-msgstr "PDF creation error"
+msgstr "Failed to create the PDF file"
 
 #: templates/salary_settings.html:3
 msgid "page.title.salary_settings"
@@ -4041,7 +4043,7 @@ msgstr "Allowance Settings"
 
 #: templates/salary_settings.html:29 templates/salary_settings_v2.html:327
 msgid "label.early_arrival_bonus"
-msgstr "Early arrival bonus"
+msgstr "Early Arrival Bonus"
 
 #: templates/salary_settings.html:35
 msgid "help.early_arrival_bonus"
@@ -4121,7 +4123,7 @@ msgstr "Other Paid Leave"
 
 #: templates/salary_settings.html:151
 msgid "help.other_leave_paid"
-msgstr "Are other leaves paid?"
+msgstr "Default setting for other leave types"
 
 #: templates/salary_settings.html:163
 msgid "help.weekly_leave_settings"
@@ -4231,7 +4233,7 @@ msgstr "Attendance Settings"
 
 #: templates/salary_settings_v2.html:79
 msgid "label.attendance_grace_minutes"
-msgstr "Morning Grace Minutes"
+msgstr "Morning Grace Period (minutes)"
 
 #: templates/salary_settings_v2.html:86
 msgid "label.late_arrival_policy"
@@ -4285,7 +4287,7 @@ msgstr "Zero Work Hours"
 
 #: templates/salary_settings_v2.html:143
 msgid "option.tiered_penalty_system"
-msgstr "Tiered penalty system"
+msgstr "Tiered Penalty System"
 
 #: templates/salary_settings_v2.html:153
 msgid "label.penalty_first_offense"
@@ -4305,7 +4307,7 @@ msgstr "Action on a repeated offense"
 
 #: templates/salary_settings_v2.html:170
 msgid "label.penalty_third_offense"
-msgstr "Third offense penalty"
+msgstr "Third-Offense Penalty"
 
 #: templates/salary_settings_v2.html:174
 msgid "help.penalty_third_offense"
@@ -4317,7 +4319,7 @@ msgstr "Early Departure Policy"
 
 #: templates/salary_settings_v2.html:207
 msgid "label.early_departure_grace_minutes"
-msgstr "Early departure grace"
+msgstr "Early Departure Grace Period"
 
 #: templates/salary_settings_v2.html:211
 msgid "help.early_departure_grace_minutes"
@@ -4361,7 +4363,7 @@ msgstr "Daily Overtime Cap (hours)"
 
 #: templates/salary_settings_v2.html:277
 msgid "label.overtime_cap_monthly_hours"
-msgstr "Monthly cap (hours)"
+msgstr "Monthly Overtime Cap (hours)"
 
 #: templates/salary_settings_v2.html:287
 msgid "header.overtime_multipliers"
@@ -4369,7 +4371,7 @@ msgstr "Overtime Multipliers"
 
 #: templates/salary_settings_v2.html:291
 msgid "label.weekday_ot_multiplier"
-msgstr "Weekday OT Multiplier"
+msgstr "Weekday Overtime Multiplier"
 
 #: templates/salary_settings_v2.html:296
 msgid "help.weekday_ot_multiplier"
@@ -4377,7 +4379,7 @@ msgstr "1.25 = 125%%"
 
 #: templates/salary_settings_v2.html:300
 msgid "label.weekend_ot_multiplier"
-msgstr "Weekend overtime multiplier"
+msgstr "Weekend Overtime Multiplier"
 
 #: templates/salary_settings_v2.html:305
 msgid "help.weekend_ot_multiplier"
@@ -4385,7 +4387,7 @@ msgstr "1.5 = 150%%"
 
 #: templates/salary_settings_v2.html:309
 msgid "label.holiday_ot_multiplier"
-msgstr "Holiday OT Multiplier"
+msgstr "Holiday Overtime Multiplier"
 
 #: templates/salary_settings_v2.html:314
 msgid "help.holiday_ot_multiplier"
@@ -4401,7 +4403,7 @@ msgstr "Early arrival bonus"
 
 #: templates/salary_settings_v2.html:343
 msgid "help.late_departure_bonus_text"
-msgstr "Late check-out bonus"
+msgstr "Late departure bonus"
 
 #: templates/salary_settings_v2.html:352
 msgid "header.leave_settings_basic"
@@ -4417,7 +4419,7 @@ msgstr "Max Negative Leave Balance"
 
 #: templates/salary_settings_v2.html:369
 msgid "help.max_negative_leave_balance"
-msgstr "Maximum allowed negative leave balance"
+msgstr "In days"
 
 #: templates/salary_settings_v2.html:381
 msgid "btn.back_to_home"
@@ -4489,7 +4491,7 @@ msgstr "Riyadh time (GMT+3)"
 
 #: templates/settings.html:100 templates/settings.html:202
 msgid "label.working_hours"
-msgstr "Working Hours"
+msgstr "Daily Working Hours"
 
 #: templates/settings.html:101
 msgid "unit.work_hours"
@@ -4522,7 +4524,7 @@ msgstr "Phone"
 
 #: templates/settings.html:145
 msgid "modal.title.edit_settings"
-msgstr "Edit Settings"
+msgstr "Edit System Settings"
 
 #: templates/settings.html:170
 msgid "label.currency_name"
@@ -4606,7 +4608,7 @@ msgstr "No shift types registered"
 
 #: templates/shift_types.html:86
 msgid "desc.start_adding_shift_types"
-msgstr "Start by adding shift types"
+msgstr "Start by adding shift types to assign them to employees"
 
 #: templates/shift_types.html:100
 msgid "modal.edit_shift_type"
@@ -4634,7 +4636,7 @@ msgstr "Add Shift Type"
 
 #: templates/shift_types.html:167
 msgid "placeholder.shift_name_example"
-msgstr "e.g. Morning"
+msgstr "e.g. Morning Shift"
 
 #: templates/shift_types.html:184
 msgid "label.hours_per_day"
@@ -4646,7 +4648,7 @@ msgstr "Shift description..."
 
 #: templates/shift_types.html:219
 msgid "error.enter_shift_name"
-msgstr "Enter the shift name"
+msgstr "Please enter the shift name"
 
 #: templates/shift_types.html:225
 msgid "error.enter_start_end_time"
@@ -4677,7 +4679,7 @@ msgid "Cancel"
 msgstr "Cancel"
 
 msgid "Check if key already exists before adding."
-msgstr "Check if key already exists before adding."
+msgstr "Check whether the key already exists before adding it."
 
 msgid "Compile & Apply"
 msgstr "Compile & Apply"
@@ -4707,7 +4709,7 @@ msgid "btn.save_leave"
 msgstr "Save Leave"
 
 msgid "error.server_connection"
-msgstr "Server Connection Error"
+msgstr "Server connection failed"
 
 msgid "fingerprint.adms_help"
 msgstr "ADMS Help"
@@ -4758,7 +4760,7 @@ msgid "modal.title.add_leave_absence"
 msgstr "Add Leave/Absence"
 
 msgid "msg.no_data"
-msgstr "No Data Available"
+msgstr "No data available"
 
 msgid "nav.reports_general"
 msgstr "Reports Center"
@@ -4782,7 +4784,7 @@ msgid "placeholder.fix_missing_punch"
 msgstr "Fix Missing Punch"
 
 msgid "placeholder.monthly_report_reason"
-msgstr "Monthly Report Reason"
+msgstr "Recorded from the monthly report"
 
 msgid "symbol.absent"
 msgstr "A"
@@ -4803,7 +4805,7 @@ msgid "tbl.header.absent_days"
 msgstr "Absent Days"
 
 msgid "tbl.header.act_basic"
-msgstr "Actual Basic"
+msgstr "Actual Hrs"
 
 msgid "tbl.header.basic_salary"
 msgstr "Basic Salary"
@@ -4818,7 +4820,7 @@ msgid "tbl.header.late_hrs"
 msgstr "Late Hrs"
 
 msgid "tbl.header.miss_hrs"
-msgstr "Miss Hrs"
+msgstr "Missing Hrs"
 
 msgid "tbl.header.name"
 msgstr "Name"
@@ -4854,7 +4856,7 @@ msgid "tooltip.absent"
 msgstr "Absent"
 
 msgid "tooltip.early_leave"
-msgstr "Early Leave"
+msgstr "Early Departure"
 
 msgid "tooltip.late"
 msgstr "Late"
@@ -5068,13 +5070,13 @@ msgid "x.name_arabic"
 msgstr "Name in Arabic"
 
 msgid "x.national_id_residency"
-msgstr "National ID / Residency"
+msgstr "Civil ID / Residency"
 
 msgid "x.id_issue_date"
-msgstr "Issue Date (National ID)"
+msgstr "Issue Date (Civil ID)"
 
 msgid "x.id_expiry_date"
-msgstr "Expiry Date (National ID)"
+msgstr "Expiry Date (Civil ID)"
 
 msgid "x.issue_place"
 msgstr "Place of Issue"
@@ -5215,7 +5217,7 @@ msgid "x.account_number"
 msgstr "Account Number"
 
 msgid "x.social_security_no"
-msgstr "Social Security No."
+msgstr "Social Insurance No. (PIFSS)"
 
 msgid "x.tax_id"
 msgstr "Tax ID"
@@ -5263,7 +5265,7 @@ msgid "x.sun_mon"
 msgstr "Sunday and Monday"
 
 msgid "x.no_days"
-msgstr "No days"
+msgstr "None"
 
 msgid "x.choose_weekly_off_or_custom"
 msgstr "Choose a weekly off type or use custom settings"
@@ -5371,19 +5373,19 @@ msgid "x.save_leave"
 msgstr "Save Leave"
 
 msgid "x.add_task_excuse"
-msgstr "Add Task / Excuse"
+msgstr "Add Mission / Excuse"
 
 msgid "x.excuse_type"
 msgstr "Excuse Type"
 
 msgid "x.work_assignment"
-msgstr "Work Assignment"
+msgstr "Work Mission"
 
 msgid "x.other_excuse_manual"
 msgstr "Other excuse (manual)"
 
 msgid "x.fix_missing_punch_from_report"
-msgstr "Missing punch correction from the report"
+msgstr "Fix missing punch from the report"
 
 msgid "x.save_excuse"
 msgstr "Save Excuse"
@@ -5557,7 +5559,7 @@ msgid "x.adms_commands_title"
 msgstr "ADMS Command Logs - Fingerprint System"
 
 msgid "x.adms_command_logs"
-msgstr "Device Commands (ADMS)"
+msgstr "Device Command Log (ADMS)"
 
 msgid "x.monitor_current_operations"
 msgstr "Monitor current operations"
@@ -5631,7 +5633,7 @@ msgid "x.no"
 msgstr "No"
 
 msgid "x.arabic"
-msgstr "العربية"
+msgstr "Arabic"
 
 msgid "x.end_of_service"
 msgstr "End of Service"
@@ -5730,7 +5732,7 @@ msgid "x.employee_detailed_report"
 msgstr "Employee Detailed Report"
 
 msgid "x.employee_detailed_report_full"
-msgstr "Employee Detail Report"
+msgstr "Employee Detailed Report"
 
 msgid "x.employee_search"
 msgstr "Employee Search"
@@ -5934,7 +5936,7 @@ msgstr "?"
 
 msgid "x.attendance_v21_loaded"
 msgstr ""
-"Attendance page v2.1 loaded - if you see this message the page is up to "
+"Attendance page v2.1 loaded - if you see this message, the page is up to "
 "date!"
 
 msgid "x.daily_attendance_report"
@@ -6334,7 +6336,7 @@ msgid "x.smart_fp_reports"
 msgstr "Fingerprint Reports Center"
 
 msgid "x.time_based_not_checktype"
-msgstr "Time-based reports only (not check_type) linked to shifts"
+msgstr "Time-based reports only (not based on check_type), linked to shifts"
 
 msgid "x.late_today"
 msgstr "Late Arrivals (Today)"
@@ -6480,7 +6482,7 @@ msgstr "Presence:"
 
 msgid "x.missing_presence_badge_html"
 msgstr ""
-"<span class=\"text-danger fw-bold\" style=\"font-size:0.65rem;\">No "
+"<span class=\"text-danger fw-bold\" style=\"font-size:0.65rem;\">Missing "
 "presence</span>"
 
 msgid "x.late_within_one_day"
@@ -6799,7 +6801,7 @@ msgid "x.total_deductions"
 msgstr "Total Deductions"
 
 msgid "x.net_salary"
-msgstr "Net Salary"
+msgstr "Net Pay"
 
 msgid "x.leave_deduction_details"
 msgstr "Leave Deduction Details"
@@ -7059,8 +7061,8 @@ msgstr "Leave request not found"
 
 msgid "x.f_balance_exceeded_details"
 msgstr ""
-"Notice: employee %(p0)s (No. %(p1)s) is exceeding the leave balance! "
-"Available: %(p2)s day(s), requested: %(p3)s day(s)"
+"Notice: employee %(p0)s (No. %(p1)s) exceeds the leave balance! Available: "
+"%(p2)s day(s), requested: %(p3)s day(s)"
 
 msgid "x.f_leave_approved_balance"
 msgstr "Leave approved for employee %(p0)s. Remaining balance: %(p1)s day(s)"
@@ -7339,7 +7341,7 @@ msgid "x.late_early_calc_part2"
 msgstr "departure calculation"
 
 msgid "x.today_report"
-msgstr "Todays Report"
+msgstr "Today's Report"
 
 msgid "x.total_lateness"
 msgstr "Total Lateness"
@@ -7669,8 +7671,8 @@ msgstr "The same attendance grid, for any date range you choose."
 msgid "x.rdesc_comprehensive"
 msgstr ""
 "Each employee's day-by-day work hours for the period with payroll math: "
-"deductions (absence, lateness, early leave, unpaid leave), overtime, and net"
-" salary — with Excel export."
+"deductions (absence, lateness, early departure, unpaid leave), overtime, and"
+" net pay — with Excel export."
 
 msgid "x.rdesc_emp_detail"
 msgstr ""
@@ -7881,9 +7883,9 @@ msgstr "You do not have permission to perform this action"
 
 msgid "x.perm_nesting_note"
 msgstr ""
-"Some permissions control buttons inside pages (e.g. export or adding excuses"
-" inside reports) — granting them alone does not open the page; the parent "
-"page permission is also required."
+"Some permissions control buttons inside pages (e.g. export or adding "
+"permission requests inside reports) — granting them alone does not open the "
+"page; the parent page permission is also required."
 
 msgid "x.missing_required_title"
 msgstr "Missing required data"
@@ -7893,7 +7895,7 @@ msgstr ""
 "Check the fields marked in red — you were taken to the first missing one"
 
 msgid "x.payroll_tx"
-msgstr "Payroll Movements"
+msgstr "Payroll Transactions"
 
 msgid "x.rdesc_payroll_tx"
 msgstr ""
@@ -8052,7 +8054,9 @@ msgid "x.payroll_monthly"
 msgstr "Monthly Payroll Sheet"
 
 msgid "x.rdesc_payroll_monthly"
-msgstr "Calculates all employees' pay for the month: required vs actual hours, allowances, deductions and net salary, with save"
+msgstr ""
+"Calculates all employees' pay for the month: required vs actual hours, "
+"allowances, deductions and net pay, with the option to save"
 
 msgid "x.pm_required_hours"
 msgstr "Required Hours"
@@ -8073,7 +8077,7 @@ msgid "x.pm_deductions"
 msgstr "Deductions"
 
 msgid "x.pm_net"
-msgstr "Net Salary"
+msgstr "Net Pay"
 
 msgid "x.pm_totals"
 msgstr "Totals"
@@ -8100,7 +8104,9 @@ msgid "x.pm_overwrite_title"
 msgstr "A saved run exists for this month"
 
 msgid "x.pm_overwrite_text"
-msgstr "The saved run will be replaced and this month's loan installments re-recorded."
+msgstr ""
+"The saved run will be replaced and this month's loan installments re-"
+"recorded."
 
 msgid "x.pm_confirm_btn"
 msgstr "Replace & Save"
@@ -8112,7 +8118,9 @@ msgid "x.hours_approval"
 msgstr "Monthly Hours Approval"
 
 msgid "x.rdesc_hours_approval"
-msgstr "Review and approve each employee's work hours before payroll — approved hours are what the payroll sheet uses"
+msgstr ""
+"Review and approve each employee's work hours before payroll — approved "
+"hours are what the payroll sheet uses"
 
 msgid "x.ha_computed_hours"
 msgstr "Computed Hours"
@@ -8139,7 +8147,7 @@ msgid "x.ha_approve_selected"
 msgstr "Approve Selected"
 
 msgid "x.ha_unapprove"
-msgstr "Unapprove"
+msgstr "Revoke Approval"
 
 msgid "x.ha_status_approved"
 msgstr "Approved"
@@ -8163,7 +8171,9 @@ msgid "x.ha_daily_details"
 msgstr "Daily details"
 
 msgid "x.ha_payroll_saved_note"
-msgstr "This month's payroll is saved — changing approvals only affects it if you re-save the run"
+msgstr ""
+"This month's payroll is saved — changing approvals only affects it if you "
+"re-save the run"
 
 msgid "x.pm_hours_gate_title"
 msgstr "Cannot save payroll before hours approval"
@@ -8175,10 +8185,15 @@ msgid "x.pm_go_approve"
 msgstr "Go to Hours Approval"
 
 msgid "x.rdesc_hours_approval2"
-msgstr "Review and sign each employee's computed monthly figures — numbers are never typed; corrections happen only through documented instruments (excuse / sick / unpaid / punch correction)"
+msgstr ""
+"Review and sign each employee's computed monthly figures — numbers are never"
+" typed; corrections happen only through documented instruments (excuse / "
+"sick / unpaid / punch correction)"
 
 msgid "x.ha_principle"
-msgstr "Figures are computed from documents only — approval is a signature; any new document after signing resets it to review"
+msgstr ""
+"Figures are computed from documents only — approval is a signature; any new "
+"document after signing resets it to review"
 
 msgid "x.ha_req_days"
 msgstr "Required Days"
@@ -8208,7 +8223,8 @@ msgid "x.ha_status_stale"
 msgstr "Changed After Approval"
 
 msgid "x.ha_stale_hint"
-msgstr "A new document changed the figures after signing — review and re-approve"
+msgstr ""
+"A new document changed the figures after signing — review and re-approve"
 
 msgid "x.ds_present"
 msgstr "Present"
@@ -8298,7 +8314,11 @@ msgid "x.set_period_day"
 msgstr "Payroll cycle start day (1–28)"
 
 msgid "x.set_period_day_hint"
-msgstr "1 = full calendar month (closes on the last day). Any other value: the cycle START day; the CLOSING day is the day before it. Example 26: July runs Jun 26 to Jul 25 (closes on the 25th). Changing it auto-invalidates hour attestations and requires re-approval"
+msgstr ""
+"1 = full calendar month (closes on the last day). Any other value: the cycle"
+" START day; the CLOSING day is the day before it. Example 26: July runs Jun "
+"26 to Jul 25 (closes on the 25th). Changing it auto-invalidates hour "
+"attestations and requires re-approval"
 
 msgid "x.pp_period_label"
 msgstr "Payroll Period"
@@ -8310,7 +8330,9 @@ msgid "x.pm_locked"
 msgstr "Finally Approved & Locked"
 
 msgid "x.pm_run_locked_msg"
-msgstr "This run is finally approved — it cannot be re-saved until unlocked with a documented reason recorded under the unlocker's name"
+msgstr ""
+"This run is finally approved — it cannot be re-saved until unlocked with a "
+"documented reason recorded under the unlocker's name"
 
 msgid "x.pm_unlock"
 msgstr "Unlock Run"
@@ -8328,7 +8350,8 @@ msgid "x.pm_lock_confirm_t"
 msgstr "Finally approve this run?"
 
 msgid "x.pm_lock_confirm_x"
-msgstr "After approval this month cannot be re-saved without a documented unlock"
+msgstr ""
+"After approval this month cannot be re-saved without a documented unlock"
 
 msgid "x.ha_weekly_off_days"
 msgstr "Weekly Off"
@@ -8355,7 +8378,9 @@ msgid "x.exc_out"
 msgstr "Exit excuse"
 
 msgid "x.err_has_punches"
-msgstr "This day has recorded punches — a full-day leave is not allowed; use a punch-side excuse"
+msgstr ""
+"This day has recorded punches — a full-day leave is not allowed; use a "
+"punch-side excuse"
 
 msgid "x.err_side_required"
 msgstr "This day has punches — specify the excuse side (in or out)"
@@ -8388,13 +8413,13 @@ msgid "x.pr_sign_hr"
 msgstr "HR Approval"
 
 msgid "x.ha_early_mins"
-msgstr "Early-Leave Mins"
+msgstr "Early Departure (min)"
 
 msgid "x.n_late"
 msgstr "Late"
 
 msgid "x.n_early"
-msgstr "Early leave"
+msgstr "Early departure"
 
 msgid "x.min_unit"
 msgstr "min"
@@ -8430,7 +8455,9 @@ msgid "x.set_mp_p3"
 msgstr "3rd offense and beyond"
 
 msgid "x.set_mp_tiers_hint"
-msgstr "0 = none, 0.25 = quarter of a daily rate, 0.5 = half, 1 = full day. Applied to unexcused missing-punch days in order of occurrence within the month"
+msgstr ""
+"0 = none, 0.25 = quarter of a daily rate, 0.5 = half, 1 = full day. Applied "
+"to unexcused missing-punch days in order of occurrence within the month"
 
 msgid "x.ha_presence_missing"
 msgstr "Missing Presence"
@@ -8454,7 +8481,10 @@ msgid "x.set_presence_cap"
 msgstr "Monthly cap (days)"
 
 msgid "x.set_presence_cap_hint"
-msgstr "Monthly cap on total presence penalties (in days of the daily rate), in line with Kuwaiti labor-law penalty controls and your approved penalty schedule. 0 = no cap. Excused days carry no presence penalty at all"
+msgstr ""
+"Monthly cap on total presence penalties (in days of the daily rate), in line"
+" with Kuwaiti labor-law penalty controls and your approved penalty schedule."
+" 0 = no cap. Excused days carry no presence penalty at all"
 
 msgid "x.n_presence_ok"
 msgstr "Presence"
@@ -8478,7 +8508,11 @@ msgid "x.fmb_hours"
 msgstr "Hours-bound"
 
 msgid "x.fm_hint"
-msgstr "Flexible shifts skip late and early-leave policies. Any-Time mode: no missing-punch either, and the full shift hours are credited. Hours-bound mode: hours run from first to last punch, and a single punch counts as a missing punch"
+msgstr ""
+"Flexible shifts skip late and early-departure policies. Any-Time mode: no "
+"missing-punch either, and the full shift hours are credited. Hours-bound "
+"mode: hours run from first to last punch, and a single punch counts as a "
+"missing punch"
 
 msgid "x.n_pres_missing_short"
 msgstr "Missing"
@@ -8541,7 +8575,9 @@ msgid "x.hp_delete"
 msgstr "Delete permission"
 
 msgid "x.hp_del_confirm"
-msgstr "The permission will be removed, the month recalculated, and any signed attestation for this period will be invalidated for review"
+msgstr ""
+"The permission will be removed, the month recalculated, and any signed "
+"attestation for this period will be invalidated for review"
 
 msgid "x.hp_totals"
 msgstr "Total (perms / hours)"
@@ -8616,7 +8652,10 @@ msgid "x.lg_lines"
 msgstr "Posting lines"
 
 msgid "x.lg_hint"
-msgstr "Every final approval is posted here as a permanent, immutable entry on a verification chain. Unlocking never erases a posting — re-locking adds a new one."
+msgstr ""
+"Every final approval is posted here as a permanent, immutable entry on a "
+"verification chain. Unlocking never erases a posting — re-locking adds a new"
+" one."
 
 msgid "x.ds_ended"
 msgstr "Service ended"
@@ -8700,7 +8739,9 @@ msgid "opt.basis_working"
 msgstr "Actual working days of the month"
 
 msgid "hint.daily_rate_basis"
-msgstr "Applies to absence, lateness, overtime and everything derived from the daily rate. The unearned-rest deduction applies on the 30-day basis only."
+msgstr ""
+"Applies to absence, lateness, overtime and everything derived from the daily"
+" rate. The unearned-rest deduction applies on the 30-day basis only."
 
 msgid "x.eos_death"
 msgstr "Death"
@@ -8766,10 +8807,14 @@ msgid "x.eosp_leave_days_in"
 msgstr "Leave balance (days) — auto-suggested, review before saving"
 
 msgid "x.eosp_legal"
-msgstr "Computed per Kuwait Labor Law 6/2010 (26-day basis; 15 days/yr first five years then one month/yr; 18-month cap; resignation tiers; Art. 41 forfeits the indemnity; for Kuwaitis the PIFSS-paid part is deducted). Internal document, not legal advice."
+msgstr ""
+"Computed per Kuwait Labor Law 6/2010 (26-day basis; 15 days/yr first five "
+"years then one month/yr; 18-month cap; resignation tiers; Art. 41 forfeits "
+"the indemnity; for Kuwaitis the PIFSS-paid part is deducted). Internal "
+"document, not legal advice."
 
 msgid "x.f_eos_bad_dates"
-msgstr "Invalid dates for the EOS computation"
+msgstr "Invalid dates for the end-of-service computation"
 
 msgid "x.leave_balance_menu"
 msgstr "Leave Balance"
@@ -8817,7 +8862,7 @@ msgid "x.ep_open_loans"
 msgstr "Open loans"
 
 msgid "x.ep_eos_link"
-msgstr "EOS settlement"
+msgstr "End-of-service settlement"
 
 msgid "x.ep_history_link"
 msgstr "Full financial history"
@@ -8952,7 +8997,10 @@ msgid "x.eosp_legacy_title"
 msgstr "⚠ Legacy record — detailed breakdown unavailable"
 
 msgid "x.eosp_legacy_note"
-msgstr "This record was saved before detailed breakdown storage was enabled, so only the stored totals are shown. To issue a fully detailed document, re-create the settlement from the End of Service screen."
+msgstr ""
+"This record was saved before detailed breakdown storage was enabled, so only"
+" the stored totals are shown. To issue a fully detailed document, re-create "
+"the settlement from the End of Service screen."
 
 msgid "x.eosp_legacy_stored"
 msgstr "stored value"
@@ -8961,7 +9009,10 @@ msgid "label.leave_migration_cutoff"
 msgstr "Leave migration cutoff date"
 
 msgid "hint.leave_migration_cutoff"
-msgstr "Leave empty for new companies. For existing companies set your go-live date — balances accrue from it onward and each employee's certified opening balance is added, instead of reconstructing years that were never recorded."
+msgstr ""
+"Leave empty for new companies. For existing companies set your go-live date "
+"— balances accrue from it onward and each employee's certified opening "
+"balance is added, instead of reconstructing years that were never recorded."
 
 msgid "x.opening_leave_balance"
 msgstr "Opening leave balance (at cutoff date)"
@@ -9087,10 +9138,10 @@ msgid "x.dash_loans_outstanding"
 msgstr "Loans outstanding"
 
 msgid "x.dash_joined_12m"
-msgstr "Joined in 12 months"
+msgstr "Joined in the last 12 months"
 
 msgid "x.dash_left_12m"
-msgstr "Left in 12 months"
+msgstr "Left in the last 12 months"
 
 msgid "x.dash_current_period"
 msgstr "Current payroll period"
@@ -9252,7 +9303,9 @@ msgid "x.ha_actual_hours"
 msgstr "Actual hours"
 
 msgid "x.sal_legacy_moved"
-msgstr "This screen is retired — payroll is calculated from the Monthly Payroll screen"
+msgstr ""
+"This screen is retired — payroll is calculated from the Monthly Payroll "
+"screen"
 
 msgid "x.search"
 msgstr "Search"
@@ -9270,7 +9323,9 @@ msgid "x.shift_add_period"
 msgstr "Add period"
 
 msgid "x.shift_split_warning"
-msgstr "The employee must punch twice per period (4 punches for two periods). Missing punches are treated as a partial day under the missing-punch policy."
+msgstr ""
+"The employee must punch twice per period (4 punches for two periods). "
+"Missing punches are treated as a partial day under the missing-punch policy."
 
 msgid "x.shift_periods_col"
 msgstr "Periods"
@@ -9339,7 +9394,7 @@ msgid "x.mp_grand"
 msgstr "Grand Total"
 
 msgid "x.mp_sl"
-msgstr "SL No."
+msgstr "No."
 
 msgid "x.mp_designation"
 msgstr "Designation"
@@ -9363,7 +9418,10 @@ msgid "x.mp_source_approved"
 msgstr "Approved Hours"
 
 msgid "x.mp_source_hint"
-msgstr "Raw: computed directly from punches, works before approval and mid-month. Approved: matches the payroll sheet but stays zero until the month is approved."
+msgstr ""
+"Raw: computed directly from punches, works before approval and mid-month. "
+"Approved: matches the payroll sheet but stays zero until the month is "
+"approved."
 
 msgid "x.fl_title"
 msgstr "First & Last Punch Report"
@@ -9428,32 +9486,10 @@ msgstr "Device serial"
 msgid "x.fl_none"
 msgstr "No data in the selected range"
 
-#~ msgid "btn.back"
-#~ msgstr "Back"
-
-#~ msgid "auth.login"
-#~ msgstr "Login"
-
-#~ msgid "label.status"
-#~ msgstr "Status"
-
-#~ msgid "leave.unpaid"
-#~ msgstr "Unpaid"
-
-#~ msgid "btn.generate_payroll"
-#~ msgstr "Generate Payroll"
-
-#~ msgid "btn.generate"
-#~ msgstr "Generate Report"
-
-#~ msgid "th.details"
-#~ msgstr "Details"
-
-#~ msgid "header.payroll_generation"
-#~ msgstr "Payroll Generation"
-
 msgid "x.f_employee_limit_reached"
-msgstr "Your subscription covers %(cap)s employees and %(used)s are active — the limit is reached. Increase it under “My subscription”: %(url)s"
+msgstr ""
+"Your subscription covers %(cap)s employees and %(used)s are active — the "
+"limit is reached. Increase it under “My subscription”: %(url)s"
 
 msgid "x.f_employee_limit_row"
 msgstr "Not added — active employees reached the subscription limit (%(cap)s)"
@@ -9471,7 +9507,9 @@ msgid "x.feature_not_in_plan"
 msgstr "“%(feature)s” is not in your subscription plan"
 
 msgid "x.feature_not_in_plan_details"
-msgstr "Your data is kept and nothing was deleted. Upgrade under “My subscription” and this screen returns within an hour."
+msgstr ""
+"Your data is kept and nothing was deleted. Upgrade under “My subscription” "
+"and this screen returns within an hour."
 
 msgid "x.upgrade_plan"
 msgstr "Upgrade your plan"
@@ -9522,7 +9560,9 @@ msgid "x.eos_art41_e"
 msgstr "(e) Breach of statutory, contractual or regulatory duties"
 
 msgid "x.eos_art41_warning"
-msgstr "Forfeits indemnity, notice and compensation. Keep the evidence (investigation, warning, report): the burden of proof is on the employer."
+msgstr ""
+"Forfeits indemnity, notice and compensation. Keep the evidence "
+"(investigation, warning, report): the burden of proof is on the employer."
 
 msgid "x.eos_art41_evidence"
 msgstr "Incident and evidence (required)"
@@ -9531,19 +9571,29 @@ msgid "x.eos_pifss"
 msgstr "Social insurance (PIFSS) deduction — Kuwaitis"
 
 msgid "x.eos_pifss_hint"
-msgstr "Kuwaiti employees only: what the employer paid PIFSS toward the indemnity, from the PIFSS statement. Deducted from the indemnity, not from leave pay."
+msgstr ""
+"Kuwaiti employees only: what the employer paid PIFSS toward the indemnity, "
+"from the PIFSS statement. Deducted from the indemnity, not from leave pay."
 
 msgid "x.eos_pifss_kuwaiti"
-msgstr "Kuwaiti employee: the employer pays only the difference between the indemnity and what was paid to PIFSS — enter the amount from the PIFSS statement."
+msgstr ""
+"Kuwaiti employee: the employer pays only the difference between the "
+"indemnity and what was paid to PIFSS — enter the amount from the PIFSS "
+"statement."
 
 msgid "x.eos_hint_resignation"
-msgstr "Under 3 yrs: none · 3 to 5 yrs: half · over 5 and under 10: two-thirds · 10+: full."
+msgstr ""
+"Under 3 yrs: none · 3 to 5 yrs: half · over 5 and under 10: two-thirds · "
+"10+: full."
 
 msgid "x.eos_hint_marriage"
-msgstr "Full indemnity regardless of service length, if within one year of marriage."
+msgstr ""
+"Full indemnity regardless of service length, if within one year of marriage."
 
 msgid "x.eos_hint_art48"
-msgstr "Full indemnity: unpaid wages, work outside the contract, assault, or safety hazard (Art. 48)."
+msgstr ""
+"Full indemnity: unpaid wages, work outside the contract, assault, or safety "
+"hazard (Art. 48)."
 
 msgid "x.eos_hint_art41"
 msgstr "No indemnity. The clause, the incident and the evidence are required."
@@ -9588,7 +9638,10 @@ msgid "x.lc_title"
 msgstr "Labor law compliance"
 
 msgid "x.lc_intro"
-msgstr "Kuwait Labor Law 6/2010: what complies now and what needs your decision. Existing settings are never changed by an update, because that would change approved payroll."
+msgstr ""
+"Kuwait Labor Law 6/2010: what complies now and what needs your decision. "
+"Existing settings are never changed by an update, because that would change "
+"approved payroll."
 
 msgid "x.lc_article"
 msgstr "Art."
@@ -9603,7 +9656,9 @@ msgid "x.lc_ot_rounding"
 msgstr "Overtime is paid to the minute"
 
 msgid "x.lc_ot_rounding_fix"
-msgstr "Rounding down to %(n)s minutes drops up to %(n)s paid minutes a day. Set it to 0."
+msgstr ""
+"Rounding down to %(n)s minutes drops up to %(n)s paid minutes a day. Set it "
+"to 0."
 
 msgid "x.lc_weekday_ot_multiplier"
 msgstr "Weekday overtime multiplier at least 1.25"
@@ -9633,13 +9688,17 @@ msgid "x.lc_missing_punch"
 msgstr "A missing punch is not counted as a day of absence"
 
 msgid "x.lc_missing_punch_fix"
-msgstr "The current policy deducts a full day per missing punch although the employee was present. Choose the tiered system."
+msgstr ""
+"The current policy deducts a full day per missing punch although the "
+"employee was present. Choose the tiered system."
 
 msgid "x.lc_pifss"
 msgstr "Social insurance (PIFSS) for Kuwaitis"
 
 msgid "x.lc_pifss_fix"
-msgstr "You have %(n)s Kuwaiti employee(s) and the PIFSS deduction is off. Turn it on in settings (unless you deduct it manually)."
+msgstr ""
+"You have %(n)s Kuwaiti employee(s) and the PIFSS deduction is off. Turn it "
+"on in settings (unless you deduct it manually)."
 
 msgid "x.lc_min_wage"
 msgstr "No salary below the minimum wage"
@@ -9657,13 +9716,17 @@ msgid "x.lc_shift_break"
 msgstr "A one-hour break after 5 consecutive hours"
 
 msgid "x.lc_shift_break_fix"
-msgstr "Shifts without a recorded break: %(names)s. Record the break minutes on the shift so they are deducted from actual hours."
+msgstr ""
+"Shifts without a recorded break: %(names)s. Record the break minutes on the "
+"shift so they are deducted from actual hours."
 
 msgid "x.lc_holidays"
 msgstr "Official holidays entered for this year"
 
 msgid "x.lc_holidays_fix"
-msgstr "Entered for %(y)s: %(n)s day(s); usually about %(min)s. Add the Islamic holidays as announced by the Civil Service Commission."
+msgstr ""
+"Entered for %(y)s: %(n)s day(s); usually about %(min)s. Add the Islamic "
+"holidays as announced by the Civil Service Commission."
 
 msgid "x.set_law_h"
 msgstr "Labor law: penalties and social insurance"
@@ -9690,7 +9753,11 @@ msgid "x.set_pifss_cap"
 msgstr "Insurable salary cap"
 
 msgid "x.set_law_hint"
-msgstr "The cap covers only what exceeds actual time (a quarter day for 13 minutes late, missing punches, presence penalties) — deducting time not worked is not capped. The rates are common values: check them against your PIFSS statement."
+msgstr ""
+"The cap covers only what exceeds actual time (a quarter day for 13 minutes "
+"late, missing punches, presence penalties) — deducting time not worked is "
+"not capped. The rates are common values: check them against your PIFSS "
+"statement."
 
 msgid "x.lv_err_female_only"
 msgstr "This leave applies to female workers only"
@@ -9711,22 +9778,31 @@ msgid "x.lv_err_service_months"
 msgstr "This leave is not due before %(n)s months of service"
 
 msgid "x.lv_warn_service_months"
-msgstr "The employee has not completed %(n)s months — granted as an advance at the employer's discretion"
+msgstr ""
+"The employee has not completed %(n)s months — granted as an advance at the "
+"employer's discretion"
 
 msgid "x.lv_warn_unpaid_balance"
 msgstr "Balance of %(n)s day(s) is not enough — recorded as unpaid"
 
 msgid "x.lv_hint_hajj"
-msgstr "Hajj: 21 paid days, once, after two years of service. Not deducted from annual leave."
+msgstr ""
+"Hajj: 21 paid days, once, after two years of service. Not deducted from "
+"annual leave."
 
 msgid "x.lv_hint_maternity"
-msgstr "Maternity: 70 paid days. Anything beyond (up to 4 months) is unpaid leave."
+msgstr ""
+"Maternity: 70 paid days. Anything beyond (up to 4 months) is unpaid leave."
 
 msgid "x.lv_hint_bereavement"
-msgstr "Bereavement: 3 paid days on the death of a spouse or a relative up to the second degree."
+msgstr ""
+"Bereavement: 3 paid days on the death of a spouse or a relative up to the "
+"second degree."
 
 msgid "x.lv_hint_iddah"
-msgstr "Iddah: 4 months and 10 days paid for a Muslim widow, 21 days for a non-Muslim."
+msgstr ""
+"Iddah: 4 months and 10 days paid for a Muslim widow, 21 days for a non-"
+"Muslim."
 
 msgid "x.lv_hint_comp_rest"
 msgstr "Compensatory rest for work on a rest day or holiday. Balance:"
@@ -9738,7 +9814,9 @@ msgid "x.eos_notice_waived"
 msgstr "Employer waives notice pay"
 
 msgid "x.eos_notice_hint"
-msgstr "Blank = no notice pay. Art. 44: 3 months; the party ending the contract without it pays the wage for the shortfall."
+msgstr ""
+"Blank = no notice pay. Art. 44: 3 months; the party ending the contract "
+"without it pays the wage for the shortfall."
 
 msgid "x.eos_notice_probation"
 msgstr "In probation: no notice (Art. 32)."
@@ -9783,7 +9861,8 @@ msgid "x.lw_ramadan_6h"
 msgstr "{n} day(s) in Ramadan over 6 hours (Art. 64)"
 
 msgid "x.lw_loan_capped"
-msgstr "{amount} of loan installments deferred: cap {n} percent of wage (Art. 60)"
+msgstr ""
+"{amount} of loan installments deferred: cap {n} percent of wage (Art. 60)"
 
 msgid "x.lc_weekly_rest"
 msgstr "Every employee has at least one weekly rest day"
@@ -9801,7 +9880,9 @@ msgid "x.lc_ramadan"
 msgstr "Ramadan entered: 6 hours a day, 36 a week"
 
 msgid "x.lc_ramadan_fix"
-msgstr "Enter the start and end of Ramadan (below on this page) so the day counts as 6 hours."
+msgstr ""
+"Enter the start and end of Ramadan (below on this page) so the day counts as"
+" 6 hours."
 
 msgid "x.lc_loan_cap"
 msgstr "Loan installments do not exceed 10 percent of wage"
@@ -9813,7 +9894,9 @@ msgid "x.lc_ramadan_h"
 msgstr "Ramadan periods"
 
 msgid "x.lc_ramadan_hint"
-msgstr "On these days the required hours are 6, with a warning for anyone who worked more (Art. 64)."
+msgstr ""
+"On these days the required hours are 6, with a warning for anyone who worked"
+" more (Art. 64)."
 
 msgid "x.lc_ramadan_start"
 msgstr "First day"
@@ -9837,7 +9920,9 @@ msgid "x.set_loan_cap"
 msgstr "Loan installment cap (percent of wage)"
 
 msgid "x.f_loan_over_cap"
-msgstr "Warning: the installment exceeds %(n)s percent of wage — %(max)s will be deducted monthly and the rest carried forward (Art. 60)"
+msgstr ""
+"Warning: the installment exceeds %(n)s percent of wage — %(max)s will be "
+"deducted monthly and the rest carried forward (Art. 60)"
 
 msgid "x.eosp_tier1_daily"
 msgstr "First 5 years: 10 days per year (daily wage)"
@@ -9861,7 +9946,9 @@ msgid "x.nursing_until"
 msgstr "Nursing hours until"
 
 msgid "x.nursing_until_hint"
-msgstr "For female workers: two hours a day not counted as late arrival or early leave (Art. 25)."
+msgstr ""
+"For female workers: two hours a day not counted as late arrival or early "
+"departure (Art. 25)."
 
 msgid "x.hx_export"
 msgstr "Export to Excel"
@@ -9903,7 +9990,7 @@ msgid "x.hx_total"
 msgstr "Total"
 
 msgid "x.hx_late"
-msgstr "Lateness"
+msgstr "Late arrival"
 
 msgid "x.hx_present"
 msgstr "Present"
@@ -9921,7 +10008,7 @@ msgid "x.hx_deductions"
 msgstr "Total deductions"
 
 msgid "x.hx_net"
-msgstr "Net salary"
+msgstr "Net pay"
 
 msgid "x.hx_totals"
 msgstr "Totals"
@@ -9954,7 +10041,7 @@ msgid "x.hx_excused"
 msgstr "Excused"
 
 msgid "x.hx_outside"
-msgstr "Outside service"
+msgstr "Not in service"
 
 msgid "x.hx_worked_off"
 msgstr "Hours worked on a rest day or holiday"
@@ -9981,7 +10068,9 @@ msgid "x.history_tab"
 msgstr "Shift & salary history"
 
 msgid "x.history_intro"
-msgstr "Every day is computed with the shift and salary in effect on it. A change today does not alter past days. Locked payroll periods cannot be changed."
+msgstr ""
+"Every day is computed with the shift and salary in effect on it. A change "
+"today does not alter past days. Locked payroll periods cannot be changed."
 
 msgid "x.shift_history"
 msgstr "Shift history"
@@ -10011,7 +10100,9 @@ msgid "x.lc_absence_base"
 msgstr "Absence is deducted from the whole wage"
 
 msgid "x.lc_absence_base_fix"
-msgstr "An absent day is deducted from the basic only and allowances are paid in full. Under the law the wage includes allowances."
+msgstr ""
+"An absent day is deducted from the basic only and allowances are paid in "
+"full. Under the law the wage includes allowances."
 
 msgid "x.lc_apply"
 msgstr "Apply"
@@ -10101,7 +10192,10 @@ msgid "x.gaps_title"
 msgstr "Complete missing data"
 
 msgid "x.gaps_intro"
-msgstr "What is missing from active employees' records — the same cells shown in red on the payroll sheet. Download the file, fill the red cells, then upload it."
+msgstr ""
+"What is missing from active employees' records — the same cells shown in red"
+" on the payroll sheet. Download the file, fill the red cells, then upload "
+"it."
 
 msgid "x.gaps_summary"
 msgstr "Employees with missing data: %(n)s"
@@ -10113,7 +10207,9 @@ msgid "x.gaps_step_download"
 msgstr "Download the missing-data file"
 
 msgid "x.gaps_step_download_hint"
-msgstr "One row per employee with missing data, with current values. Missing cells are red; cells to review are yellow."
+msgstr ""
+"One row per employee with missing data, with current values. Missing cells "
+"are red; cells to review are yellow."
 
 msgid "x.gaps_download"
 msgstr "Download Excel file"
@@ -10122,13 +10218,15 @@ msgid "x.gaps_step_upload"
 msgstr "Upload the filled file"
 
 msgid "x.gaps_step_upload_hint"
-msgstr "Only filled cells are applied, and every change is logged on the employee. Basic salary is filled here only where it is zero."
+msgstr ""
+"Only filled cells are applied, and every change is logged on the employee. "
+"Basic salary is filled here only where it is zero."
 
 msgid "x.gaps_upload"
 msgstr "Upload and apply"
 
 msgid "x.gaps_done"
-msgstr "Updated %(n)s employees (%(f)s fields)"
+msgstr "Updated %(n)s employee(s) (%(f)s fields)"
 
 msgid "x.gaps_row"
 msgstr "Row"
@@ -10144,3 +10242,27 @@ msgstr "Choose an Excel .xlsx file"
 
 msgid "x.gaps_bad_file"
 msgstr "Could not read the file"
+
+#~ msgid "btn.back"
+#~ msgstr "Back"
+
+#~ msgid "auth.login"
+#~ msgstr "Login"
+
+#~ msgid "label.status"
+#~ msgstr "Status"
+
+#~ msgid "leave.unpaid"
+#~ msgstr "Unpaid"
+
+#~ msgid "btn.generate_payroll"
+#~ msgstr "Generate Payroll"
+
+#~ msgid "btn.generate"
+#~ msgstr "Generate Report"
+
+#~ msgid "th.details"
+#~ msgstr "Details"
+
+#~ msgid "header.payroll_generation"
+#~ msgstr "Payroll Generation"

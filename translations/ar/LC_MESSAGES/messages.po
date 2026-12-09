@@ -139,11 +139,11 @@ msgstr "المسمى الوظيفي"
 
 #: templates/add_employee.html:67 templates/edit_employee.html:76
 msgid "option.select_position"
-msgstr "اختر المنصب"
+msgstr "اختر المسمى الوظيفي"
 
 #: templates/add_employee.html:70 templates/edit_employee.html:79
 msgid "tooltip.add_new_position"
-msgstr "إضافة منصب جديد"
+msgstr "إضافة مسمى وظيفي جديد"
 
 #: templates/add_employee.html:79 templates/edit_employee.html:88
 #: templates/edit_employee.html:408
@@ -158,11 +158,11 @@ msgstr "الراتب الأساسي"
 #: templates/add_employee.html:99 templates/edit_employee.html:110
 #: templates/salary_reports.html:374
 msgid "label.shift_type"
-msgstr "نوع المناوبة"
+msgstr "نوع الشفت"
 
 #: templates/add_employee.html:110 templates/edit_employee.html:122
 msgid "help.select_shift"
-msgstr "حدد نوع الدوام"
+msgstr "اختر نوع الشفت"
 
 #: templates/add_employee.html:113 templates/edit_employee.html:125
 msgid "label.shift_start"
@@ -420,7 +420,7 @@ msgstr "مسح جميع الموظفين (Employees)"
 
 #: templates/admin_cleanup.html:48
 msgid "msg.clear_employees_warning"
-msgstr "تحذير: سيحذف جميع بيانات الموظفين!"
+msgstr "تحذير: سيتم حذف جميع بيانات الموظفين نهائيًا!"
 
 #: templates/admin_cleanup.html:55
 msgid "btn.execute_action"
@@ -549,7 +549,7 @@ msgstr "إجراءات"
 
 #: templates/admin_roles.html:37
 msgid "status.system_role"
-msgstr "نظام"
+msgstr "دور النظام"
 
 #: templates/admin_roles.html:46
 msgid "tooltip.manage_permissions"
@@ -626,7 +626,7 @@ msgstr "الحالة"
 
 #: templates/admin_users.html:41
 msgid "status.no_roles"
-msgstr "لا يوجد أدوار"
+msgstr "لا توجد أدوار"
 
 #: templates/admin_users.html:46 templates/shift_types.html:60
 msgid "status.active"
@@ -695,7 +695,7 @@ msgstr "الموظف"
 
 #: templates/attendance_excuses.html:39
 msgid "search.placeholder_employee"
-msgstr "ابحث باسم الموظف..."
+msgstr "ابحث بالاسم أو الرقم..."
 
 #: templates/attendance_excuses.html:51
 msgid "btn.filter"
@@ -711,7 +711,7 @@ msgstr "بصمات ناقصة"
 
 #: templates/attendance_excuses.html:133
 msgid "attendance.invalid_punches_desc"
-msgstr "تحتاج معالجة"
+msgstr "تحتاج إلى معالجة"
 
 #: templates/attendance_excuses.html:140 templates/attendance_excuses.html:190
 #: templates/attendance_excuses.html:259 templates/attendance_summary.html:911
@@ -744,11 +744,11 @@ msgstr "غير مكتمل"
 
 #: templates/attendance_excuses.html:165
 msgid "attendance.mark_as_mission"
-msgstr "اعتبارها مهمة"
+msgstr "تسجيلها كمهمة"
 
 #: templates/attendance_excuses.html:172
 msgid "attendance.no_invalid_punches"
-msgstr "لا يوجد نواقص"
+msgstr "لا توجد بصمات ناقصة"
 
 #: templates/attendance_excuses.html:184
 msgid "attendance.excuses_history_title"
@@ -785,7 +785,7 @@ msgstr "حذف العذر؟"
 
 #: templates/attendance_excuses.html:226
 msgid "attendance.no_excuses_records"
-msgstr "لا أعذار"
+msgstr "لا توجد أعذار"
 
 #: templates/attendance_excuses.html:245
 msgid "modal.add_excuse_title"
@@ -794,7 +794,7 @@ msgstr "إضافة عذر"
 #: templates/attendance_excuses.html:252 templates/salaries.html:121
 #: templates/salaries.html:217
 msgid "select.choose_employee"
-msgstr "اختر موظف"
+msgstr "اختر موظفًا"
 
 #: templates/attendance_excuses.html:265
 msgid "leave.mission_full_attendance"
@@ -925,7 +925,7 @@ msgstr "خطأ اتصال"
 
 #: templates/attendance_summary.html:240
 msgid "attendance.no_data"
-msgstr "لا بيانات"
+msgstr "لا توجد بيانات"
 
 #: templates/attendance_summary.html:251
 msgid "attendance.single_punch"
@@ -937,7 +937,7 @@ msgstr "تأخير"
 
 #: templates/attendance_summary.html:367
 msgid "error.no_table_to_export"
-msgstr "لا جدول"
+msgstr "لا يوجد جدول للتصدير"
 
 #: templates/attendance_summary.html:369
 msgid "attendance.summary_sheet"
@@ -1129,7 +1129,7 @@ msgstr "حالة الترخيص"
 
 #: templates/base.html:206 templates/base.html:207 templates/base.html:210
 msgid "msg.license_days"
-msgstr "%(days)s يوم متبقي"
+msgstr "الأيام المتبقية: %(days)s"
 
 #: templates/base.html:214
 msgid "btn.activate_license"
@@ -1145,7 +1145,7 @@ msgstr "الرئيسية"
 
 #: templates/base.html:272
 msgid "nav.employees"
-msgstr "الموظفين"
+msgstr "الموظفون"
 
 #: templates/base.html:281
 msgid "nav.salaries"
@@ -1209,7 +1209,7 @@ msgstr "الأدوار"
 
 #: templates/base.html:418
 msgid "nav.users"
-msgstr "المستخدمين"
+msgstr "المستخدمون"
 
 #: templates/base.html:432
 msgid "nav.settings"
@@ -1378,11 +1378,11 @@ msgstr "لا يوجد"
 
 #: templates/documents.html:92
 msgid "status.expired"
-msgstr "مقبولة"
+msgstr "منتهية"
 
 #: templates/documents.html:97
 msgid "status.expiring_in_days"
-msgstr "تنتهي خلال أيام"
+msgstr "تنتهي خلال {0} يوم"
 
 #: templates/documents.html:101
 msgid "status.valid"
@@ -1649,7 +1649,7 @@ msgstr "تعديل موظف"
 
 #: templates/edit_employee.html:7
 msgid "page.header.edit_employee"
-msgstr "تعديل بيانات"
+msgstr "تعديل بيانات الموظف"
 
 #: templates/edit_employee.html:23
 msgid "header.edit_data_for"
@@ -1673,11 +1673,11 @@ msgstr "الجمعة عطلة"
 
 #: templates/edit_employee.html:232
 msgid "text.weekly_leave_sat_sun_desc"
-msgstr "نظام أجنبي"
+msgstr "السبت والأحد عطلة"
 
 #: templates/edit_employee.html:234
 msgid "text.weekly_leave_sun_mon_desc"
-msgstr "غير تقليدي"
+msgstr "الأحد والاثنين عطلة"
 
 #: templates/edit_employee.html:236
 msgid "unit.days_starting"
@@ -1690,7 +1690,7 @@ msgstr "معلومات الموظف"
 
 #: templates/edit_employee.html:429
 msgid "header.quick_links"
-msgstr "روبط سريعة"
+msgstr "روابط سريعة"
 
 #: templates/edit_employee.html:435
 msgid "btn.view_salaries"
@@ -1714,7 +1714,7 @@ msgstr "هل تريد الحفظ؟"
 
 #: templates/edit_employee.html:467
 msgid "btn.yes_save"
-msgstr "نعم, حفظ"
+msgstr "نعم، احفظ"
 
 #: templates/edit_employee.html:487 templates/edit_employee.html:498
 #: templates/manage_structure.html:233 templates/manage_structure.html:236
@@ -1845,7 +1845,7 @@ msgstr "العودة للرئيسية"
 
 #: templates/fingerprint_attendance.html:23
 msgid "btn.force_refresh"
-msgstr "تحديث بالقوة"
+msgstr "تحديث إجباري"
 
 #: templates/fingerprint_attendance.html:32
 msgid "label.search_filters"
@@ -1853,7 +1853,7 @@ msgstr "فلاتر البحث"
 
 #: templates/fingerprint_attendance.html:40
 msgid "attendance.all_employees"
-msgstr "الكل"
+msgstr "جميع الموظفين"
 
 #: templates/fingerprint_attendance.html:63
 msgid "btn.search"
@@ -1877,7 +1877,7 @@ msgstr "سجلات الخروج"
 
 #: templates/fingerprint_attendance.html:106
 msgid "stat.active_employees"
-msgstr "نشطين"
+msgstr "الموظفون النشطون"
 
 #: templates/fingerprint_attendance.html:116
 msgid "attendance.logs_title"
@@ -1889,7 +1889,7 @@ msgstr "عرض السجلات"
 
 #: templates/fingerprint_attendance.html:131
 msgid "label.datetime"
-msgstr "الوقت"
+msgstr "التاريخ والوقت"
 
 #: templates/fingerprint_attendance.html:132
 msgid "attendance.record_type"
@@ -1946,7 +1946,7 @@ msgstr "مجهول"
 
 #: templates/fingerprint_attendance.html:218
 msgid "attendance.verify_code"
-msgstr "تحقق"
+msgstr "رمز التحقق"
 
 #: templates/fingerprint_attendance.html:222
 msgid "attendance.sensor"
@@ -2144,7 +2144,7 @@ msgstr "لا توجد أجهزة"
 
 #: templates/fingerprint_dashboard.html:179
 msgid "fingerprint.start_add_device"
-msgstr "أضف جهاز"
+msgstr "أضف جهازًا"
 
 #: templates/fingerprint_dashboard.html:181
 msgid "fingerprint.add_device"
@@ -2160,7 +2160,7 @@ msgstr "المزيد"
 
 #: templates/fingerprint_dashboard.html:219
 msgid "fingerprint.no_logs"
-msgstr "لا سجلات"
+msgstr "لا توجد سجلات"
 
 #: templates/fingerprint_dashboard.html:233
 #: templates/fingerprint_devices.html:236
@@ -2188,7 +2188,7 @@ msgstr "اتصال ناجح"
 
 #: templates/fingerprint_dashboard.html:279
 msgid "device.serial"
-msgstr "سيريال"
+msgstr "الرقم التسلسلي"
 
 #: templates/fingerprint_dashboard.html:281
 msgid "device.platform"
@@ -2196,7 +2196,7 @@ msgstr "منصة"
 
 #: templates/fingerprint_dashboard.html:283
 msgid "device.firmware"
-msgstr "فيرموير"
+msgstr "البرنامج الثابت"
 
 #: templates/fingerprint_dashboard.html:285
 msgid "device.users_count"
@@ -2351,7 +2351,7 @@ msgstr "تأكد من"
 
 #: templates/fingerprint_devices.html:162
 msgid "msg.device_connected"
-msgstr "اتصال الجهاز"
+msgstr "الجهاز متصل"
 
 #: templates/fingerprint_devices.html:163
 msgid "msg.ip_reachable"
@@ -2359,7 +2359,7 @@ msgstr "IP متاح"
 
 #: templates/fingerprint_devices.html:164
 msgid "msg.firewall_allowed"
-msgstr "الجدار الناري"
+msgstr "السماح عبر الجدار الناري"
 
 #: templates/fingerprint_devices.html:172
 msgid "btn.save_device"
@@ -2423,7 +2423,7 @@ msgstr "البحث عن ZKTeco..."
 
 #: templates/fingerprint_devices.html:310
 msgid "status.please_wait"
-msgstr "انتظر..."
+msgstr "يرجى الانتظار..."
 
 #: templates/fingerprint_devices.html:317
 msgid "fingerprint.found_devices"
@@ -2467,7 +2467,7 @@ msgstr "تم فحص %d من %d"
 
 #: templates/fingerprint_devices.html:465
 msgid "fingerprint.no_devices_found"
-msgstr "لم يتم العثور على شيء"
+msgstr "لم يتم العثور على أي جهاز"
 
 #: templates/fingerprint_devices.html:475
 msgid "error.connection_lost"
@@ -2492,7 +2492,7 @@ msgstr "حدث خطأ"
 
 #: templates/fingerprint_devices.html:576
 msgid "status.adding"
-msgstr "جار الإضافة"
+msgstr "جارٍ الإضافة..."
 
 #: templates/fingerprint_devices.html:587
 msgid "error.cant_add"
@@ -2596,19 +2596,19 @@ msgstr "ملخص الاستيراد"
 
 #: templates/import_employees.html:52
 msgid "label.total_rows"
-msgstr "الصفوف"
+msgstr "إجمالي الصفوف"
 
 #: templates/import_employees.html:53
 msgid "label.inserted"
-msgstr "أضيف"
+msgstr "مُضاف"
 
 #: templates/import_employees.html:54
 msgid "label.updated"
-msgstr "حدث"
+msgstr "مُحدَّث"
 
 #: templates/import_employees.html:55
 msgid "label.skipped"
-msgstr "تخطى"
+msgstr "مُتخطّى"
 
 #: templates/import_employees.html:56
 msgid "label.preview_rows"
@@ -2616,7 +2616,7 @@ msgstr "معاينة"
 
 #: templates/import_employees.html:57
 msgid "label.duplicates_in_file"
-msgstr "تكرار"
+msgstr "مكررة في الملف"
 
 #: templates/import_employees.html:61
 msgid "label.detected_headers"
@@ -2692,7 +2692,7 @@ msgstr "الإجازات"
 
 #: templates/index.html:117
 msgid "btn.shift_types"
-msgstr "أنواع الدوام"
+msgstr "أنواع الشفتات"
 
 #: templates/index.html:127
 msgid "dashboard.recent_activities"
@@ -2760,7 +2760,7 @@ msgstr "لا توجد أنشطة"
 
 #: templates/index.html:220
 msgid "msg.error_loading"
-msgstr "خطأ تحميل"
+msgstr "خطأ في تحميل البيانات"
 
 #: templates/index.html:259
 msgid "unit.days"
@@ -2835,7 +2835,7 @@ msgstr "الأيام المسترجعة"
 
 #: templates/leave_cancellations.html:122
 msgid "stat.avg_days_per_cancellation"
-msgstr "معدل الأيام"
+msgstr "متوسط الأيام"
 
 #: templates/leave_cancellations.html:130
 msgid "stat.cancellations_with_reason"
@@ -2843,7 +2843,7 @@ msgstr "مع سبب"
 
 #: templates/leave_cancellations.html:139
 msgid "msg.no_cancellations"
-msgstr "لا يوجد إلغاءات"
+msgstr "لا توجد إلغاءات"
 
 #: templates/leave_cancellations.html:140
 msgid "msg.no_cancellations_desc"
@@ -3017,7 +3017,7 @@ msgstr "مدفوع"
 
 #: templates/leaves.html:82
 msgid "msg.balance_exceeded"
-msgstr "الرصيد لا يسمح"
+msgstr "الرصيد غير كافٍ"
 
 #: templates/leaves.html:98
 msgid "status.pending"
@@ -3025,7 +3025,7 @@ msgstr "قيد الانتظار"
 
 #: templates/leaves.html:100
 msgid "status.approved"
-msgstr "مقبولة"
+msgstr "معتمدة"
 
 #: templates/leaves.html:102
 msgid "status.rejected"
@@ -3033,7 +3033,7 @@ msgstr "مرفوضة"
 
 #: templates/leaves.html:113
 msgid "btn.approve"
-msgstr "قبول"
+msgstr "اعتماد"
 
 #: templates/leaves.html:118
 msgid "btn.reject"
@@ -3041,7 +3041,7 @@ msgstr "رفض"
 
 #: templates/leaves.html:125
 msgid "btn.cancel_leave_early"
-msgstr "إلغاء مبكر"
+msgstr "إنهاء الإجازة مبكرًا"
 
 #: templates/leaves.html:134
 msgid "status.processed"
@@ -3130,7 +3130,7 @@ msgstr "تم الرفض"
 
 #: templates/leaves.html:523
 msgid "confirm.update_leave_status"
-msgstr "تحديث حالة الإجازة؟"
+msgstr "هل تريد تحديث حالة الإجازة؟"
 
 #: templates/leaves.html:558
 msgid "msg.has_negative_balance"
@@ -3158,7 +3158,7 @@ msgstr "تاريخ النهاية قبل البداية"
 
 #: templates/leaves.html:598
 msgid "confirm.leave_over_30_days"
-msgstr "الإجازة أكثر من 30 يوم"
+msgstr "مدة الإجازة أكثر من 30 يومًا. هل تريد المتابعة؟"
 
 #: templates/leaves.html:617
 msgid "warn.negative_balance_increase"
@@ -3214,7 +3214,7 @@ msgstr "منع إعادة الإرسال"
 
 #: templates/login.html:193
 msgid "login.verifying"
-msgstr "جاري التحقق..."
+msgstr "جارٍ التحقق..."
 
 #: Module Structure templates/manage_structure.html:3
 msgid "page.title.structure"
@@ -3360,7 +3360,7 @@ msgstr "وطنية"
 
 #: templates/official_holidays.html:70
 msgid "confirm.delete_holiday"
-msgstr "حذف العطلة؟"
+msgstr "هل تريد حذف هذه العطلة؟"
 
 #: templates/official_holidays.html:83
 msgid "msg.no_official_holidays"
@@ -3368,7 +3368,7 @@ msgstr "لا توجد عطل رسمية مسجلة"
 
 #: templates/official_holidays.html:84
 msgid "help.add_official_holidays"
-msgstr "يمكنك إضافة عطلات السنة لتجاهلها في الحضور"
+msgstr "أضف العطل الرسمية للسنة حتى لا تُحتسب في الحضور"
 
 #: templates/official_holidays.html:99
 msgid "title.add_official_holiday"
@@ -3487,7 +3487,7 @@ msgstr "نوع الخصم"
 
 #: templates/print_salary_report.html:445
 msgid "label.loan_deduction"
-msgstr "خصم القرض"
+msgstr "خصم السلفة"
 
 #: templates/print_salary_report.html:451 templates/salaries.html:382
 #: templates/salaries.html:528
@@ -3560,7 +3560,7 @@ msgstr "أيام الحضور"
 
 #: templates/print_salary_report.html:539
 msgid "label.approved_by"
-msgstr "اعتمد بواسطة"
+msgstr "اعتمده"
 
 #: templates/print_salary_report.html:541
 #: templates/print_salary_report.html:546
@@ -3569,7 +3569,7 @@ msgstr "اسم الموقّع"
 
 #: templates/print_salary_report.html:544
 msgid "label.reviewed_by"
-msgstr "روجع بواسطة"
+msgstr "راجعه"
 
 #: templates/print_salary_report.html:553 templates/shift_types.html:128
 msgid "label.notes"
@@ -3716,7 +3716,7 @@ msgstr "أيام العمل الفعلية"
 
 #: templates/salaries.html:309
 msgid "label.approved_leaves"
-msgstr "الإجازات المقبولة"
+msgstr "الإجازات المعتمدة"
 
 #: templates/salaries.html:313
 msgid "label.absent_days"
@@ -3748,7 +3748,7 @@ msgstr "دقائق التأخير"
 
 #: templates/salaries.html:345
 msgid "label.early_leave_minutes"
-msgstr "دقائق الخروج المبكر"
+msgstr "دقائق الانصراف المبكر"
 
 #: templates/salaries.html:349
 msgid "label.work_efficiency"
@@ -3793,7 +3793,7 @@ msgstr "يرجى تعبئة جميع الحقول"
 
 #: templates/salaries.html:452 templates/salaries.html:454
 msgid "status.calculating"
-msgstr "جاري الحساب..."
+msgstr "جارٍ الحساب..."
 
 #: templates/salaries.html:470
 msgid "error.calculation_failed"
@@ -3892,11 +3892,11 @@ msgstr "حساب الراتب"
 
 #: templates/salary_reports.html:210
 msgid "status.loading"
-msgstr "جاري التحميل..."
+msgstr "جارٍ التحميل..."
 
 #: templates/salary_reports.html:212
 msgid "status.preparing_report"
-msgstr "جاري تجهيز التقرير..."
+msgstr "جارٍ تجهيز التقرير..."
 
 #: templates/salary_reports.html:218
 msgid "msg.no_data_to_display"
@@ -3912,7 +3912,7 @@ msgstr "لا توجد نتائج للبحث"
 
 #: templates/salary_reports.html:327
 msgid "error.select_employee_result"
-msgstr "خطأ في اختيار الموظف"
+msgstr "اختر موظفًا من نتائج البحث"
 
 #: templates/salary_reports.html:374 templates/salary_reports.html:375
 #: templates/salary_reports.html:376 templates/shift_types.html:68
@@ -3929,7 +3929,7 @@ msgstr "ساعة/يوم"
 
 #: templates/salary_reports.html:420
 msgid "status.loading_daily_data"
-msgstr "جاري تحميل البيانات اليومية..."
+msgstr "جارٍ تحميل البيانات اليومية..."
 
 #: templates/salary_reports.html:447 templates/salary_reports.html:544
 #: templates/salary_reports.html:545
@@ -4024,7 +4024,7 @@ msgstr "اختر موظفاً أولاً"
 
 #: templates/salary_reports.html:714
 msgid "status.loading_pdf_lib"
-msgstr "جاري تحميل مكتبة PDF..."
+msgstr "جارٍ تحميل مكتبة PDF..."
 
 #: templates/salary_reports.html:765
 msgid "error.pdf_creation_error"
@@ -4052,11 +4052,11 @@ msgstr "مكافأة الحضور المبكر"
 
 #: templates/salary_settings.html:39 templates/salary_settings_v2.html:336
 msgid "label.late_departure_bonus"
-msgstr "مكافأة التأخر في المغادرة"
+msgstr "مكافأة التأخر في الانصراف"
 
 #: templates/salary_settings.html:45
 msgid "help.late_departure_bonus"
-msgstr "احتساب إضافي عند التأخر في الخروج"
+msgstr "مبلغ إضافي عند التأخر في الانصراف"
 
 #: templates/salary_settings.html:49
 msgid "label.overtime_hour_rate"
@@ -4080,11 +4080,11 @@ msgstr "خصم عند التأخر عن الدوام"
 
 #: templates/salary_settings.html:87
 msgid "label.deduct_early_leave"
-msgstr "خصم المغادرة المبكرة"
+msgstr "خصم الانصراف المبكر"
 
 #: templates/salary_settings.html:89
 msgid "help.deduct_early_leave"
-msgstr "خصم عند الخروج قبل الوقت"
+msgstr "خصم عند الانصراف قبل نهاية الدوام"
 
 #: templates/salary_settings.html:100
 msgid "header.basic_leave_settings"
@@ -4234,7 +4234,7 @@ msgstr "إعدادات الحضور"
 
 #: templates/salary_settings_v2.html:79
 msgid "label.attendance_grace_minutes"
-msgstr "سماحية التأخير الصباحي (دقيقة)"
+msgstr "فترة السماح للتأخير الصباحي (دقيقة)"
 
 #: templates/salary_settings_v2.html:86
 msgid "label.late_arrival_policy"
@@ -4262,7 +4262,7 @@ msgstr "خصم يوم كامل"
 
 #: templates/salary_settings_v2.html:112
 msgid "label.grace_early_minutes"
-msgstr "سماحية الخروج المبكر"
+msgstr "فترة السماح للانصراف المبكر"
 
 #: templates/salary_settings_v2.html:117
 msgid "help.grace_early_minutes"
@@ -4270,7 +4270,7 @@ msgstr "الدقائق المسموح بها قبل نهاية الدوام"
 
 #: templates/salary_settings_v2.html:126
 msgid "header.missing_punch_policy"
-msgstr "سياسة البصمة المفقودة"
+msgstr "سياسة البصمة الناقصة"
 
 #: templates/salary_settings_v2.html:131
 msgid "label.missing_punch_policy"
@@ -4314,11 +4314,11 @@ msgstr "إجراء عند المخالفة الثالثة"
 
 #: templates/salary_settings_v2.html:202
 msgid "header.early_departure_policy"
-msgstr "سياسة المغادرة المبكرة"
+msgstr "سياسة الانصراف المبكر"
 
 #: templates/salary_settings_v2.html:207
 msgid "label.early_departure_grace_minutes"
-msgstr "سماحية المغادرة المبكرة"
+msgstr "فترة السماح للانصراف المبكر"
 
 #: templates/salary_settings_v2.html:211
 msgid "help.early_departure_grace_minutes"
@@ -4326,7 +4326,7 @@ msgstr "دقائق"
 
 #: templates/salary_settings_v2.html:215
 msgid "label.early_departure_policy"
-msgstr "سياسة المغادرة المبكرة"
+msgstr "سياسة الانصراف المبكر"
 
 #: templates/salary_settings_v2.html:247
 msgid "header.overtime_settings"
@@ -4366,7 +4366,7 @@ msgstr "الحد الأقصى الشهري (ساعات)"
 
 #: templates/salary_settings_v2.html:287
 msgid "header.overtime_multipliers"
-msgstr "مضاعفات الوقت الإضافي"
+msgstr "مضاعفات العمل الإضافي"
 
 #: templates/salary_settings_v2.html:291
 msgid "label.weekday_ot_multiplier"
@@ -4567,23 +4567,23 @@ msgstr "رقم هاتف المؤسسة"
 
 #: templates/settings.html:268
 msgid "label.company_email"
-msgstr "البريد الإلكتروني"
+msgstr "البريد الإلكتروني للمؤسسة"
 
 #: Module Shift Types templates/shift_types.html:3
 msgid "page.title.manage_shift_types"
-msgstr "إدارة المناوبات"
+msgstr "إدارة الشفتات"
 
 #: templates/shift_types.html:13
 msgid "header.manage_basic_shift_types"
-msgstr "إدارة أنواع المناوبات"
+msgstr "إدارة أنواع الشفتات"
 
 #: templates/shift_types.html:18
 msgid "btn.add_new_shift_type"
-msgstr "إضافة مناوبة جديدة"
+msgstr "إضافة شفت جديد"
 
 #: templates/shift_types.html:28
 msgid "tbl.header.shift_name"
-msgstr "اسم المناوبة"
+msgstr "اسم الشفت"
 
 #: templates/shift_types.html:29
 msgid "tbl.header.start_time"
@@ -4607,15 +4607,15 @@ msgstr "لا توجد مناوبات مسجلة"
 
 #: templates/shift_types.html:86
 msgid "desc.start_adding_shift_types"
-msgstr "ابدأ بإضافة أنواع الدوام لتخصيصها للموظفين"
+msgstr "ابدأ بإضافة أنواع الشفتات لتخصيصها للموظفين"
 
 #: templates/shift_types.html:100
 msgid "modal.edit_shift_type"
-msgstr "تعديل مناوبة"
+msgstr "تعديل شفت"
 
 #: templates/shift_types.html:107 templates/shift_types.html:164
 msgid "label.shift_name"
-msgstr "اسم المناوبة"
+msgstr "اسم الشفت"
 
 #: templates/shift_types.html:113 templates/shift_types.html:172
 msgid "label.start_time"
@@ -4631,7 +4631,7 @@ msgstr "عدد الساعات (اختياري)"
 
 #: templates/shift_types.html:158
 msgid "modal.add_shift_type"
-msgstr "إضافة مناوبة جديدة"
+msgstr "إضافة شفت جديد"
 
 #: templates/shift_types.html:167
 msgid "placeholder.shift_name_example"
@@ -4643,11 +4643,11 @@ msgstr "ساعات العمل يومياً"
 
 #: templates/shift_types.html:192
 msgid "placeholder.shift_desc"
-msgstr "وصف مختصر للمناوبة"
+msgstr "وصف مختصر للشفت"
 
 #: templates/shift_types.html:219
 msgid "error.enter_shift_name"
-msgstr "يرجى إدخال اسم المناوبة"
+msgstr "يرجى إدخال اسم الشفت"
 
 #: templates/shift_types.html:225
 msgid "error.enter_start_end_time"
@@ -4755,7 +4755,7 @@ msgstr "تأخير"
 
 #: templates/monthly_employees_report.html
 msgid "tooltip.early_leave"
-msgstr "مغادرة مبكرة"
+msgstr "انصراف مبكر"
 
 #: templates/monthly_employees_report.html
 msgid "tooltip.absent"
@@ -4803,7 +4803,7 @@ msgid "Language Code"
 msgstr "رمز اللغة"
 
 msgid "Loading..."
-msgstr "جاري التحميل..."
+msgstr "جارٍ التحميل..."
 
 msgid "Search keys or text..."
 msgstr "البحث عن مفاتيح أو نصوص..."
@@ -5060,7 +5060,7 @@ msgid "x.employee_colon"
 msgstr "الموظف:"
 
 msgid "x.loading"
-msgstr "جاري التحميل..."
+msgstr "جارٍ التحميل..."
 
 msgid "x.error_colon"
 msgstr "خطأ:"
@@ -5099,13 +5099,13 @@ msgid "x.name_arabic"
 msgstr "الاسم بالعربية"
 
 msgid "x.national_id_residency"
-msgstr "الرقم القومي / الإقامة"
+msgstr "الرقم المدني / الإقامة"
 
 msgid "x.id_issue_date"
-msgstr "تاريخ الإصدار (الرقم القومي)"
+msgstr "تاريخ الإصدار (الرقم المدني)"
 
 msgid "x.id_expiry_date"
-msgstr "تاريخ الانتهاء (الرقم القومي)"
+msgstr "تاريخ الانتهاء (الرقم المدني)"
 
 msgid "x.issue_place"
 msgstr "مكان الإصدار"
@@ -5144,7 +5144,7 @@ msgid "x.personal_phone"
 msgstr "الهاتف الشخصي"
 
 msgid "x.personal_email"
-msgstr "الإيميل الشخصي"
+msgstr "البريد الإلكتروني الشخصي"
 
 msgid "x.address"
 msgstr "العنوان"
@@ -5222,7 +5222,7 @@ msgid "x.resigned"
 msgstr "مستقيل"
 
 msgid "x.terminated"
-msgstr "منهى خدماته"
+msgstr "منتهية خدماته"
 
 msgid "x.job_grade"
 msgstr "الدرجة الوظيفية"
@@ -5231,7 +5231,7 @@ msgid "x.branch"
 msgstr "الفرع"
 
 msgid "x.work_email"
-msgstr "إيميل العمل"
+msgstr "البريد الإلكتروني للعمل"
 
 msgid "x.work_phone"
 msgstr "هاتف العمل"
@@ -5246,7 +5246,7 @@ msgid "x.account_number"
 msgstr "رقم الحساب"
 
 msgid "x.social_security_no"
-msgstr "الرقم التأميني (Social Security)"
+msgstr "رقم التأمينات الاجتماعية"
 
 msgid "x.tax_id"
 msgstr "الرقم الضريبي (Tax ID)"
@@ -5294,7 +5294,7 @@ msgid "x.sun_mon"
 msgstr "الأحد والاثنين"
 
 msgid "x.no_days"
-msgstr "ولا يوم"
+msgstr "لا يوجد"
 
 msgid "x.choose_weekly_off_or_custom"
 msgstr "اختر نوع الإجازة الأسبوعية أو استخدم الإعدادات المخصصة"
@@ -5408,7 +5408,7 @@ msgid "x.excuse_type"
 msgstr "نوع العذر"
 
 msgid "x.work_assignment"
-msgstr "مأمورية عمل"
+msgstr "مهمة عمل"
 
 msgid "x.other_excuse_manual"
 msgstr "عذر آخر (يدوي)"
@@ -5534,7 +5534,7 @@ msgid "x.add_shift"
 msgstr "إضافة شفت"
 
 msgid "x.checking_connection"
-msgstr "جاري فحص الاتصال..."
+msgstr "جارٍ فحص الاتصال..."
 
 msgid "x.type"
 msgstr "النوع"
@@ -5609,7 +5609,7 @@ msgid "x.last_update"
 msgstr "آخر تحديث"
 
 msgid "x.loading_commands"
-msgstr "جاري تحميل الأوامر..."
+msgstr "جارٍ تحميل الأوامر..."
 
 msgid "x.command_payload_details"
 msgstr "تفاصيل بيانات الأمر"
@@ -5622,7 +5622,7 @@ msgstr ""
 msgid "x.badge_pending_html"
 msgstr ""
 "<span class=\"badge bg-warning text-dark\"><i class=\"fas fa-clock "
-"me-1\"></i>انتظار</span>"
+"me-1\"></i>قيد الانتظار</span>"
 
 msgid "x.badge_sent_html"
 msgstr ""
@@ -5685,7 +5685,7 @@ msgid "x.edit_employee_data"
 msgstr "تعديل بيانات الموظف"
 
 msgid "x.dependents_family"
-msgstr "المعالين (الأسرة)"
+msgstr "المُعالون (الأسرة)"
 
 msgid "x.custody_assets"
 msgstr "العهد (الأصول)"
@@ -5736,7 +5736,7 @@ msgid "x.return_date"
 msgstr "تاريخ الاسترجاع"
 
 msgid "x.no_dependents_row_html"
-msgstr "<tr><td colspan=\"5\" class=\"text-center\">لا يوجد معالين مضافين</td></tr>"
+msgstr "<tr><td colspan=\"5\" class=\"text-center\">لا يوجد معالون مضافون</td></tr>"
 
 msgid "x.confirm_delete"
 msgstr "هل أنت متأكد من الحذف؟"
@@ -6355,7 +6355,7 @@ msgid "x.smart_fp_reports"
 msgstr "مركز تقارير البصمة"
 
 msgid "x.time_based_not_checktype"
-msgstr "تقارير مبنية على الوقت فقط (مش check_type) مع ربط الشفتات"
+msgstr "تقارير مبنية على الوقت فقط (وليس على check_type) مع ربط الشفتات"
 
 msgid "x.late_today"
 msgstr "المتأخرون (اليوم)"
@@ -6430,7 +6430,7 @@ msgid "x.pull_data_from_devices"
 msgstr "سحب البيانات من الأجهزة"
 
 msgid "x.employees_custom_sync"
-msgstr "الموظفين (للمزامنة المخصصة)"
+msgstr "الموظفون (للمزامنة المخصصة)"
 
 msgid "x.note_pull_all_if_none"
 msgstr ""
@@ -6458,7 +6458,7 @@ msgid "x.upload_users_to_devices"
 msgstr "رفع المستخدمين للأجهزة"
 
 msgid "x.users_database"
-msgstr "المستخدمين (قاعدة البيانات)"
+msgstr "المستخدمون (قاعدة البيانات)"
 
 msgid "x.fp_id_number"
 msgstr "معرف البصمة (Number)"
@@ -6470,7 +6470,7 @@ msgid "x.face"
 msgstr "الوجه (Face)"
 
 msgid "x.no_active_users"
-msgstr "لا يوجد مستخدمين نشطين"
+msgstr "لا يوجد مستخدمون نشطون"
 
 msgid "x.no_registered_active_devices"
 msgstr "لا توجد أجهزة مسجلة أو نشطة"
@@ -6867,7 +6867,7 @@ msgid "x.warning"
 msgstr "تحذير"
 
 msgid "x.mark_as_resolved"
-msgstr "تحديد كحل"
+msgstr "تحديد كمُعالَج"
 
 msgid "x.view_details"
 msgstr "عرض التفاصيل"
@@ -6885,10 +6885,10 @@ msgid "x.anomaly_details"
 msgstr "تفاصيل الشذوذ"
 
 msgid "x.confirm_mark_resolved"
-msgstr "هل أنت متأكد من تحديد هذا الشذوذ كحل؟"
+msgstr "هل أنت متأكد من تحديد هذا الشذوذ كمُعالَج؟"
 
 msgid "x.anomaly_marked_resolved"
-msgstr "تم تحديد الشذوذ كحل بنجاح"
+msgstr "تم تحديد الشذوذ كمُعالَج بنجاح"
 
 msgid "x.no_details_for_anomaly_html"
 msgstr "<p>لا توجد تفاصيل متاحة لهذا النوع من الشذوذ.</p>"
@@ -6936,16 +6936,16 @@ msgstr ""
 "<span class=\"spinner-border spinner-border-sm me-1\"></span> جاري الفحص..."
 
 msgid "x.server_contact_error"
-msgstr "حدث خطأ في الاتصال بالسيرفر"
+msgstr "حدث خطأ في الاتصال بالخادم"
 
 msgid "x.check_sync_missing_html"
 msgstr "<i class=\"fas fa-search\"></i> فحص ومزامنة الحركات المفقودة"
 
 msgid "x.f_excuse_outside_dept"
-msgstr "غير مصرح لك إضافة عذر لموظف خارج قسمك"
+msgstr "غير مصرح لك بإضافة عذر لموظف من خارج قسمك"
 
 msgid "x.f_excuse_added"
-msgstr "تم إضافة العذر/المهمة بنجاح"
+msgstr "تمت إضافة العذر/المهمة بنجاح"
 
 msgid "x.f_excuse_exists_for_date"
 msgstr "هذا الموظف لديه عذر مسجل بالفعل في هذا التاريخ"
@@ -6969,7 +6969,7 @@ msgid "x.f_max_active_devices"
 msgstr "عفواً، لقد وصلت للحد الأقصى المسموح به للأجهزة النشطة (%(p0)s)"
 
 msgid "x.f_device_added"
-msgstr "تم إضافة الجهاز بنجاح"
+msgstr "تمت إضافة الجهاز بنجاح"
 
 msgid "x.f_error_colon"
 msgstr "خطأ: %(p0)s"
@@ -7030,7 +7030,7 @@ msgid "x.f_salary_must_be_number"
 msgstr "الراتب يجب أن يكون رقماً صحيحاً"
 
 msgid "x.f_employee_added"
-msgstr "تم إضافة الموظف بنجاح"
+msgstr "تمت إضافة الموظف بنجاح"
 
 msgid "x.f_employee_number_exists"
 msgstr "رقم الموظف موجود مسبقاً"
@@ -7063,7 +7063,7 @@ msgid "x.f_eos_saved"
 msgstr "تم إنهاء خدمة الموظف بنجاح وحفظ التسوية المالية."
 
 msgid "x.f_leave_request_added"
-msgstr "تم إضافة طلب الإجازة بنجاح."
+msgstr "تمت إضافة طلب الإجازة بنجاح."
 
 msgid "x.f_leave_request_not_found"
 msgstr "طلب الإجازة غير موجود"
@@ -7107,7 +7107,7 @@ msgid "x.f_fetch_holidays_error"
 msgstr "خطأ في جلب الإجازات الرسمية: %(p0)s"
 
 msgid "x.f_holiday_added"
-msgstr "تم إضافة الإجازة الرسمية بنجاح"
+msgstr "تمت إضافة الإجازة الرسمية بنجاح"
 
 msgid "x.f_add_holiday_error"
 msgstr "خطأ في إضافة الإجازة: %(p0)s"
@@ -7125,13 +7125,13 @@ msgid "x.f_leave_type_updated"
 msgstr "تم تحديث نوع الإجازة بنجاح"
 
 msgid "x.f_tier_added"
-msgstr "تم إضافة الشريحة بنجاح"
+msgstr "تمت إضافة الشريحة بنجاح"
 
 msgid "x.f_tier_deleted"
 msgstr "تم حذف الشريحة"
 
 msgid "x.f_leave_type_added"
-msgstr "تم إضافة نوع الإجازة بنجاح"
+msgstr "تمت إضافة نوع الإجازة بنجاح"
 
 msgid "x.f_leave_type_in_use"
 msgstr ""
@@ -7142,7 +7142,7 @@ msgid "x.f_leave_type_deleted"
 msgstr "تم حذف نوع الإجازة بنجاح"
 
 msgid "x.f_shift_type_added"
-msgstr "تم إضافة نوع الشفت بنجاح"
+msgstr "تمت إضافة نوع الشفت بنجاح"
 
 msgid "x.f_shift_updated"
 msgstr "تم تعديل الشفت بنجاح"
@@ -7308,10 +7308,10 @@ msgid "x.and_general_info"
 msgstr "ومعلومات عامة"
 
 msgid "x.needs_attention"
-msgstr "تحتاج انتباه"
+msgstr "تحتاج إلى انتباه"
 
 msgid "x.needs_immediate_fix"
-msgstr "تحتاج حل فوري"
+msgstr "تحتاج إلى حل فوري"
 
 msgid "x.start"
 msgstr "تشغيل"
@@ -7571,7 +7571,7 @@ msgid "x.an_check_device_issue"
 msgstr "تحقق من وجود مشكلة في جهاز البصمة"
 
 msgid "x.an_ask_employee_why"
-msgstr "راجع مع الموظف سبب عدم البصمة"
+msgstr "استفسر من الموظف عن سبب عدم وجود البصمة"
 
 msgid "x.an_add_manual"
 msgstr "أضف البصمة المفقودة يدوياً إذا لزم الأمر"
@@ -7586,7 +7586,7 @@ msgid "x.an_check_leave_date"
 msgstr "تحقق من صحة تاريخ الإجازة"
 
 msgid "x.an_ask_attended"
-msgstr "راجع مع الموظف إذا كان قد حضر أثناء الإجازة"
+msgstr "تحقق مع الموظف مما إذا كان قد حضر أثناء الإجازة"
 
 msgid "x.an_leave_partial_or_full"
 msgstr "حدد ما إذا كانت الإجازة جزئية أم كاملة"
@@ -7601,7 +7601,7 @@ msgid "x.an_check_punch_times"
 msgstr "تحقق من صحة أوقات البصمة"
 
 msgid "x.an_ask_overtime"
-msgstr "راجع مع الموظف إذا كان قد عمل ساعات إضافية"
+msgstr "تحقق مع الموظف مما إذا كان قد عمل ساعات إضافية"
 
 msgid "x.an_check_device_error"
 msgstr "تحقق من وجود خطأ في جهاز البصمة"
@@ -8026,7 +8026,9 @@ msgid "x.payroll_monthly"
 msgstr "الرواتب الشهرية"
 
 msgid "x.rdesc_payroll_monthly"
-msgstr "حساب رواتب جميع الموظفين للشهر: الساعات المطلوبة والفعلية، البدلات والخصومات، وصافي الراتب مع إمكانية الحفظ"
+msgstr ""
+"حساب رواتب جميع الموظفين للشهر: الساعات المطلوبة والفعلية، البدلات "
+"والخصومات، وصافي الراتب مع إمكانية الحفظ"
 
 msgid "x.pm_required_hours"
 msgstr "الساعات المطلوبة"
@@ -8086,7 +8088,9 @@ msgid "x.hours_approval"
 msgstr "اعتماد الساعات"
 
 msgid "x.rdesc_hours_approval"
-msgstr "مراجعة واعتماد ساعات العمل لكل موظف قبل صرف الرواتب — الساعات المعتمدة هي التي تظهر في الرواتب"
+msgstr ""
+"مراجعة واعتماد ساعات العمل لكل موظف قبل صرف الرواتب — الساعات المعتمدة هي "
+"التي تظهر في الرواتب"
 
 msgid "x.ha_computed_hours"
 msgstr "الساعات المحسوبة"
@@ -8137,7 +8141,9 @@ msgid "x.ha_daily_details"
 msgstr "التفاصيل اليومية"
 
 msgid "x.ha_payroll_saved_note"
-msgstr "تم حفظ رواتب هذا الشهر — تعديل الاعتماد لن يغيّر الكشف المحفوظ إلا بإعادة حفظه"
+msgstr ""
+"تم حفظ رواتب هذا الشهر — تعديل الاعتماد لن يغيّر الكشف المحفوظ إلا بإعادة "
+"حفظه"
 
 msgid "x.pm_hours_gate_title"
 msgstr "لا يمكن حفظ الرواتب قبل اعتماد الساعات"
@@ -8149,10 +8155,14 @@ msgid "x.pm_go_approve"
 msgstr "الذهاب لاعتماد الساعات"
 
 msgid "x.rdesc_hours_approval2"
-msgstr "مراجعة وتوقيع أرقام الشهر المحسوبة لكل موظف — الأرقام لا تُدخل يدويًا، والتصحيح يتم فقط عبر مستندات موثقة (استئذان / مرضي / بدون راتب / تصحيح بصمة)"
+msgstr ""
+"مراجعة وتوقيع أرقام الشهر المحسوبة لكل موظف — الأرقام لا تُدخل يدويًا، "
+"والتصحيح يتم فقط عبر مستندات موثقة (استئذان / مرضي / بدون راتب / تصحيح بصمة)"
 
 msgid "x.ha_principle"
-msgstr "الأرقام محسوبة من المستندات فقط — الاعتماد توقيع، وأي مستند جديد بعد التوقيع يعيد الحالة للمراجعة"
+msgstr ""
+"الأرقام محسوبة من المستندات فقط — الاعتماد توقيع، وأي مستند جديد بعد التوقيع"
+" يعيد الحالة للمراجعة"
 
 msgid "x.ha_req_days"
 msgstr "أيام مطلوبة"
@@ -8272,7 +8282,11 @@ msgid "x.set_period_day"
 msgstr "يوم بداية دورة الرواتب (1–28)"
 
 msgid "x.set_period_day_hint"
-msgstr "1 = شهر تقويمي كامل (إقفال آخر يوم في الشهر). أي قيمة أخرى: يوم بداية الدورة، ويوم الإقفال = اليوم السابق له. مثال 26: رواتب يوليو من 26 يونيو إلى 25 يوليو (الإقفال يوم 25). تغيير القيمة يُسقط اعتمادات الساعات تلقائيًا ويستلزم إعادة الاعتماد"
+msgstr ""
+"1 = شهر تقويمي كامل (إقفال آخر يوم في الشهر). أي قيمة أخرى: يوم بداية "
+"الدورة، ويوم الإقفال = اليوم السابق له. مثال 26: رواتب يوليو من 26 يونيو إلى"
+" 25 يوليو (الإقفال يوم 25). تغيير القيمة يُسقط اعتمادات الساعات تلقائيًا "
+"ويستلزم إعادة الاعتماد"
 
 msgid "x.pp_period_label"
 msgstr "فترة الرواتب"
@@ -8284,7 +8298,9 @@ msgid "x.pm_locked"
 msgstr "معتمد نهائيًا ومقفول"
 
 msgid "x.pm_run_locked_msg"
-msgstr "هذا الكشف معتمد نهائيًا — لا يمكن إعادة حفظه إلا بعد فك الاعتماد بسبب موثق يُسجل باسم من قام به"
+msgstr ""
+"هذا الكشف معتمد نهائيًا — لا يمكن إعادة حفظه إلا بعد فك الاعتماد بسبب موثق "
+"يُسجل باسم من قام به"
 
 msgid "x.pm_unlock"
 msgstr "فك الاعتماد"
@@ -8329,7 +8345,8 @@ msgid "x.exc_out"
 msgstr "استئذان خروج"
 
 msgid "x.err_has_punches"
-msgstr "اليوم به بصمات مسجلة — لا يمكن تسجيل إجازة، استخدم الاستئذان على البصمة"
+msgstr ""
+"اليوم به بصمات مسجلة — لا يمكن تسجيل إجازة، استخدم الاستئذان على البصمة"
 
 msgid "x.err_side_required"
 msgstr "اليوم به بصمات — حدد جهة الاستئذان (دخول أو خروج)"
@@ -8404,7 +8421,9 @@ msgid "x.set_mp_p3"
 msgstr "الثالثة فأكثر"
 
 msgid "x.set_mp_tiers_hint"
-msgstr "0 = بدون جزاء، 0.25 = ربع يومية، 0.5 = نصف، 1 = يومية كاملة. تُطبق على أيام البصمة الناقصة غير المستأذنة بترتيب حدوثها خلال الشهر"
+msgstr ""
+"0 = بدون جزاء، 0.25 = ربع يومية، 0.5 = نصف، 1 = يومية كاملة. تُطبق على أيام "
+"البصمة الناقصة غير المستأذنة بترتيب حدوثها خلال الشهر"
 
 msgid "x.ha_presence_missing"
 msgstr "بصمة تواجد ناقصة"
@@ -8428,7 +8447,10 @@ msgid "x.set_presence_cap"
 msgstr "السقف الشهري (أيام)"
 
 msgid "x.set_presence_cap_hint"
-msgstr "سقف إجمالي جزاءات التواجد في الشهر (بالأيام من اليومية) توافقًا مع ضوابط الجزاءات في قانون العمل الكويتي ولائحة الجزاءات المعتمدة لديكم. 0 = بدون سقف. اليوم المُستأذَن لا يُحتسب عليه جزاء تواجد أصلًا"
+msgstr ""
+"سقف إجمالي جزاءات التواجد في الشهر (بالأيام من اليومية) توافقًا مع ضوابط "
+"الجزاءات في قانون العمل الكويتي ولائحة الجزاءات المعتمدة لديكم. 0 = بدون "
+"سقف. اليوم المُستأذَن لا يُحتسب عليه جزاء تواجد أصلًا"
 
 msgid "x.n_presence_ok"
 msgstr "تواجد"
@@ -8452,7 +8474,10 @@ msgid "x.fmb_hours"
 msgstr "ساعات ملزمة"
 
 msgid "x.fm_hint"
-msgstr "الحر لا تُطبق عليه سياسات التأخير والانصراف المبكر. نمط أي بصمة: لا بصمة ناقصة أيضًا وتُقيد له ساعات الوردية كاملة. نمط الساعات الملزمة: الساعات من أول بصمة لآخر بصمة، والبصمة الواحدة تُعد بصمة ناقصة"
+msgstr ""
+"الحر لا تُطبق عليه سياسات التأخير والانصراف المبكر. نمط أي بصمة: لا بصمة "
+"ناقصة أيضًا وتُقيد له ساعات الشفت كاملة. نمط الساعات الملزمة: الساعات من أول"
+" بصمة لآخر بصمة، والبصمة الواحدة تُعد بصمة ناقصة"
 
 msgid "x.n_pres_missing_short"
 msgstr "ناقص"
@@ -8515,7 +8540,9 @@ msgid "x.hp_delete"
 msgstr "حذف الإذن"
 
 msgid "x.hp_del_confirm"
-msgstr "سيُحذف الإذن ويُعاد احتساب الشهر، وأي اعتماد موقّع على هذه الفترة سيسقط لإعادة المراجعة"
+msgstr ""
+"سيُحذف الإذن ويُعاد احتساب الشهر، وأي اعتماد موقّع على هذه الفترة سيسقط "
+"لإعادة المراجعة"
 
 msgid "x.hp_totals"
 msgstr "الإجمالي (أذونات / ساعات)"
@@ -8590,7 +8617,9 @@ msgid "x.lg_lines"
 msgstr "بنود القيد"
 
 msgid "x.lg_hint"
-msgstr "كل اعتماد نهائي يُرحَّل هنا كقيد دائم غير قابل للتعديل، مربوط بسلسلة تحقق. فك الاعتماد لا يمسح القيد — إعادة الإقفال تضيف قيدًا جديدًا."
+msgstr ""
+"كل اعتماد نهائي يُرحَّل هنا كقيد دائم غير قابل للتعديل، مربوط بسلسلة تحقق. "
+"فك الاعتماد لا يمسح القيد — إعادة الإقفال تضيف قيدًا جديدًا."
 
 msgid "x.ds_ended"
 msgstr "انتهت الخدمة"
@@ -8665,16 +8694,18 @@ msgid "label.daily_rate_basis"
 msgstr "أساس احتساب اليومية"
 
 msgid "opt.basis_30"
-msgstr "30 يوم (تقويمي)"
+msgstr "30 يومًا (تقويمي)"
 
 msgid "opt.basis_26"
-msgstr "26 يوم (قاعدة الكويت)"
+msgstr "26 يومًا (قاعدة الكويت)"
 
 msgid "opt.basis_working"
 msgstr "أيام العمل الفعلية للشهر"
 
 msgid "hint.daily_rate_basis"
-msgstr "يُطبق على الغياب والتأخير والإضافي وكل ما يُشتق من اليومية. خصم الراحة غير المستحقة يعمل مع أساس 30 فقط."
+msgstr ""
+"يُطبق على الغياب والتأخير والإضافي وكل ما يُشتق من اليومية. خصم الراحة غير "
+"المستحقة يعمل مع أساس 30 فقط."
 
 msgid "x.eos_death"
 msgstr "وفاة"
@@ -8740,7 +8771,10 @@ msgid "x.eosp_leave_days_in"
 msgstr "رصيد الإجازات (أيام) — يُقترح تلقائيًا ويُراجع"
 
 msgid "x.eosp_legal"
-msgstr "احتُسبت وفق قانون العمل الكويتي 6/2010 (أساس 26 يومًا؛ 15 يومًا/سنة لأول خمس سنوات ثم شهر/سنة؛ حد 18 شهرًا؛ نِسَب الاستقالة؛ المادة 41 بلا مكافأة؛ وللكويتي يُطرح ما سُدّد للتأمينات). هذا مستند داخلي وليس استشارة قانونية."
+msgstr ""
+"احتُسبت وفق قانون العمل الكويتي 6/2010 (أساس 26 يومًا؛ 15 يومًا/سنة لأول خمس"
+" سنوات ثم شهر/سنة؛ حد 18 شهرًا؛ نِسَب الاستقالة؛ المادة 41 بلا مكافأة؛ "
+"وللكويتي يُطرح ما سُدّد للتأمينات). هذا مستند داخلي وليس استشارة قانونية."
 
 msgid "x.f_eos_bad_dates"
 msgstr "تواريخ غير صالحة لاحتساب نهاية الخدمة"
@@ -8926,7 +8960,10 @@ msgid "x.eosp_legacy_title"
 msgstr "⚠ سجل قديم — بيانات تفصيلية غير متوفرة"
 
 msgid "x.eosp_legacy_note"
-msgstr "حُفظ هذا السجل قبل تفعيل حفظ التفاصيل الكاملة، لذلك تظهر الإجماليات المحفوظة فقط دون تفصيل الشرائح والأجر. لإصدار مستند تفصيلي معتمد، أعد إنشاء المخالصة من شاشة نهاية الخدمة."
+msgstr ""
+"حُفظ هذا السجل قبل تفعيل حفظ التفاصيل الكاملة، لذلك تظهر الإجماليات المحفوظة"
+" فقط دون تفصيل الشرائح والأجر. لإصدار مستند تفصيلي معتمد، أعد إنشاء المخالصة"
+" من شاشة نهاية الخدمة."
 
 msgid "x.eosp_legacy_stored"
 msgstr "القيمة المحفوظة"
@@ -8935,7 +8972,10 @@ msgid "label.leave_migration_cutoff"
 msgstr "تاريخ بدء العمل بالنظام (القطع المحاسبي للإجازات)"
 
 msgid "hint.leave_migration_cutoff"
-msgstr "اتركه فارغًا للشركات الجديدة. للشركات القائمة: حدد تاريخ بدء التشغيل — يُحتسب الرصيد من هذا التاريخ فصاعدًا، ويُضاف إليه \"الرصيد الافتتاحي\" المعتمد لكل موظف بدلًا من محاولة استرجاع سنوات لم تُسجَّل."
+msgstr ""
+"اتركه فارغًا للشركات الجديدة. للشركات القائمة: حدد تاريخ بدء التشغيل — "
+"يُحتسب الرصيد من هذا التاريخ فصاعدًا، ويُضاف إليه \"الرصيد الافتتاحي\" "
+"المعتمد لكل موظف بدلًا من محاولة استرجاع سنوات لم تُسجَّل."
 
 msgid "x.opening_leave_balance"
 msgstr "الرصيد الافتتاحي للإجازات (عند تاريخ القطع)"
@@ -9244,7 +9284,9 @@ msgid "x.shift_add_period"
 msgstr "إضافة فترة"
 
 msgid "x.shift_split_warning"
-msgstr "يجب أن يبصم الموظف مرتين لكل فترة (٤ بصمات لفترتين). البصمات الناقصة تُعامل كيوم جزئي وتسري عليها سياسة البصمة الناقصة."
+msgstr ""
+"يجب أن يبصم الموظف مرتين لكل فترة (٤ بصمات لفترتين). البصمات الناقصة تُعامل "
+"كيوم جزئي وتسري عليها سياسة البصمة الناقصة."
 
 msgid "x.shift_periods_col"
 msgstr "الفترات"
@@ -9337,7 +9379,9 @@ msgid "x.mp_source_approved"
 msgstr "الساعات المعتمدة"
 
 msgid "x.mp_source_hint"
-msgstr "الخام: يحسب من البصمات مباشرةً ويصلح قبل الاعتماد وأثناء الشهر. المعتمد: يطابق كشف الرواتب لكنه يبقى صفرًا حتى تُعتمد ساعات الشهر."
+msgstr ""
+"الخام: يحسب من البصمات مباشرةً ويصلح قبل الاعتماد وأثناء الشهر. المعتمد: "
+"يطابق كشف الرواتب لكنه يبقى صفرًا حتى تُعتمد ساعات الشهر."
 
 msgid "x.fl_title"
 msgstr "تقرير الأول والأخير"
@@ -9402,49 +9446,10 @@ msgstr "سريال الجهاز"
 msgid "x.fl_none"
 msgstr "لا توجد بيانات في المدى المحدد"
 
-#~ msgid "btn.back"
-#~ msgstr "عودة"
-
-#~ msgid "msg.error"
-#~ msgstr "حدث خطأ"
-
-#~ msgid "auth.login"
-#~ msgstr "تسجيل الدخول"
-
-#~ msgid "btn.new_leave"
-#~ msgstr "طلب إجازة جديد"
-
-#~ msgid "label.status"
-#~ msgstr "الحالة"
-
-#~ msgid "leave.unpaid"
-#~ msgstr "بدون راتب"
-
-#~ msgid "btn.generate_payroll"
-#~ msgstr "إنشاء الرواتب"
-
-#~ msgid "label.currency"
-#~ msgstr "العملة"
-
-#~ msgid "btn.generate"
-#~ msgstr "توليد التقرير"
-
-#~ msgid "th.net_salary"
-#~ msgstr "صافي الراتب"
-
-#~ msgid "th.details"
-#~ msgstr "التفاصيل"
-
-#~ msgid "header.payroll_generation"
-#~ msgstr "إنشاء الرواتب"
-
-#~ msgid "help.expired_date"
-#~ msgstr ""
-#~ "اختر تاريخ انتهاء الصلاحية (اختياري) - سيتم التنبيه قبل 10 أيام من انتهاء "
-#~ "الصلاحية"
-
 msgid "x.f_employee_limit_reached"
-msgstr "اشتراكك لـ%(cap)s موظفًا، والنشطون الآن %(used)s — بلغتَ الحدّ. زِد العدد من «اشتراكي»: %(url)s"
+msgstr ""
+"اشتراكك لـ%(cap)s موظفًا، والنشطون الآن %(used)s — بلغتَ الحدّ. زِد العدد من"
+" «اشتراكي»: %(url)s"
 
 msgid "x.f_employee_limit_row"
 msgstr "لم يُضف — بلغ عددُ النشطين حدَّ الاشتراك (%(cap)s موظفًا)"
@@ -9462,7 +9467,9 @@ msgid "x.feature_not_in_plan"
 msgstr "«%(feature)s» ليست في خطّة اشتراكك"
 
 msgid "x.feature_not_in_plan_details"
-msgstr "بياناتُك محفوظة ولم يُحذف منها شيء. رقِّ خطّتك من «اشتراكي» وتعود الشاشة خلال ساعة."
+msgstr ""
+"بياناتُك محفوظة ولم يُحذف منها شيء. رقِّ خطّتك من «اشتراكي» وتعود الشاشة "
+"خلال ساعة."
 
 msgid "x.upgrade_plan"
 msgstr "رقِّ خطّتك"
@@ -9513,7 +9520,9 @@ msgid "x.eos_art41_e"
 msgstr "(هـ) الإخلال بالالتزامات القانونية أو التعاقدية أو اللائحية"
 
 msgid "x.eos_art41_warning"
-msgstr "يُسقط المكافأة والإنذار والتعويض. احفظ مستند الإثبات (تحقيق/إنذار/محضر): العبء على صاحب العمل أمام المحكمة."
+msgstr ""
+"يُسقط المكافأة والإنذار والتعويض. احفظ مستند الإثبات (تحقيق/إنذار/محضر): "
+"العبء على صاحب العمل أمام المحكمة."
 
 msgid "x.eos_art41_evidence"
 msgstr "وصف الواقعة ومستند الإثبات (إلزامي)"
@@ -9522,19 +9531,27 @@ msgid "x.eos_pifss"
 msgstr "خصم التأمينات الاجتماعية (للكويتي)"
 
 msgid "x.eos_pifss_hint"
-msgstr "للموظف الكويتي فقط: ما سدّده صاحب العمل للمؤسسة عن المكافأة، من كشف التأمينات. يُطرح من المكافأة، ولا يمسّ الإجازات."
+msgstr ""
+"للموظف الكويتي فقط: ما سدّده صاحب العمل للمؤسسة عن المكافأة، من كشف "
+"التأمينات. يُطرح من المكافأة، ولا يمسّ الإجازات."
 
 msgid "x.eos_pifss_kuwaiti"
-msgstr "الموظف كويتي: صاحب العمل يدفع الفرق فقط بين المكافأة وما سُدّد للتأمينات — أدخل المبلغ من كشف المؤسسة."
+msgstr ""
+"الموظف كويتي: صاحب العمل يدفع الفرق فقط بين المكافأة وما سُدّد للتأمينات — "
+"أدخل المبلغ من كشف المؤسسة."
 
 msgid "x.eos_hint_resignation"
-msgstr "أقل من 3 سنوات: لا شيء · من 3 إلى 5 سنوات: النصف · أكثر من 5 وأقل من 10: الثلثان · 10 فأكثر: كاملة."
+msgstr ""
+"أقل من 3 سنوات: لا شيء · من 3 إلى 5 سنوات: النصف · أكثر من 5 وأقل من 10: "
+"الثلثان · 10 فأكثر: كاملة."
 
 msgid "x.eos_hint_marriage"
 msgstr "مكافأة كاملة أيًّا كانت المدة، إذا كانت الاستقالة خلال سنة من الزواج."
 
 msgid "x.eos_hint_art48"
-msgstr "مكافأة كاملة: عدم دفع الأجر، أو التكليف بعمل غير المتفق عليه، أو الاعتداء، أو خطر على السلامة (المادة 48)."
+msgstr ""
+"مكافأة كاملة: عدم دفع الأجر، أو التكليف بعمل غير المتفق عليه، أو الاعتداء، "
+"أو خطر على السلامة (المادة 48)."
 
 msgid "x.eos_hint_art41"
 msgstr "لا مكافأة. يلزم تحديد البند وكتابة الواقعة ومستند الإثبات."
@@ -9579,7 +9596,9 @@ msgid "x.lc_title"
 msgstr "مطابقة قانون العمل"
 
 msgid "x.lc_intro"
-msgstr "قانون العمل الكويتي 6/2010: ما يطابق الآن وما يحتاج قرارك. الإعدادات القائمة لا تُغيَّر من تلقاء التحديث لأنها تغيّر رواتب معتمدة."
+msgstr ""
+"قانون العمل الكويتي 6/2010: ما يطابق الآن وما يحتاج قرارك. الإعدادات القائمة"
+" لا تُغيَّر من تلقاء التحديث لأنها تغيّر رواتب معتمدة."
 
 msgid "x.lc_article"
 msgstr "المادة"
@@ -9594,7 +9613,9 @@ msgid "x.lc_ot_rounding"
 msgstr "الإضافيّ يُدفع دقيقةً بدقيقة"
 
 msgid "x.lc_ot_rounding_fix"
-msgstr "التقريب %(n)s دقيقة للأقل يُسقط من أجر الإضافيّ حتى %(n)s دقيقة يوميًا. اجعله 0."
+msgstr ""
+"التقريب %(n)s دقيقة للأقل يُسقط من أجر الإضافيّ حتى %(n)s دقيقة يوميًا. "
+"اجعله 0."
 
 msgid "x.lc_weekday_ot_multiplier"
 msgstr "مضاعف إضافيّ أيام العمل 1.25 على الأقل"
@@ -9624,13 +9645,17 @@ msgid "x.lc_missing_punch"
 msgstr "البصمة الناقصة لا تُحسب يوم غياب"
 
 msgid "x.lc_missing_punch_fix"
-msgstr "السياسة الآن تخصم يومًا كاملًا عن كل بصمة ناقصة والموظف حاضر. اختر «نظام الشرائح»."
+msgstr ""
+"السياسة الآن تخصم يومًا كاملًا عن كل بصمة ناقصة والموظف حاضر. اختر «نظام "
+"الشرائح»."
 
 msgid "x.lc_pifss"
 msgstr "التأمينات الاجتماعية للكويتيين"
 
 msgid "x.lc_pifss_fix"
-msgstr "لديك %(n)s موظف كويتي وخصم التأمينات مُطفأ. شغّله من الإعدادات (إلا إن كنت تخصمه يدويًا)."
+msgstr ""
+"لديك %(n)s موظف كويتي وخصم التأمينات مُطفأ. شغّله من الإعدادات (إلا إن كنت "
+"تخصمه يدويًا)."
 
 msgid "x.lc_min_wage"
 msgstr "لا راتب أقل من الحد الأدنى"
@@ -9648,13 +9673,17 @@ msgid "x.lc_shift_break"
 msgstr "استراحة ساعة بعد 5 ساعات متصلة"
 
 msgid "x.lc_shift_break_fix"
-msgstr "شفتات بلا استراحة مسجّلة: %(names)s. سجّل دقائق الاستراحة في الشفت فتُطرح من الساعات الفعلية."
+msgstr ""
+"شفتات بلا استراحة مسجّلة: %(names)s. سجّل دقائق الاستراحة في الشفت فتُطرح من"
+" الساعات الفعلية."
 
 msgid "x.lc_holidays"
 msgstr "العطل الرسمية مُدخلة لهذه السنة"
 
 msgid "x.lc_holidays_fix"
-msgstr "مُدخل لسنة %(y)s: %(n)s يوم، والمعتاد نحو %(min)s. أضف الأعياد الهجرية كما يعلنها ديوان الخدمة المدنية."
+msgstr ""
+"مُدخل لسنة %(y)s: %(n)s يوم، والمعتاد نحو %(min)s. أضف الأعياد الهجرية كما "
+"يعلنها ديوان الخدمة المدنية."
 
 msgid "x.set_law_h"
 msgstr "قانون العمل: الجزاءات والتأمينات"
@@ -9681,7 +9710,10 @@ msgid "x.set_pifss_cap"
 msgstr "سقف الراتب الخاضع"
 
 msgid "x.set_law_hint"
-msgstr "السقف يشمل ما يزيد على الوقت الفعلي فقط (ربع يوم عن تأخير 13 دقيقة، والبصمة الناقصة، وجزاء التواجد) — خصم الوقت الذي لم يُعمل لا يُسقف. النسب قيم شائعة: طابقها مع كشف المؤسسة."
+msgstr ""
+"السقف يشمل ما يزيد على الوقت الفعلي فقط (ربع يوم عن تأخير 13 دقيقة، والبصمة "
+"الناقصة، وجزاء التواجد) — خصم الوقت الذي لم يُعمل لا يُسقف. النسب قيم شائعة:"
+" طابقها مع كشف المؤسسة."
 
 msgid "x.lv_err_female_only"
 msgstr "هذه الإجازة للعاملة فقط"
@@ -9708,7 +9740,8 @@ msgid "x.lv_warn_unpaid_balance"
 msgstr "الرصيد %(n)s يوم لا يكفي — سُجّلت الإجازة بدون راتب"
 
 msgid "x.lv_hint_hajj"
-msgstr "الحج: 21 يومًا مدفوعة، مرة واحدة، بعد سنتين من الخدمة. لا تُخصم من السنوية."
+msgstr ""
+"الحج: 21 يومًا مدفوعة، مرة واحدة، بعد سنتين من الخدمة. لا تُخصم من السنوية."
 
 msgid "x.lv_hint_maternity"
 msgstr "الوضع: 70 يومًا مدفوعة للعاملة. وما زاد (حتى 4 أشهر) إجازة بدون راتب."
@@ -9717,7 +9750,9 @@ msgid "x.lv_hint_bereavement"
 msgstr "الوفاة: 3 أيام مدفوعة لوفاة الزوج أو قريب حتى الدرجة الثانية."
 
 msgid "x.lv_hint_iddah"
-msgstr "العدة: 4 أشهر و10 أيام مدفوعة للمسلمة التي توفي زوجها، و21 يومًا لغير المسلمة."
+msgstr ""
+"العدة: 4 أشهر و10 أيام مدفوعة للمسلمة التي توفي زوجها، و21 يومًا لغير "
+"المسلمة."
 
 msgid "x.lv_hint_comp_rest"
 msgstr "الراحة البديلة عن العمل يوم الراحة أو العطلة. الرصيد:"
@@ -9729,7 +9764,9 @@ msgid "x.eos_notice_waived"
 msgstr "صاحب العمل يتنازل عن بدل الإنذار"
 
 msgid "x.eos_notice_hint"
-msgstr "فارغ = بلا بدل إنذار. المادة 44: 3 أشهر؛ من ينهي العقد دونها يدفع أجر ما نقص."
+msgstr ""
+"فارغ = بلا بدل إنذار. المادة 44: 3 أشهر؛ من ينهي العقد دونها يدفع أجر ما "
+"نقص."
 
 msgid "x.eos_notice_probation"
 msgstr "في فترة التجربة: لا إنذار (المادة 32)."
@@ -9804,7 +9841,8 @@ msgid "x.lc_ramadan_h"
 msgstr "فترات رمضان"
 
 msgid "x.lc_ramadan_hint"
-msgstr "في هذه الأيام يُحسب المطلوب 6 ساعات، وينبَّه على من عمل أكثر (المادة 64)."
+msgstr ""
+"في هذه الأيام يُحسب المطلوب 6 ساعات، وينبَّه على من عمل أكثر (المادة 64)."
 
 msgid "x.lc_ramadan_start"
 msgstr "أول رمضان"
@@ -9828,7 +9866,9 @@ msgid "x.set_loan_cap"
 msgstr "حد أقساط السلف (بالمئة من الأجر)"
 
 msgid "x.f_loan_over_cap"
-msgstr "تنبيه: القسط أكبر من %(n)s بالمئة من الأجر — سيُقتطع %(max)s شهريًا ويُرحَّل الباقي (المادة 60)"
+msgstr ""
+"تنبيه: القسط أكبر من %(n)s بالمئة من الأجر — سيُقتطع %(max)s شهريًا ويُرحَّل"
+" الباقي (المادة 60)"
 
 msgid "x.eosp_tier1_daily"
 msgstr "أول 5 سنوات: 10 أيام عن كل سنة (أجر يومي)"
@@ -9852,7 +9892,8 @@ msgid "x.nursing_until"
 msgstr "ساعتا الرضاعة حتى"
 
 msgid "x.nursing_until_hint"
-msgstr "للعاملة: ساعتان يوميًا لا تُحسبان تأخيرًا أو انصرافًا مبكرًا (المادة 25)."
+msgstr ""
+"للعاملة: ساعتان يوميًا لا تُحسبان تأخيرًا أو انصرافًا مبكرًا (المادة 25)."
 
 msgid "x.hx_export"
 msgstr "تصدير Excel"
@@ -9972,7 +10013,9 @@ msgid "x.history_tab"
 msgstr "تاريخ الشفت والراتب"
 
 msgid "x.history_intro"
-msgstr "كل يوم يُحسب بالشفت والراتب الساريين فيه. تغيير اليوم لا يغيّر أيامًا مضت. والفترات المقفلة لا تُعدَّل."
+msgstr ""
+"كل يوم يُحسب بالشفت والراتب الساريين فيه. تغيير اليوم لا يغيّر أيامًا مضت. "
+"والفترات المقفلة لا تُعدَّل."
 
 msgid "x.shift_history"
 msgstr "تاريخ الشفتات"
@@ -10002,7 +10045,9 @@ msgid "x.lc_absence_base"
 msgstr "الغياب يُخصم من الأجر كله"
 
 msgid "x.lc_absence_base_fix"
-msgstr "يوم الغياب يُخصم من الأساسي وحده والبدلات تُصرف كاملة. والأجر في القانون يشمل البدلات."
+msgstr ""
+"يوم الغياب يُخصم من الأساسي وحده والبدلات تُصرف كاملة. والأجر في القانون "
+"يشمل البدلات."
 
 msgid "x.lc_apply"
 msgstr "طبّق"
@@ -10092,7 +10137,9 @@ msgid "x.gaps_title"
 msgstr "استكمال البيانات الناقصة"
 
 msgid "x.gaps_intro"
-msgstr "ما ينقص بيانات الموظفين النشطين، وهو نفسه ما يظهر بالأحمر في كشف الرواتب. نزّل الملف، املأ الخانات الحمراء، ثم ارفعه."
+msgstr ""
+"ما ينقص بيانات الموظفين النشطين، وهو نفسه ما يظهر بالأحمر في كشف الرواتب. "
+"نزّل الملف، املأ الخانات الحمراء، ثم ارفعه."
 
 msgid "x.gaps_summary"
 msgstr "موظفون ناقصو البيانات: %(n)s"
@@ -10104,7 +10151,9 @@ msgid "x.gaps_step_download"
 msgstr "نزّل ملف البيانات الناقصة"
 
 msgid "x.gaps_step_download_hint"
-msgstr "صف لكل موظف ناقص البيانات بقيمه الحالية. الخانة الناقصة حمراء، والتي تحتاج مراجعة صفراء."
+msgstr ""
+"صف لكل موظف ناقص البيانات بقيمه الحالية. الخانة الناقصة حمراء، والتي تحتاج "
+"مراجعة صفراء."
 
 msgid "x.gaps_download"
 msgstr "تنزيل ملف Excel"
@@ -10113,7 +10162,9 @@ msgid "x.gaps_step_upload"
 msgstr "ارفع الملف بعد ملئه"
 
 msgid "x.gaps_step_upload_hint"
-msgstr "تُطبَّق الخانات المملوءة فقط، ويُسجَّل كل تغيير في سجل الموظف. الراتب يُملأ هنا لمن راتبه صفر فقط."
+msgstr ""
+"تُطبَّق الخانات المملوءة فقط، ويُسجَّل كل تغيير في سجل الموظف. الراتب يُملأ "
+"هنا لمن راتبه صفر فقط."
 
 msgid "x.gaps_upload"
 msgstr "رفع وتطبيق"
@@ -10135,3 +10186,44 @@ msgstr "اختر ملف Excel بصيغة ‎.xlsx"
 
 msgid "x.gaps_bad_file"
 msgstr "تعذّرت قراءة الملف"
+
+#~ msgid "btn.back"
+#~ msgstr "عودة"
+
+#~ msgid "msg.error"
+#~ msgstr "حدث خطأ"
+
+#~ msgid "auth.login"
+#~ msgstr "تسجيل الدخول"
+
+#~ msgid "btn.new_leave"
+#~ msgstr "طلب إجازة جديد"
+
+#~ msgid "label.status"
+#~ msgstr "الحالة"
+
+#~ msgid "leave.unpaid"
+#~ msgstr "بدون راتب"
+
+#~ msgid "btn.generate_payroll"
+#~ msgstr "إنشاء الرواتب"
+
+#~ msgid "label.currency"
+#~ msgstr "العملة"
+
+#~ msgid "btn.generate"
+#~ msgstr "توليد التقرير"
+
+#~ msgid "th.net_salary"
+#~ msgstr "صافي الراتب"
+
+#~ msgid "th.details"
+#~ msgstr "التفاصيل"
+
+#~ msgid "header.payroll_generation"
+#~ msgstr "إنشاء الرواتب"
+
+#~ msgid "help.expired_date"
+#~ msgstr ""
+#~ "اختر تاريخ انتهاء الصلاحية (اختياري) - سيتم التنبيه قبل 10 أيام من انتهاء "
+#~ "الصلاحية"
