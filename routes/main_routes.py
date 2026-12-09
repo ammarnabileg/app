@@ -99,11 +99,15 @@ def _device_clock_state(conn):
         devices = []
     for d in devices:
         d['skew_label'] = dc.skew_label(d.get('clock_skew_seconds'))
+        d['manual'] = dc.manual_minutes(conn, d['id'])
+        d['suggested'] = dc.suggested_manual(conn, d['id'])
+        d['suggested_label'] = dc.manual_label(d['suggested']) if d['suggested'] is not None else ''
         d['correction_label'] = dc.correction_label(d.get('clock_correction_seconds'))
     off = dc.offset_minutes(conn)
     return {'offset': off, 'label': dc.label(off), 'company': dc.company_offset_minutes(conn),
             'company_label': dc.label(dc.company_offset_minutes(conn)), 'devices': devices,
-            'choices': [(m, dc.label(m)) for m in range(-12 * 60, 14 * 60 + 1, 30)]}
+            'choices': [(m, dc.label(m)) for m in range(-12 * 60, 14 * 60 + 1, 30)],
+            'manual_choices': [(m, dc.manual_label(m)) for m in range(-12 * 60, 12 * 60 + 1, 15)]}
 
 
 @main_bp.route('/settings/device-clock', methods=['POST'])
@@ -112,6 +116,25 @@ def _device_clock_state(conn):
 def save_device_clock():
     from utils.db import set_setting
     from utils import device_clock as dc
+    if request.form.get('manual_device') or request.form.get('suggest_device'):
+        conn = get_db_connection()
+        did = int(request.form.get('manual_device') or request.form['suggest_device'])
+        try:
+            raw = 'suggested' if request.form.get('suggest_device') else request.form.get(f'manual_{did}')
+            if raw == 'suggested':
+                raw = dc.suggested_manual(conn, did)
+                if raw is None:
+                    raise ValueError
+            dc.set_manual(conn, did, int(raw))
+        except (TypeError, ValueError):
+            flash('قيمة غير صحيحة', 'error')
+            return redirect(url_for('main.settings') + '#device-clock')
+        from utils.fingerprint_utils import queue_adms_set_time
+        queue_adms_set_time(did)
+        m = dc.manual_minutes(conn, did)
+        flash(f'حُفظ تعديل وقت الجهاز: {dc.manual_label(m)} — يصله الوقت المعدّل عند اتصاله القادم بالخادم. '
+              'بعدها سجّل بصمة تجربة وتأكد أن ساعته أصبحت «مضبوط».', 'success')
+        return redirect(url_for('main.settings') + '#device-clock')
     if request.form.get('reset_device'):
         conn = get_db_connection()
         dc.reset_correction(conn, int(request.form['reset_device']))

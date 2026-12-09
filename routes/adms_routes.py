@@ -1173,7 +1173,7 @@ def rtdata():
         ok, _reason, dev = device_gate(conn, sn)
     except Exception:
         ok, dev = False, None
-    reply = device_clock.time_reply(conn=conn)
+    reply = device_clock.time_reply(conn=conn, device_id=dev['id'] if (ok and dev is not None) else None)
     if ok and dev is not None:
         device_clock.mark_rtdata(conn, dev['id'])
     adms_protocol_logger.info(f"RTDATA reply | SN: {sn} | {reply} | server={datetime.now():%Y-%m-%d %H:%M:%S}")

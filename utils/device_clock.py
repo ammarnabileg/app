@@ -78,6 +78,40 @@ def correction_seconds(conn, device_id):
         return 0
 
 
+def manual_minutes(conn, device_id):
+    """تعديل الوقت لهذا الجهاز (دقائق) — يحدده المسؤول من الإعدادات لجهاز ساعته متقدّمة أو متأخّرة بقدر ثابت
+    (مثل جهاز منطقته الداخلية GMT+8: −300). يُطرح من الوقت المرسَل إليه في الطريقتين."""
+    if not device_id:
+        return 0
+    try:
+        ensure_schema(conn)
+        r = conn.execute('SELECT clock_manual_offset_minutes FROM fingerprint_devices WHERE id = ?',
+                         (device_id,)).fetchone()
+        return int(r[0] or 0) if r else 0
+    except Exception:
+        return 0
+
+
+def set_manual(conn, device_id, minutes):
+    minutes = int(minutes)
+    if not -14 * 60 <= minutes <= 14 * 60:
+        raise ValueError('bad offset')
+    ensure_schema(conn)
+    conn.execute('UPDATE fingerprint_devices SET clock_manual_offset_minutes = ?, clock_correction_seconds = 0, '
+                 'clock_skew_seconds = NULL WHERE id = ?', (minutes, device_id))
+    conn.commit()
+
+
+def suggested_manual(conn, device_id):
+    """التعديل المقترح من الفرق المقاس: التعديل الحالي ناقص الفرق، مقرّبًا لأقرب ربع ساعة."""
+    ensure_schema(conn)
+    r = conn.execute('SELECT clock_skew_seconds, clock_manual_offset_minutes FROM fingerprint_devices WHERE id = ?',
+                     (device_id,)).fetchone()
+    if not r or r[0] is None or abs(r[0]) <= SKEW_MIN_SECONDS:
+        return None
+    return int(r[1] or 0) - int(round(r[0] / 60 / 15.0) * 15)
+
+
 def device_epoch(now=None, offset=None, device_id=None, conn=None):
     """الرقم اللي بيتبعت في `SET OPTIONS DateTime=` — بحيث ساعة الجهاز = ساعة السيرفر الظاهرة."""
     now = now or datetime.now()
@@ -87,8 +121,18 @@ def device_epoch(now=None, offset=None, device_id=None, conn=None):
         if conn is None:
             from utils.db import get_db_connection
             conn = get_db_connection()
-        corr = correction_seconds(conn, device_id)
+        corr = correction_seconds(conn, device_id) - manual_minutes(conn, device_id) * 60
     return calendar.timegm(now.timetuple()) - offset * 60 - corr
+
+
+def manual_label(minutes):
+    """«بدون» أو «−5 ساعات» أو «+1:30»."""
+    m = int(minutes or 0)
+    if m == 0:
+        return 'بدون تعديل'
+    sign = '+' if m > 0 else '−'
+    h, mm = divmod(abs(m), 60)
+    return f'{sign}{h}:{mm:02d} ساعة' if mm else f'{sign}{h} ساعة'
 
 
 def label(minutes):
@@ -103,7 +147,7 @@ def ensure_schema(conn):
     cols = {r[1] for r in conn.execute('PRAGMA table_info(fingerprint_devices)')}
     for c, t in (('clock_skew_seconds', 'INTEGER'), ('clock_checked_at', 'TEXT'),
                  ('clock_correction_seconds', 'INTEGER DEFAULT 0'), ('clock_ntp_at', 'TEXT'),
-                 ('clock_rtdata_at', 'TEXT')):
+                 ('clock_rtdata_at', 'TEXT'), ('clock_manual_offset_minutes', 'INTEGER DEFAULT 0')):
         if c not in cols:
             conn.execute(f'ALTER TABLE fingerprint_devices ADD COLUMN {c} {t}')
 
@@ -219,10 +263,11 @@ def skew_label(seconds):
 RTDATA_DAYS = 7
 
 
-def server_epoch(now=None, conn=None):
-    """ثواني UTC من ساعة السيرفر الظاهرة ومنطقة الشركة (من غير تعويض جهاز — الجهاز هنا عارف المنطقة)."""
+def server_epoch(now=None, conn=None, device_id=None):
+    """ثواني UTC من ساعة السيرفر الظاهرة ومنطقة الشركة، زائد «تعديل الوقت لهذا الجهاز» لو المسؤول حدّده."""
     now = now or datetime.now()
-    return calendar.timegm(now.timetuple()) - offset_minutes(conn) * 60
+    manual = manual_minutes(conn, device_id) if (device_id and conn is not None) else 0
+    return calendar.timegm(now.timetuple()) - offset_minutes(conn) * 60 + manual * 60
 
 
 def server_tz(conn=None):
@@ -232,8 +277,8 @@ def server_tz(conn=None):
     return f'{sign}{abs(m) // 60:02d}{abs(m) % 60:02d}'
 
 
-def time_reply(now=None, conn=None):
-    return f'DateTime={server_epoch(now, conn)},ServerTZ={server_tz(conn)}'
+def time_reply(now=None, conn=None, device_id=None):
+    return f'DateTime={server_epoch(now, conn, device_id)},ServerTZ={server_tz(conn)}'
 
 
 def mark_rtdata(conn, device_id, now=None):
