@@ -519,6 +519,20 @@ def add_branch_quick():
     except Exception as e:
         return jsonify({'success': False, 'message': str(e)}), 500
 
+def _device_conflict(conn, device_name, device_ip, device_port, is_adms, exclude_id=None):
+    """رسالة لو الجهاز متعارض مع جهاز مسجّل — أو None."""
+    ex = exclude_id or 0
+    if is_adms:
+        if device_name and conn.execute('SELECT 1 FROM fingerprint_devices WHERE device_name = ? AND id != ?',
+                                        (device_name, ex)).fetchone():
+            return f'يوجد جهاز مسجّل بالرقم التسلسلي {device_name} بالفعل'
+        return None
+    if conn.execute('SELECT 1 FROM fingerprint_devices WHERE device_ip = ? AND COALESCE(device_port, 4370) = ? '
+                    'AND COALESCE(is_adms, 0) = 0 AND id != ?', (device_ip, device_port, ex)).fetchone():
+        return f'يوجد جهاز مسجّل بالعنوان {device_ip}:{device_port} بالفعل'
+    return None
+
+
 @attendance_bp.route('/fingerprint/devices/add', methods=['POST'])
 @login_required
 @require_permission('attendance.devices')
@@ -554,19 +568,24 @@ def add_device():
         except Exception as be:
             print(f"Error registering branch: {be}")
     
+    # أجهزة ADMS بتتعرّف برقمها التسلسلي، وكذا جهاز ممكن يوصل بنفس العنوان (خلف وسيط أو NAT)،
+    # فالعنوان مايتكررش للأجهزة اللي البرنامج بيتصل بيها بس (السحب بالـ IP).
+    dup = _device_conflict(conn, device_name, device_ip, device_port, is_adms)
+    if dup:
+        flash(dup, 'error')
+        return redirect(url_for('attendance.devices'))
     try:
         conn.execute('''
-            INSERT INTO fingerprint_devices (device_name, device_ip, device_port, is_active, is_adms, branch_name, branch_id)
-            VALUES (?, ?, ?, 1, ?, ?, ?)
-        ''', (device_name, device_ip, device_port, is_adms, branch_name or 'الفرع الرئيسي', branch_id))
+            INSERT INTO fingerprint_devices (device_name, device_ip, device_port, is_active, is_adms, branch_name, branch_id, serial_number)
+            VALUES (?, ?, ?, 1, ?, ?, ?, ?)
+        ''', (device_name, device_ip, device_port, is_adms, branch_name or 'الفرع الرئيسي', branch_id,
+              device_name if is_adms else None))
         conn.commit()
-        
-        # If ADMS, remove from pending list if exists
+
+        # جهاز ADMS اتعتمد: يتشال من قائمة الاكتشاف برقمه التسلسلي (مش بالعنوان — العنوان مشترك).
         if is_adms:
-            # Assuming we match by IP if name is used as SN??
-            # Or try to delete by IP
-             conn.execute('DELETE FROM pending_adms_devices WHERE ip_address = ?', (device_ip,))
-             conn.commit()
+            conn.execute('DELETE FROM pending_adms_devices WHERE device_sn = ?', (device_name,))
+            conn.commit()
              
         flash(gettext('x.f_device_added'), 'success')
     except Exception as e:
@@ -613,6 +632,10 @@ def edit_device(id):
             except Exception as e:
                 print(e)
                 
+        dup = _device_conflict(conn, device_name, device_ip, device_port, is_adms, exclude_id=id)
+        if dup:
+            flash(dup, 'error')
+            return redirect(url_for('attendance.edit_device', id=id))
         try:
             conn.execute('''
                 UPDATE fingerprint_devices 

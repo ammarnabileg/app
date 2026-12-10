@@ -95,15 +95,22 @@ def resolve_device(conn, sn):
     if not addr:
         return None
 
-    row = conn.execute(
-        'SELECT * FROM fingerprint_devices WHERE device_ip = ?', (addr,)).fetchone()
-    if not row:
+    # المطابقة بالعنوان لجهاز قديم مسجّل باسم وصفي بس — وبشرط إن العنوان ده لجهاز واحد، وإن الجهاز ده
+    # لسه مااتثبّتش على رقم تسلسلي تاني. خلف وسيط (Apache/Traefik) كل الأجهزة بتوصل بعنوان واحد
+    # (172.25.0.1)، فجهاز جديد لسه مااتعتمدش كان بيتطابق على الجهاز القديم ويغيّر اسمه — فبصماته
+    # تتسجّل على جهاز غيره.
+    rows = conn.execute(
+        'SELECT * FROM fingerprint_devices WHERE device_ip = ?', (addr,)).fetchall()
+    if len(rows) != 1:
+        return None
+    row = rows[0]
+    if _is_pinned(row, sn):
         return None
 
     try:
         if not row['device_name'] or row['device_name'] != sn:
-            conn.execute('UPDATE fingerprint_devices SET device_name = ? WHERE id = ?',
-                         (sn, row['id']))
+            conn.execute('UPDATE fingerprint_devices SET device_name = ?, serial_number = ? WHERE id = ?',
+                         (sn, sn, row['id']))
             conn.commit()
             logger.info(
                 f"ADMS identity pinned | SN={sn} | device_id={row['id']} — "
@@ -113,6 +120,19 @@ def resolve_device(conn, sn):
         pass
 
     return row
+
+
+_SERIAL_RE = __import__('re').compile(r'^[A-Z0-9]{8,}$')
+
+
+def _is_pinned(row, sn):
+    """الجهاز ده متثبّت على رقم تسلسلي غير `sn`؟ (serial_number محفوظ، أو اسمه نفسه رقم تسلسلي)"""
+    keys = row.keys()
+    ser = (row['serial_number'] if 'serial_number' in keys else None) or ''
+    if ser and ser != sn:
+        return True
+    name = (row['device_name'] or '').strip()
+    return bool(name) and name != sn and bool(_SERIAL_RE.match(name))
 
 
 _unknown_seen = {}
@@ -267,6 +287,7 @@ def cdata():
     # فالمنع الآن مقصور على كتابة بيانات الحضور والمستخدمين، والاكتشاف
     # يمضي: يُرى الجهاز، ويُعتمد بقرار، ثم تُقبل بياناته.
     _gate_ok = True
+    _gate_dev = None
     _gate_reason = None
     try:
         _gconn = get_db_connection()
@@ -307,13 +328,15 @@ def cdata():
 
             
             # Also update fingerprint_devices if exists (Heartbeat)
-            conn.execute('''
-                UPDATE fingerprint_devices 
-                SET last_sync_time = CURRENT_TIMESTAMP, 
-                    last_activity = CURRENT_TIMESTAMP,
-                    is_active = 1
-                WHERE device_ip = ? OR device_name = ?
-            ''', (device_addr(), sn))
+            # الجهاز اللي اتصل بس (بالـ id من البوّابة) — مش كل الأجهزة اللي ليها نفس العنوان خلف الوسيط.
+            if _gate_dev is not None:
+                conn.execute('''
+                    UPDATE fingerprint_devices
+                    SET last_sync_time = CURRENT_TIMESTAMP,
+                        last_activity = CURRENT_TIMESTAMP,
+                        is_active = 1
+                    WHERE id = ?
+                ''', (_gate_dev['id'],))
             
             # جهازٌ يتصل عبر بروتوكول ADMS هو جهاز ADMS بحكم اتصاله، فتُضبط
             # الراية تلقائيًّا. كانت تُضبط من خانة اختيار في نموذج الإضافة

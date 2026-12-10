@@ -149,6 +149,41 @@ def get_schema_version(conn):
         return 0
 
 
+def relax_device_ip_unique(cursor):
+    """أجهزة ADMS بتتعرّف برقمها التسلسلي، وكذا جهاز بيوصل بنفس العنوان خلف وسيط (Apache/Traefik) أو NAT —
+    فشرط «device_ip فريد» كان بيمنع إضافة الجهاز التاني («UNIQUE constraint failed»). الجدول بيتبني من
+    جديد بنفس أعمدته وبياناته وتريجراته من غير الشرط ده (مرة واحدة). منع تكرار العنوان للأجهزة اللي
+    البرنامج بيتصل بيها بالـ IP بقى في الشاشة (routes/attendance_routes._device_conflict)."""
+    import re as _re
+    row = cursor.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'fingerprint_devices'").fetchone()
+    if not row or not row[0]:
+        return False
+    sql = row[0]
+    new_sql, n = _re.subn(r'(device_ip\s+TEXT)\s+UNIQUE', r'\1', sql, flags=_re.I)
+    if not n:
+        return False
+    extras = [r[0] for r in cursor.execute(
+        "SELECT sql FROM sqlite_master WHERE tbl_name = 'fingerprint_devices' AND type IN ('trigger', 'index') "
+        "AND sql IS NOT NULL").fetchall()]
+    cols = [r[1] for r in cursor.execute('PRAGMA table_info(fingerprint_devices)').fetchall()]
+    col_list = ', '.join(f'"{c}"' for c in cols)
+    tmp_sql = _re.sub(r'CREATE TABLE\s+("?)fingerprint_devices\1', 'CREATE TABLE fingerprint_devices__new', new_sql, count=1, flags=_re.I)
+    cursor.execute('PRAGMA foreign_keys = OFF')
+    cursor.execute(tmp_sql)
+    cursor.execute(f'INSERT INTO fingerprint_devices__new ({col_list}) SELECT {col_list} FROM fingerprint_devices')
+    cursor.execute('DROP TABLE fingerprint_devices')
+    cursor.execute('ALTER TABLE fingerprint_devices__new RENAME TO fingerprint_devices')
+    for x in extras:
+        cursor.execute(x)
+    cursor.execute('CREATE INDEX IF NOT EXISTS idx_fingerprint_devices_ip ON fingerprint_devices (device_ip)')
+    try:
+        cursor.connection.commit()
+    except Exception:
+        pass
+    print('fingerprint_devices: device_ip is no longer UNIQUE (ADMS devices share the proxy address)')
+    return True
+
+
 def init_db():
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -1766,6 +1801,7 @@ def init_db():
         _pf.ensure_schema(cursor)
         from utils import period_lock as _pl
         _pl.ensure_triggers(cursor)
+        relax_device_ip_unique(cursor)
     except Exception as e:
         print(f"Payroll policies schema error: {e}")
 

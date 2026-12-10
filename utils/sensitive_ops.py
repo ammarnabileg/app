@@ -261,8 +261,9 @@ def restore(conn, bin_id, reupload=False, who=None):
     if item['kind'] == 'device':
         if conn.execute('SELECT 1 FROM fingerprint_devices WHERE id = ?', (data.get('id'),)).fetchone():
             return False, 'رقم الجهاز في الجدول مستخدم حاليًا'
-        if data.get('device_ip') and conn.execute('SELECT 1 FROM fingerprint_devices WHERE device_ip = ?',
-                                                  (data.get('device_ip'),)).fetchone():
+        if (data.get('device_ip') and not data.get('is_adms')
+                and conn.execute('SELECT 1 FROM fingerprint_devices WHERE device_ip = ? AND COALESCE(is_adms, 0) = 0',
+                                 (data.get('device_ip'),)).fetchone()):
             return False, f"يوجد جهاز آخر بنفس العنوان {data.get('device_ip')} — احذفه أو غيّر عنوانه أولًا"
         _insert_back(conn, 'fingerprint_devices', data)
         conn.execute("UPDATE recycle_bin SET restored_at = CURRENT_TIMESTAMP, restored_by = ? WHERE id = ?",

@@ -120,3 +120,76 @@ def test_adms_admin_screens_stay_behind_the_license(web):
     for u in ('/iclock/adms/commands', '/adms/commands', '/iclock/api/adms/commands'):
         r = c.get(u)
         assert r.status_code == 302 and '/license' in r.headers.get('Location', ''), (u, r.status_code)
+
+
+def test_two_devices_behind_the_same_proxy_address_stay_separate(tmp_path, monkeypatch):
+    """EDC: كل الأجهزة بتوصل من 172.25.0.1 (Apache ← Docker). جهاز جديد لسه مااتعتمدش مايتطابقش على
+    الجهاز القديم بالعنوان ولا يغيّر اسمه؛ وإضافته بنفس العنوان ماتقعش بـ UNIQUE؛ و«آخر نشاط» للجهاز
+    اللي اتصل بس."""
+    import importlib
+    monkeypatch.setenv('HR_DATA_DIR', str(tmp_path))
+    import utils.db as db
+    importlib.reload(db)
+    db.init_db()
+    path = os.path.join(str(tmp_path), 'hr_system.db')
+    con = sqlite3.connect(path)
+    con.row_factory = sqlite3.Row
+    con.execute("INSERT INTO fingerprint_devices (device_name, device_ip, is_active, is_adms) "
+                "VALUES ('BZD5254400350', '127.0.0.1', 1, 1)")
+    con.commit()
+    import routes.adms_routes as R
+    importlib.reload(R)
+    import adms_server
+    importlib.reload(adms_server)
+    c = adms_server.app.test_client()          # remote_addr = 127.0.0.1 للجهازين — زي الوسيط
+    c.get('/iclock/cdata?SN=NEWDEV000123&options=all')
+    rows = {r['device_name']: r for r in con.execute('SELECT * FROM fingerprint_devices')}
+    assert set(rows) == {'BZD5254400350'}, 'الجهاز القديم ما اتغيّرش اسمه للرقم الجديد'
+    assert con.execute("SELECT 1 FROM pending_adms_devices WHERE device_sn = 'NEWDEV000123'").fetchone()
+    # إضافة الجهاز الجديد بنفس العنوان (اللي كان بيطلع UNIQUE constraint failed)
+    con.execute("INSERT INTO fingerprint_devices (device_name, device_ip, is_active, is_adms, serial_number) "
+                "VALUES ('NEWDEV000123', '127.0.0.1', 1, 1, 'NEWDEV000123')")
+    con.execute("UPDATE fingerprint_devices SET last_activity = '2000-01-01 00:00:00'")
+    con.commit()
+    c.get('/iclock/cdata?SN=NEWDEV000123&options=all')
+    act = {r['device_name']: r['last_activity'] for r in con.execute('SELECT device_name, last_activity FROM fingerprint_devices')}
+    assert act['BZD5254400350'] == '2000-01-01 00:00:00', 'الجهاز اللي مااتصلش ماتحدّثش'
+    assert act['NEWDEV000123'] != '2000-01-01 00:00:00'
+
+
+def test_the_add_form_accepts_a_second_adms_device_on_the_same_address(tmp_path, monkeypatch):
+    import importlib
+    monkeypatch.setenv('HR_DATA_DIR', str(tmp_path))
+    import utils.db as db
+    importlib.reload(db)
+    db.init_db()
+    path = os.path.join(str(tmp_path), 'hr_system.db')
+    con = sqlite3.connect(path)
+    con.execute("INSERT INTO fingerprint_devices (device_name, device_ip, is_active, is_adms) VALUES ('AAA11111111', '172.25.0.1', 1, 1)")
+    con.commit()
+    import utils.auth as auth
+    importlib.reload(auth)
+    auth.get_current_license_info = lambda: {'ok': True}
+    import app as A
+    importlib.reload(A)
+    A.app.before_request_funcs[None] = [f for f in A.app.before_request_funcs.get(None, [])
+                                        if f.__name__ not in ('check_license_globally', 'enforce_plan_features')]
+    import routes.attendance_routes as AR
+    monkeypatch.setattr(AR, 'get_effective_max_devices', lambda: 10)
+    cl = A.app.test_client()
+    uid = con.execute("SELECT id FROM users WHERE username = 'admin'").fetchone()[0]
+    with cl.session_transaction() as s:
+        s.update({'user_id': uid, 'role': 'admin', 'username': 'admin'})
+    cl.post('/fingerprint/devices/add', data={'device_name': 'BBB22222222', 'device_ip': '172.25.0.1',
+                                              'device_port': '4370', 'is_adms': '1'})
+    assert con.execute("SELECT COUNT(*) FROM fingerprint_devices WHERE device_ip = '172.25.0.1'").fetchone()[0] == 2
+    # نفس الرقم التسلسلي مرتين: مرفوض برسالة واضحة
+    r = cl.post('/fingerprint/devices/add', data={'device_name': 'BBB22222222', 'device_ip': '172.25.0.1',
+                                                  'device_port': '4370', 'is_adms': '1'}, follow_redirects=True)
+    import json as _j
+    assert _j.dumps('يوجد جهاز مسجّل بالرقم التسلسلي BBB22222222 بالفعل')[1:-1] in r.get_data(as_text=True)
+    # جهاز عادي (سحب بالـ IP) بنفس العنوان والمنفذ: مرفوض
+    cl.post('/fingerprint/devices/add', data={'device_name': 'P1', 'device_ip': '10.0.0.9', 'device_port': '4370'})
+    r = cl.post('/fingerprint/devices/add', data={'device_name': 'P2', 'device_ip': '10.0.0.9', 'device_port': '4370'},
+                follow_redirects=True)
+    assert _j.dumps('يوجد جهاز مسجّل بالعنوان 10.0.0.9:4370 بالفعل')[1:-1] in r.get_data(as_text=True)
