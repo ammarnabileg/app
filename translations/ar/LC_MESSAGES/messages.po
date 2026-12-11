@@ -10187,6 +10187,9 @@ msgstr "اختر ملف Excel بصيغة ‎.xlsx"
 msgid "x.gaps_bad_file"
 msgstr "تعذّرت قراءة الملف"
 
+msgid "menu.attendance"
+msgstr "الحضور"
+
 #~ msgid "btn.back"
 #~ msgstr "عودة"
 

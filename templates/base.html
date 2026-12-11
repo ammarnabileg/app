@@ -164,6 +164,19 @@
         .sidebar .text-dark { color: var(--ink-muted) !important; }
         .sidebar .text-dark:hover { color: var(--ledger-dark) !important; }
 
+        /* القائمة المختصرة: عنوان يفتح صفحاته */
+        .sidebar .menu-group > .nav-link .chev {
+            margin-inline-start: auto; margin-inline-end: 0; width: auto;
+            font-size: 0.7rem; opacity: 0.6; transition: transform 0.2s ease;
+        }
+        .sidebar .menu-group > .nav-link:not(.collapsed) .chev { transform: rotate(180deg); }
+        .sidebar .menu-sub {
+            margin: 2px 8px 8px; padding: 4px 0;
+            border-inline-start: 2px solid var(--paper-line);
+        }
+        .sidebar .menu-sub .nav-link { font-size: 0.86rem; padding: 6px 12px; }
+        .sidebar .menu-sub .nav-link i { font-size: 0.8rem; opacity: 0.75; }
+
         .main-content { padding: 20px; }
 
         /* ============ البطاقات: ورق مرفوع بحد رفيع ============ */
@@ -704,7 +717,42 @@
             <!-- الشريط الجانبي -->
             <nav class="col-lg-2 d-lg-block sidebar collapse">
                 <div class="position-sticky pt-3">
-                    <ul class="nav flex-column">
+                    {# القائمة المختصرة: عناوين رئيسية قليلة، وتحت كل عنوان صفحاته.
+                       يُفتح عنوانٌ واحد في المرة، ويُفتح تلقائيًا العنوان الذي فيه الصفحة الحالية.
+                       كل بند: (يظهر؟، اسم المسار، الأيقونة، النص، صنف إضافي، شارة) #}
+                    {% macro menu_group(gid, icon, label, items) %}
+                    {% set ns = namespace(vis=[], open=false) %}
+                    {% for it in items %}{% if it[0] %}
+                    {% set ns.vis = ns.vis + [it] %}
+                    {% if request.endpoint == it[1] or (it[1] == 'branch.branches_list' and request.endpoint and 'branch' in request.endpoint) %}{% set ns.open = true %}{% endif %}
+                    {% endif %}{% endfor %}
+                    {% if ns.vis %}
+                    <li class="nav-item menu-group">
+                        <a class="nav-link {% if ns.open %}active{% else %}collapsed{% endif %}" href="#" role="button"
+                           data-bs-toggle="collapse" data-bs-target="#{{ gid }}"
+                           aria-expanded="{{ 'true' if ns.open else 'false' }}" aria-controls="{{ gid }}">
+                            <i class="fas {{ icon }}"></i>{{ label }}
+                            <i class="fas fa-chevron-down chev"></i>
+                        </a>
+                        <div class="collapse {% if ns.open %}show{% endif %}" id="{{ gid }}" data-bs-parent="#sideMenu">
+                            <ul class="nav flex-column menu-sub">
+                                {% for it in ns.vis %}
+                                {% set act = request.endpoint == it[1] or (it[1] == 'branch.branches_list' and request.endpoint and 'branch' in request.endpoint) %}
+                                <li class="nav-item">
+                                    <a class="nav-link {{ it[4] }} {% if act %}active{% endif %}" href="{{ url_for(it[1]) }}">
+                                        <i class="fas {{ it[2] }}"></i>{{ it[3] }}
+                                        {% if it[5] %}<span class="badge bg-danger ms-2">{{ it[5] }}</span>{% endif %}
+                                    </a>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </li>
+                    {% endif %}
+                    {% endmacro %}
+                    {% set is_admin = session.get('role') == 'admin' %}
+                    {% set any_leave = has_permission('leave.view') or has_permission('leave.manage') or has_permission('leave.settings') or has_permission('attendance.view') %}
+                    <ul class="nav flex-column" id="sideMenu">
                         <li class="nav-item">
                             <a class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}"
                                 href="{{ url_for('main.index') }}">
@@ -712,479 +760,78 @@
                                 {{ _('nav.home') }}
                             </a>
                         </li>
-                        {% if has_permission('page.employees') or has_permission('page.manage_structure') or has_permission('page.shift') or has_permission('page.contract') %}
-                        <li class="nav-section">{{ _('sec.hr') }}</li>
-                        {% endif %}
-                        {% if has_permission('page.employees') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'employee.employees' %}active{% endif %}"
-                                href="{{ url_for('employee.employees') }}">
-                                <i class="fas fa-users"></i>
-                                {{ _('nav.employees') }}
-                            </a>
-                        </li>
-                        {% if has_permission('page.employee_profile') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'employee.employee_profile' %}active{% endif %}"
-                                href="{{ url_for('employee.employee_profile') }}">
-                                <i class="fas fa-id-card"></i>
-                                {{ _('nav.employee_profile') }}
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% endif %}
-                        {% if has_permission('page.contract') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'contract.index' %}active{% endif %}"
-                                href="{{ url_for('contract.index') }}">
-                                <i class="fas fa-file-signature"></i>
-                                نظام العقود
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link collapsed {% if request.endpoint in ['employee.manage_structure', 'employee.org_chart'] %}active{% endif %}" href="#" data-bs-toggle="collapse"
-                                data-bs-target="#structureSubmenu">
-                                <i class="fas fa-sitemap"></i>
-                                {{ _('nav.structure') }}
-                                <i class="fas fa-chevron-down ms-auto small float-end mt-1"></i>
-                            </a>
-                            <div class="collapse {% if request.endpoint in ['employee.manage_structure', 'employee.org_chart'] %}show{% endif %}" id="structureSubmenu">
-                                <ul class="nav flex-column ms-3 bg-light rounded m-2">
-                                    <li class="nav-item">
-                                        <a class="nav-link py-2 text-dark" href="{{ url_for('employee.manage_structure') }}">
-                                            <i class="fas fa-list small me-2"></i>{{ _('x.manage_departments_positions') }}
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link py-2 text-dark" href="{{ url_for('employee.org_chart') }}">
-                                            <i class="fas fa-project-diagram small me-2"></i>{{ _('x.org_chart') }}
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-                        {% endif %}
-                        {# الكشف بصلاحيته الخاصة: لا يظهر لمن لا يملكها،
-                           فلا يرى مستخدمٌ رابطًا يُرفض عند فتحه. #}
-                        {% if has_permission('page.first_last') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'first_last.index' %}active{% endif %}"
-                                href="{{ url_for('first_last.index') }}">
-                                <i class="fas fa-clock"></i>
-                                {{ _('x.fl_title') }}
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('page.manpower') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'manpower.index' %}active{% endif %}"
-                                href="{{ url_for('manpower.index') }}">
-                                <i class="fas fa-file-invoice-dollar"></i>
-                                {{ _('x.mp_title') }}
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('page.shift') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'shift.index' %}active{% endif %}"
-                                href="{{ url_for('shift.index') }}">
-                                <i class="fas fa-business-time"></i>
-                                {{ _('nav.shift_types') }}
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('page.eos') %}
-                        <li class="nav-item">
-                            <a class="nav-link collapsed" href="#" data-bs-toggle="collapse"
-                                data-bs-target="#eosSubmenu">
-                                <i class="fas fa-user-times"></i>
-                                {{ _('x.end_of_service') }}
-                                <i class="fas fa-chevron-down ms-auto small float-end mt-1"></i>
-                            </a>
-                            <div class="collapse" id="eosSubmenu">
-                                <ul class="nav flex-column ms-3 bg-light rounded m-2">
-                                    <li class="nav-item">
-                                        <a class="nav-link py-2 text-dark" href="{{ url_for('eos.terminate_employee') }}">
-                                            <i class="fas fa-sign-out-alt small me-2"></i>{{ _('x.terminate_employee_service') }}
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link py-2 text-dark" href="{{ url_for('eos.list_eos') }}">
-                                            <i class="fas fa-history small me-2"></i>{{ _('x.terminated_employees_log') }}
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('page.attendance') or has_permission('page.oracle_control') %}
-                        <li class="nav-section">{{ _('sec.att') }}</li>
-                        {% endif %}
-                        {% if has_permission('page.attendance') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'attendance.fingerprint' %}active{% endif %}"
-                                href="{{ url_for('attendance.fingerprint') }}">
-                                <i class="fas fa-fingerprint"></i>
-                                {{ _('nav.fingerprint') }}
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'attendance.punches_log' %}active{% endif %}"
-                                href="{{ url_for('attendance.punches_log') }}">
-                                <i class="fas fa-stream"></i>
-                                سجل الحركات
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('page.oracle_control') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'attendance.oracle_control' %}active{% endif %}"
-                                href="{{ url_for('attendance.oracle_control') }}">
-                                <i class="fas fa-database"></i>
-                                {{ _('nav.oracle') }}
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('leave.view') or has_permission('leave.manage') or has_permission('leave.settings') or has_permission('attendance.view') %}
-                        <li class="nav-item">
-                            <a class="nav-link collapsed" href="#" data-bs-toggle="collapse"
-                                data-bs-target="#leaveSubmenu">
-                                <i class="fas fa-calendar-alt"></i>
-                                {{ _('x.leave_management') }}
-                                <i class="fas fa-chevron-down ms-auto small float-end mt-1"></i>
-                            </a>
-                            <div class="collapse" id="leaveSubmenu">
-                                <ul class="nav flex-column ms-3 bg-light rounded m-2">
-                                    {% if has_permission('leave.view') %}
-                                    <li class="nav-item">
-                                        <a class="nav-link py-2 text-dark" href="{{ url_for('leave.leaves') }}">
-                                            <i class="fas fa-calendar-alt small me-2"></i>{{ _('nav.leaves') }}
-                                        </a>
-                                    </li>
-                                    {% endif %}
-                                    <li class="nav-item">
-                                        <a class="nav-link py-2 text-dark" href="{{ url_for('leave.my_approvals') }}">
-                                            <i class="fas fa-check-double small me-2"></i>{{ _('nav.my_approvals', default='موافقاتي') }}
-                                        </a>
-                                    </li>
-                                    {% if has_permission('leave.manage') %}
-                                    <li class="nav-item">
-                                        <a class="nav-link py-2 text-dark"
-                                            href="{{ url_for('leave.leave_cancellations') }}">
-                                            <i class="fas fa-cut small me-2"></i>{{ _('nav.leave_cancellations') }}
-                                        </a>
-                                    </li>
-                                    {% endif %}
-                                    {% if has_permission('leave.settings') %}
-                                    <li class="nav-item">
-                                        <a class="nav-link py-2 text-dark"
-                                            href="{{ url_for('leave.official_holidays') }}">
-                                            <i class="fas fa-calendar-check small me-2"></i>{{
-                                            _('nav.official_holidays') }}
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link py-2 text-dark" href="{{ url_for('leave_settings.index') }}">
-                                            <i class="fas fa-sliders-h small me-2"></i>{{ _('nav.leave_settings') }}
-                                        </a>
-                                    </li>
-                                    {% endif %}
-                                    {% if has_permission('attendance.view') %}
-                                    <li class="nav-item">
-                                        <a class="nav-link py-2 text-dark"
-                                            href="{{ url_for('attendance_excuses.index') }}">
-                                            <i class="fas fa-clipboard-check small me-2"></i>{{
-                                            _('nav.attendance_excuses') }}
-                                        </a>
-                                    </li>
-                                    {% endif %}
-                                </ul>
-                            </div>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('page.leave_balance') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'leave.leave_balance_page' %}active{% endif %}"
-                                href="{{ url_for('leave.leave_balance_page') }}">
-                                <i class="fas fa-wallet"></i>
-                                {{ _('x.leave_balance_menu') }}
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('page.hourly_perms') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'payroll.hourly_perms_page' %}active{% endif %}"
-                                href="{{ url_for('payroll.hourly_perms_page') }}">
-                                <i class="fas fa-stopwatch"></i>
-                                {{ _('x.hourly_perms_menu') }}
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('page.payroll_monthly') or has_permission('page.hours_approval') or has_permission('page.salaries') %}
-                        <li class="nav-section">{{ _('sec.pay') }}</li>
-                        {% endif %}
-                        {% if has_permission('page.hours_approval') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'payroll.hours_approval' %}active{% endif %}"
-                                href="{{ url_for('payroll.hours_approval') }}">
-                                <i class="fas fa-user-clock"></i>
-                                {{ _('x.hours_approval') }}
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('page.payroll_monthly') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'payroll.monthly_sheet' %}active{% endif %}"
-                                href="{{ url_for('payroll.monthly_sheet') }}">
-                                <i class="fas fa-file-invoice-dollar"></i>
-                                {{ _('x.payroll_monthly') }}
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('page.payroll_ledger') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'payroll.ledger_page' %}active{% endif %}"
-                                href="{{ url_for('payroll.ledger_page') }}">
-                                <i class="fas fa-book"></i>
-                                {{ _('x.ledger_menu') }}
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('page.employee_history') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'payroll.employee_history_page' %}active{% endif %}"
-                                href="{{ url_for('payroll.employee_history_page') }}">
-                                <i class="fas fa-user-clock"></i>
-                                {{ _('x.emp_history_menu') }}
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('page.payroll_transactions') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'payroll.transactions' %}active{% endif %}"
-                                href="{{ url_for('payroll.transactions') }}">
-                                <i class="fas fa-exchange-alt"></i>
-                                {{ _('x.payroll_tx') }}
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('salary.calculate') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'payroll.payroll_reports' %}active{% endif %}"
-                                href="{{ url_for('payroll.payroll_reports') }}"><i class="fas fa-file-invoice-dollar"></i> تقارير الرواتب</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'payroll.overtime_approvals' %}active{% endif %}"
-                                href="{{ url_for('payroll.overtime_approvals') }}"><i class="fas fa-user-clock"></i> موافقات الإضافي</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'payroll.comp_rest' %}active{% endif %}"
-                                href="{{ url_for('payroll.comp_rest') }}"><i class="fas fa-bed"></i> الراحة البديلة</a>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('payroll.policies') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'payroll.policies_page' %}active{% endif %}"
-                                href="{{ url_for('payroll.policies_page') }}">
-                                <i class="fas fa-sliders-h"></i>
-                                سياسات الحضور والرواتب
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('salary.calculate') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'payroll.deduction_balances' %}active{% endif %}"
-                                href="{{ url_for('payroll.deduction_balances') }}">
-                                <i class="fas fa-balance-scale"></i>
-                                خصومات لم تُنفَّذ
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('page.loans') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'payroll.loans' %}active{% endif %}"
-                                href="{{ url_for('payroll.loans') }}">
-                                <i class="fas fa-hand-holding-usd"></i>
-                                {{ _('x.payroll_loans') }}
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('page.salaries') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'salary.salaries' %}active{% endif %}"
-                                href="{{ url_for('salary.salaries') }}">
-                                <i class="fas fa-money-bill-wave"></i>
-                                {{ _('nav.salaries') }}
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('page.reports') or has_permission('page.attendance') or has_permission('page.documents') %}
-                        <li class="nav-section">{{ _('sec.rep') }}</li>
-                        {% endif %}
-                        {% if has_permission('page.reports') or has_permission('page.custom_reports') %}
-                        <li class="nav-item">
-                            <a class="nav-link collapsed" href="#" data-bs-toggle="collapse"
-                                data-bs-target="#reportSubmenu">
-                                <i class="fas fa-chart-pie"></i>
-                                {{ _('nav.reports') }}
-                                <i class="fas fa-chevron-down ms-auto small float-end mt-1"></i>
-                            </a>
-                            <div class="collapse" id="reportSubmenu">
-                                <ul class="nav flex-column ms-3 bg-light rounded m-2">
-                                    {% if has_permission('page.reports') %}
-                                    <li class="nav-item">
-                                        <a class="nav-link py-2 text-dark" href="{{ url_for('report.reports') }}">
-                                            <i class="fas fa-chart-bar small me-2"></i>{{ _('nav.reports_general') if
-                                            _('nav.reports_general') != 'nav.reports_general' else 'التقارير العامة' }}
-                                        </a>
-                                    </li>
-                                    {% endif %}
-                                    {% if has_permission('page.custom_reports') %}
-                                    <li class="nav-item">
-                                        <a class="nav-link py-2 text-dark"
-                                            href="{{ url_for('report.presence_daily_report') }}">
-                                            <i class="fas fa-user-clock small me-2"></i>{{ _('x.presence_report') }}
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link py-2 text-dark"
-                                            href="{{ url_for('report.monthly_presence_report_page') }}">
-                                            <i class="fas fa-calendar-check small me-2"></i>{{ _('x.monthly_presence_report') }}
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link py-2 text-dark"
-                                            href="{{ url_for('report.custom_fingerprint_attendance') }}">
-                                            <i class="fas fa-calendar-alt small me-2"></i>{{ _('x.attendance_report_custom') }}
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link py-2 text-dark"
-                                            href="{{ url_for('report.custom_employees_report_page') }}">
-                                            <i class="fas fa-file-invoice-dollar small me-2"></i>{{ _('x.comprehensive_report_custom') }}
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link py-2 text-dark"
-                                            href="{{ url_for('report.fingerprint_attendance') }}">
-                                            <i class="fas fa-clock small me-2"></i>{{ _('x.monthly_attendance_summary') }}
-                                        </a>
-                                    </li>
-                                    {% endif %}
-                                </ul>
-                            </div>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('page.documents') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'document.documents' %}active{% endif %}"
-                                href="{{ url_for('document.documents') }}">
-                                <i class="fas fa-file-alt"></i>
-                                {{ _('nav.documents') }}
-                                {% if expiry_alerts and expiry_alerts|length > 0 %}
-                                <span class="badge bg-danger ms-2">{{ expiry_alerts|length }}</span>
-                                {% endif %}
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('page.roles') or has_permission('page.users') or has_permission('page.settings') %}
-                        <li class="nav-section">{{ _('sec.sys') }}</li>
-                        {% endif %}
-                        {% if has_permission('page.roles') or has_permission('page.users') %}
-                        <li class="nav-item">
-                            <a class="nav-link collapsed" href="#" data-bs-toggle="collapse"
-                                data-bs-target="#adminSubmenu">
-                                <i class="fas fa-user-shield"></i>
-                                {{ _('nav.admin') }}
-                                <i class="fas fa-chevron-down ms-auto small float-end mt-1"></i>
-                            </a>
-                            <div class="collapse" id="adminSubmenu">
-                                <ul class="nav flex-column ms-3 bg-light rounded m-2">
-                                    {% if has_permission('page.roles') %}
-                                    <li class="nav-item">
-                                        <a class="nav-link py-2 text-dark" href="{{ url_for('admin.roles_list') }}">
-                                            <i class="fas fa-id-card small me-2"></i>{{ _('nav.roles') }}
-                                        </a>
-                                    </li>
-                                    {% endif %}
-                                    {% if has_permission('page.users') %}
-                                    <li class="nav-item">
-                                        <a class="nav-link py-2 text-dark" href="{{ url_for('admin.users_list') }}">
-                                            <i class="fas fa-users-cog small me-2"></i>{{ _('nav.users') }}
-                                        </a>
-                                    </li>
-                                    {% endif %}
-                                    {# النسخ الاحتياطي: للمسؤول وحده، والمسار نفسه يتحقّق
-                                       من ذلك ولا يكتفي بإخفاء الرابط. #}
-                                    {% if has_permission('admin.danger') %}
-                                    <li class="nav-item">
-                                        <a class="nav-link py-2 text-danger" href="{{ url_for('sensitive.index') }}">
-                                            <i class="fas fa-shield-halved small me-2"></i>العمليات الحساسة
-                                        </a>
-                                    </li>
-                                    {% endif %}
-                                    {% if session.get('role') == 'admin' %}
-                                    <li class="nav-item">
-                                        <a class="nav-link py-2 text-dark" href="{{ url_for('backup.index') }}">
-                                            <i class="fas fa-database small me-2"></i>النسخ الاحتياطي
-                                        </a>
-                                    </li>
-                                    {% endif %}
-                                </ul>
-                            </div>
-                        </li>
-                        {% endif %}
-                        {# المناديب: وحدة اختيارية، وتختفي بإطفائها.
-                           في المستوى الأول لا داخل قائمة «النظام»: «متابعة
-                           المناديب» شاشة تشغيلٍ يوميّة تُفتح كل صباح، لا أداة
-                           إدارةٍ تُفتح مرّة في الشهر — ودفنُها مع الأدوار
-                           والنسخ الاحتياطي جعل من فعّل الوحدة لا يجدها. #}
-                        {% if field_module_on %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'field.monitor' %}active{% endif %}"
-                                href="{{ url_for('field.monitor') }}">
-                                <i class="fas fa-route"></i>
-                                متابعة المناديب
-                            </a>
-                        </li>
-                        {% if session.get('role') == 'admin' %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'field.setup' %}active{% endif %}"
-                                href="{{ url_for('field.setup') }}">
-                                <i class="fas fa-map-pin"></i>
-                                المحطات وخطة المناديب
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% endif %}
-                        {% if has_permission('page.settings') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'main.settings' %}active{% endif %}"
-                                href="{{ url_for('main.settings') }}">
-                                <i class="fas fa-cog"></i>
-                                {{ _('nav.settings') }}
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('page.branches') or has_permission('page.settings') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint and 'branch' in request.endpoint %}active{% endif %}"
-                                href="{{ url_for('branch.branches_list') }}">
-                                <i class="fas fa-code-branch"></i>
-                                إدارة الفروع
-                            </a>
-                        </li>
-                        {% endif %}
-                        {% if has_permission('page.translations') %}
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.endpoint == 'translation.index' %}active{% endif %}"
-                                href="{{ url_for('translation.index') }}">
-                                <i class="fas fa-language"></i>
-                                {{ _('nav.translations') }}
-                            </a>
-                        </li>
-                        {% endif %}
-                    
+
+                        {{ menu_group('menuHr', 'fa-users', _('sec.hr'), [
+                            (has_permission('page.employees'), 'employee.employees', 'fa-users', _('nav.employees'), '', ''),
+                            (has_permission('page.employees') and has_permission('page.employee_profile'), 'employee.employee_profile', 'fa-id-card', _('nav.employee_profile'), '', ''),
+                            (has_permission('page.contract'), 'contract.index', 'fa-file-signature', 'نظام العقود', '', ''),
+                            (has_permission('page.contract'), 'employee.manage_structure', 'fa-sitemap', _('x.manage_departments_positions'), '', ''),
+                            (has_permission('page.contract'), 'employee.org_chart', 'fa-project-diagram', _('x.org_chart'), '', ''),
+                            (has_permission('page.shift'), 'shift.index', 'fa-business-time', _('nav.shift_types'), '', ''),
+                            (has_permission('page.manpower'), 'manpower.index', 'fa-file-invoice-dollar', _('x.mp_title'), '', ''),
+                            (has_permission('page.eos'), 'eos.terminate_employee', 'fa-sign-out-alt', _('x.terminate_employee_service'), '', ''),
+                            (has_permission('page.eos'), 'eos.list_eos', 'fa-history', _('x.terminated_employees_log'), '', ''),
+                        ]) }}
+
+                        {# المناديب: وحدة اختيارية، وتختفي بإطفائها. مكانها مع شاشات
+                           الحضور اليومية، لا مع الأدوار والنسخ الاحتياطي في «النظام»،
+                           لأن «متابعة المناديب» تُفتح كل صباح. #}
+                        {{ menu_group('menuAtt', 'fa-fingerprint', _('menu.attendance'), [
+                            (has_permission('page.attendance'), 'attendance.fingerprint', 'fa-fingerprint', _('nav.fingerprint'), '', ''),
+                            (has_permission('page.attendance'), 'attendance.punches_log', 'fa-stream', 'سجل الحركات', '', ''),
+                            (has_permission('page.first_last'), 'first_last.index', 'fa-clock', _('x.fl_title'), '', ''),
+                            (has_permission('attendance.view'), 'attendance_excuses.index', 'fa-clipboard-check', _('nav.attendance_excuses'), '', ''),
+                            (has_permission('page.hourly_perms'), 'payroll.hourly_perms_page', 'fa-stopwatch', _('x.hourly_perms_menu'), '', ''),
+                            (has_permission('page.oracle_control'), 'attendance.oracle_control', 'fa-database', _('nav.oracle'), '', ''),
+                            (field_module_on, 'field.monitor', 'fa-route', 'متابعة المناديب', '', ''),
+                            (field_module_on and is_admin, 'field.setup', 'fa-map-pin', 'المحطات وخطة المناديب', '', ''),
+                        ]) }}
+
+                        {{ menu_group('menuLeave', 'fa-calendar-alt', _('x.leave_management'), [
+                            (has_permission('leave.view'), 'leave.leaves', 'fa-calendar-alt', _('nav.leaves'), '', ''),
+                            (any_leave, 'leave.my_approvals', 'fa-check-double', _('nav.my_approvals', default='موافقاتي'), '', ''),
+                            (has_permission('leave.manage'), 'leave.leave_cancellations', 'fa-cut', _('nav.leave_cancellations'), '', ''),
+                            (has_permission('page.leave_balance'), 'leave.leave_balance_page', 'fa-wallet', _('x.leave_balance_menu'), '', ''),
+                            (has_permission('leave.settings'), 'leave.official_holidays', 'fa-calendar-check', _('nav.official_holidays'), '', ''),
+                            (has_permission('leave.settings'), 'leave_settings.index', 'fa-sliders-h', _('nav.leave_settings'), '', ''),
+                        ]) }}
+
+                        {{ menu_group('menuPay', 'fa-money-bill-wave', _('sec.pay'), [
+                            (has_permission('page.hours_approval'), 'payroll.hours_approval', 'fa-user-clock', _('x.hours_approval'), '', ''),
+                            (has_permission('salary.calculate'), 'payroll.overtime_approvals', 'fa-user-clock', 'موافقات الإضافي', '', ''),
+                            (has_permission('salary.calculate'), 'payroll.comp_rest', 'fa-bed', 'الراحة البديلة', '', ''),
+                            (has_permission('page.payroll_monthly'), 'payroll.monthly_sheet', 'fa-file-invoice-dollar', _('x.payroll_monthly'), '', ''),
+                            (has_permission('page.payroll_transactions'), 'payroll.transactions', 'fa-exchange-alt', _('x.payroll_tx'), '', ''),
+                            (has_permission('page.loans'), 'payroll.loans', 'fa-hand-holding-usd', _('x.payroll_loans'), '', ''),
+                            (has_permission('salary.calculate'), 'payroll.deduction_balances', 'fa-balance-scale', 'خصومات لم تُنفَّذ', '', ''),
+                            (has_permission('page.payroll_ledger'), 'payroll.ledger_page', 'fa-book', _('x.ledger_menu'), '', ''),
+                            (has_permission('page.employee_history'), 'payroll.employee_history_page', 'fa-user-clock', _('x.emp_history_menu'), '', ''),
+                            (has_permission('page.salaries'), 'salary.salaries', 'fa-money-bill-wave', _('nav.salaries'), '', ''),
+                            (has_permission('payroll.policies'), 'payroll.policies_page', 'fa-sliders-h', 'سياسات الحضور والرواتب', '', ''),
+                        ]) }}
+
+                        {{ menu_group('menuRep', 'fa-chart-pie', _('sec.rep'), [
+                            (has_permission('page.reports'), 'report.reports', 'fa-chart-bar', _('nav.reports_general') if _('nav.reports_general') != 'nav.reports_general' else 'التقارير العامة', '', ''),
+                            (has_permission('salary.calculate'), 'payroll.payroll_reports', 'fa-file-invoice-dollar', 'تقارير الرواتب', '', ''),
+                            (has_permission('page.custom_reports'), 'report.presence_daily_report', 'fa-user-clock', _('x.presence_report'), '', ''),
+                            (has_permission('page.custom_reports'), 'report.monthly_presence_report_page', 'fa-calendar-check', _('x.monthly_presence_report'), '', ''),
+                            (has_permission('page.custom_reports'), 'report.fingerprint_attendance', 'fa-clock', _('x.monthly_attendance_summary'), '', ''),
+                            (has_permission('page.custom_reports'), 'report.custom_fingerprint_attendance', 'fa-calendar-alt', _('x.attendance_report_custom'), '', ''),
+                            (has_permission('page.custom_reports'), 'report.custom_employees_report_page', 'fa-file-invoice-dollar', _('x.comprehensive_report_custom'), '', ''),
+                            (has_permission('page.documents'), 'document.documents', 'fa-file-alt', _('nav.documents'), '', (expiry_alerts|length if expiry_alerts else '')),
+                        ]) }}
+
+                        {# النسخ الاحتياطي والعمليات الحساسة: للمسؤول وحده، والمسار
+                           نفسه يتحقّق من ذلك ولا يكتفي بإخفاء الرابط. #}
+                        {{ menu_group('menuSys', 'fa-cog', _('sec.sys'), [
+                            (has_permission('page.settings'), 'main.settings', 'fa-cog', _('nav.settings'), '', ''),
+                            (has_permission('page.branches') or has_permission('page.settings'), 'branch.branches_list', 'fa-code-branch', 'إدارة الفروع', '', ''),
+                            (has_permission('page.users'), 'admin.users_list', 'fa-users-cog', _('nav.users'), '', ''),
+                            (has_permission('page.roles'), 'admin.roles_list', 'fa-id-card', _('nav.roles'), '', ''),
+                            (has_permission('page.translations'), 'translation.index', 'fa-language', _('nav.translations'), '', ''),
+                            (is_admin, 'backup.index', 'fa-database', 'النسخ الاحتياطي', '', ''),
+                            (has_permission('admin.danger'), 'sensitive.index', 'fa-shield-halved', 'العمليات الحساسة', 'text-danger', ''),
+                        ]) }}
                     </ul>
                 </div>
             </nav>

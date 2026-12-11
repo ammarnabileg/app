@@ -144,39 +144,42 @@ def test_the_dashboard_passes_the_preview_to_the_template():
 
 # ------------------------------------------------ الشريط الجانبي
 
+def _menu_line(base, endpoint):
+    """سطر البند في القائمة المختصرة: (يظهر؟، المسار، ...)."""
+    for line in base.splitlines():
+        if f"'{endpoint}'" in line and line.strip().startswith('('):
+            return line
+    raise AssertionError(f'{endpoint} ليس في القائمة')
+
+
 def test_the_field_module_links_hide_when_the_module_is_off():
     base = open(os.path.join(ROOT, 'templates', 'base.html'), encoding='utf-8').read()
-
-    m = re.search(r"\{% if field_module_on %\}(.*?)\{% endif %\}\s*\{% if has_permission\('page\.settings'\)",
-                  base, re.S)
-    assert m, 'روابط المناديب ليست داخل شرط الوحدة — ستظهر وهي مطفأة'
-    block = m.group(1)
-    assert "url_for('field.monitor')" in block
-    assert "url_for('field.setup')" in block
+    for ep in ('field.monitor', 'field.setup'):
+        cond = _menu_line(base, ep).strip()[1:].split(',')[0]
+        assert 'field_module_on' in cond, f'{ep} سيظهر والوحدة مطفأة'
 
 
-def test_the_monitor_link_is_not_buried_in_the_admin_submenu():
+def test_the_monitor_link_is_not_buried_in_the_system_menu():
     """شاشة تشغيلٍ يوميّة لا تُدفن مع الأدوار والنسخ الاحتياطي.
 
-    كانت داخل `#adminSubmenu` المطويّ، فمن فعّل الوحدة لم يجدها —
-    وهو ما وقع فعلًا.
+    كانت داخل قائمة «النظام» المطويّة، فمن فعّل الوحدة لم يجدها —
+    وهو ما وقع فعلًا. مكانها الآن مع شاشات الحضور.
     """
     base = open(os.path.join(ROOT, 'templates', 'base.html'), encoding='utf-8').read()
-
-    start = base.index('id="adminSubmenu"')
-    end = base.index('</ul>', start)
-    submenu = base[start:end]
-
-    assert "url_for('field.monitor')" not in submenu, (
-        'رابط متابعة المناديب ما زال داخل قائمة «النظام» المطويّة')
+    start = base.index("menu_group('menuSys'")
+    end = base.index(']) }}', start)
+    assert "'field.monitor'" not in base[start:end], (
+        'رابط متابعة المناديب داخل قائمة «النظام»')
+    att = base.index("menu_group('menuAtt'")
+    assert att < base.index("'field.monitor'") < base.index(']) }}', att)
 
 
 def test_setup_stays_for_admins_only():
     """«المحطات وخطة المناديب» تكتب الخطة — فتبقى للمسؤول."""
     base = open(os.path.join(ROOT, 'templates', 'base.html'), encoding='utf-8').read()
-    i = base.index("url_for('field.setup')")
-    before = base[max(0, i - 400):i]
-    assert "session.get('role') == 'admin'" in before
+    cond = _menu_line(base, 'field.setup').strip()[1:].split(',')[0]
+    assert 'is_admin' in cond
+    assert "{% set is_admin = session.get('role') == 'admin' %}" in base
 
 
 if __name__ == '__main__':
