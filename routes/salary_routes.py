@@ -26,26 +26,6 @@ def salaries():
     return redirect(url_for('payroll.monthly_sheet'))
 
 
-@salary_bp.route('/salaries/add', methods=['POST'])
-@login_required
-@require_permission('salary.calculate')
-def add_salary():
-    # Retired: manual salary entry bypassed the attestation and
-    # ledger chain entirely. Use the monthly payroll screen.
-    flash(gettext('x.sal_legacy_moved'), 'warning')
-    return redirect(url_for('payroll.monthly_sheet'))
-
-
-@salary_bp.route('/salaries/add_from_report', methods=['POST'])
-@login_required
-@require_permission('salary.calculate')
-def add_salary_from_report():
-    # Retired: manual salary entry bypassed the attestation and
-    # ledger chain entirely. Use the monthly payroll screen.
-    flash(gettext('x.sal_legacy_moved'), 'warning')
-    return redirect(url_for('payroll.monthly_sheet'))
-
-
 @salary_bp.route('/shift_types')
 @login_required
 def shift_types():

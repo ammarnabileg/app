@@ -64,7 +64,7 @@
                             <td>
                                 {% if user.roles_list %}
                                 {% for r in user.roles_list.split(', ') %}
-                                <span class="badge badge-info">{{ r }}</span>
+                                <span class="badge badge-info">{{ 'مدير النظام' if r == 'Super Admin' else r }}</span>
                                 {% endfor %}
                                 {% else %}
                                 <span class="text-muted small">{{ _('status.no_roles') }}</span>
@@ -159,7 +159,7 @@
                                 <input type="checkbox" class="custom-control-input role-check" id="role_{{ role.id }}"
                                     name="roles" value="{{ role.id }}">
                                 <label class="custom-control-label" for="role_{{ role.id }}">
-                                    {{ role.name }}
+                                    {{ 'مدير النظام' if role.name == 'Super Admin' else role.name }}
                                 </label>
                             </div>
                             {% endfor %}

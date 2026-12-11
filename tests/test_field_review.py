@@ -301,6 +301,8 @@ def _admin(rep):
     con = sqlite3.connect(rep['db'])
     uid = con.execute("INSERT INTO users (username, password, full_name, role, is_active) "
                       "VALUES ('boss', ?, 'مدير', 'admin', 1)", (generate_password_hash('x'),)).lastrowid
+    # المسؤول القديم بياخد دور مدير النظام في الإقلاع (utils/db.py)، والصلاحيات من الأدوار.
+    con.execute("INSERT INTO user_roles (user_id, role_id) SELECT ?, id FROM roles WHERE name = 'Super Admin'", (uid,))
     con.commit()
     import app as A
     c = A.app.test_client()

@@ -56,8 +56,10 @@ def _emp_id(for_write=True):
 
 
 def _is_admin():
+    from utils.rbac import RBACService
     u = get_current_user()
-    return bool(u and u['role'] == 'admin')
+    # مسؤول المناديب = صلاحية «إعدادات النظام» من الأدوار (مش خانة الدور القديمة).
+    return bool(u and RBACService.has_permission(u['id'], 'admin.settings'))
 
 
 def _visible_employee_ids(conn):

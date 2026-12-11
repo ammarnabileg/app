@@ -101,6 +101,8 @@ PAGE_ACTIONS = {
     'admin.users_list': {'edit': ['admin.users'], 'delete': ['admin.users']},
     'admin.roles_list': {'edit': ['admin.roles'], 'delete': ['admin.roles']},
     'translation.index': {'edit': ['admin.settings']},
+    'backup.index': {'view': ['admin.danger']},
+    'field.setup': {'view': ['admin.settings']},
 }
 
 # الأدوار الجاهزة. «مدير النظام» هو دور Super Admin الموجود أصلًا (بياخد كل

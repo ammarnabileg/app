@@ -178,8 +178,10 @@ def test_the_monitor_link_is_not_buried_in_the_system_menu():
 def test_setup_stays_for_admins_only():
     """«المحطات وخطة المناديب» تكتب الخطة — فتبقى للمسؤول."""
     cond = _item('field.setup')[1][3]
-    assert not cond(_C(admin=False, field=True))
-    assert cond(_C(admin=True, field=True))
+    no = _C(admin=True, field=True); no.can = lambda p: p != 'admin.settings'
+    assert not cond(no), 'بصلاحية «إعدادات النظام» من الأدوار'
+    assert cond(_C(admin=False, field=True))
+    assert not cond(_C(admin=True, field=False))
 
 
 if __name__ == '__main__':

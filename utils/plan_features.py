@@ -47,8 +47,6 @@ ENDPOINT_FEATURE = {
     'payroll.set_loan_status': 'loans',
     # salary: الرواتبُ وحدها (أنواعُ الورديات حضور).
     'salary.salaries': 'payroll',
-    'salary.add_salary': 'payroll',
-    'salary.add_salary_from_report': 'payroll',
     'salary.salary_settings_v2_route': 'payroll',
     'report.detailed_salary_report': 'payroll',
     'report.salary_reports': 'payroll',

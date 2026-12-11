@@ -58,3 +58,29 @@ def test_cleanup_ignores_unknown_actions_and_needs_one(web):
 def test_no_hardcoded_cleanup_password_left():
     src = open(os.path.join(ROOT, 'routes', 'admin_routes.py'), encoding='utf-8').read()
     assert '11225588' not in src
+
+
+def test_preset_department_manager_is_scoped_to_their_department(web):
+    c, con = web
+    con.execute("INSERT INTO departments_master (name) VALUES ('قسم ع')")
+    dep = con.execute("SELECT id FROM departments_master WHERE name='قسم ع'").fetchone()[0]
+    con.execute("INSERT INTO users (username,password,full_name,role,managed_department_id) "
+                "VALUES ('dm','x','dm','viewer',?)", (dep,))
+    uid = con.execute("SELECT id FROM users WHERE username='dm'").fetchone()[0]
+    rid = con.execute("SELECT id FROM roles WHERE name='مدير قسم'").fetchone()[0]
+    con.execute("INSERT INTO user_roles (user_id, role_id) VALUES (?,?)", (uid, rid))
+    con.commit()
+    import app as A, utils.auth as auth
+    with A.app.test_request_context('/'):
+        from flask import session
+        session['user_id'] = uid
+        assert auth.get_allowed_department_name() == 'قسم ع'
+
+
+def test_dead_legacy_salary_stubs_are_gone(web):
+    c, con = web
+    assert c.post('/salaries/add').status_code == 404
+    assert c.post('/salaries/add_from_report').status_code == 404
+    assert c.get('/salary_settings_v2').status_code == 302
+    html = open(os.path.join(ROOT, 'templates', 'leaves.html'), encoding='utf-8').read()
+    assert 'viewLeaveDetails' not in html

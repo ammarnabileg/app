@@ -100,8 +100,9 @@ def test_hidden_items_and_empty_groups_do_not_show():
 
 def test_admin_only_items():
     ids = lambda m: {i['endpoint'] for g in m['groups'] for i in g['items']}
-    assert 'backup.index' not in ids(_build('main.index', admin=False))
-    assert 'backup.index' in ids(_build('main.index', admin=True))
+    # بصلاحية «العمليات الحساسة» من الأدوار، مش بخانة الدور القديمة.
+    assert 'backup.index' not in ids(_build('main.index', can=lambda p: p != 'admin.danger', admin=True))
+    assert 'backup.index' in ids(_build('main.index', can=lambda p: p == 'admin.danger', admin=False))
 
 
 def test_branch_sub_pages_mark_branches():

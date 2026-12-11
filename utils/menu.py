@@ -96,7 +96,7 @@ GROUPS = [
         ('payroll.hourly_perms_page', 'fa-stopwatch', 'x.hourly_perms_menu', _page('payroll.hourly_perms_page'), ''),
         ('attendance.oracle_control', 'fa-database', 'nav.oracle', _page('attendance.oracle_control'), ''),
         ('field.monitor', 'fa-route', 'متابعة المناديب', lambda c: c.field, ''),
-        ('field.setup', 'fa-map-pin', 'المحطات وخطة المناديب', lambda c: c.field and c.admin, ''),
+        ('field.setup', 'fa-map-pin', 'المحطات وخطة المناديب', lambda c: c.field and c.can('admin.settings'), ''),
     ]),
     ('menuLeave', 'fa-calendar-alt', 'x.leave_management', [
         ('leave.leaves', 'fa-calendar-alt', 'nav.leaves', _page('leave.leaves'), ''),
@@ -139,7 +139,7 @@ GROUPS = [
         ('admin.roles_list', 'fa-id-card', 'nav.roles', _page('admin.roles_list'), ''),
         ('translation.index', 'fa-language', 'nav.translations', _page('translation.index'), ''),
         ('admin.admin_cleanup', 'fa-broom', 'تنظيف السجلات', _page('admin.admin_cleanup'), ''),
-        ('backup.index', 'fa-database', 'النسخ الاحتياطي', lambda c: c.admin, ''),
+        ('backup.index', 'fa-database', 'النسخ الاحتياطي', _p('admin.danger'), ''),
         ('sensitive.index', 'fa-shield-halved', 'العمليات الحساسة', _page('sensitive.index'), 'text-danger'),
     ]),
 ]

@@ -26,8 +26,10 @@ def admin_required(f):
     """المسؤول وحده. login_required لا تكفي هنا."""
     @wraps(f)
     def wrapper(*args, **kwargs):
+        from utils.rbac import RBACService
         user = get_current_user()
-        if not user or user['role'] != 'admin':
+        # بصلاحية «العمليات الحساسة» من الأدوار، مش بخانة الدور القديمة.
+        if not user or not RBACService.has_permission(user['id'], 'admin.danger'):
             flash('هذه الصفحة لمسؤول النظام وحده.', 'error')
             return redirect(url_for('main.index'))
         return f(*args, **kwargs)
