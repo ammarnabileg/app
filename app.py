@@ -455,10 +455,23 @@ def inject_settings():
             return False
         return RBACService.has_permission(session['user_id'], code)
 
+    def side_menu():
+        """القائمة ومسار الصفحة (utils/menu.py) — تُحسب عند عرض base.html فقط."""
+        from utils import menu as _menu
+        if not session.get('user_id'):
+            return {'groups': [], 'crumbs': []}
+        try:
+            from utils import field as _field
+            field_on = _field.module_enabled()
+        except Exception:
+            field_on = False
+        return _menu.for_request(has_permission, field_on)
+
     return dict(
         settings=settings,
         format_currency=lambda amount: format_currency(amount, settings),
-        has_permission=has_permission
+        has_permission=has_permission,
+        side_menu=side_menu,
     )
 
 @app.template_filter('format_currency')

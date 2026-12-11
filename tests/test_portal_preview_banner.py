@@ -144,19 +144,26 @@ def test_the_dashboard_passes_the_preview_to_the_template():
 
 # ------------------------------------------------ الشريط الجانبي
 
-def _menu_line(base, endpoint):
-    """سطر البند في القائمة المختصرة: (يظهر؟، المسار، ...)."""
-    for line in base.splitlines():
-        if f"'{endpoint}'" in line and line.strip().startswith('('):
-            return line
+def _item(endpoint):
+    from utils import menu
+    for gid, _i, _l, items in menu.GROUPS:
+        for it in items:
+            if it[0] == endpoint:
+                return gid, it
     raise AssertionError(f'{endpoint} ليس في القائمة')
 
 
+class _C:
+    def __init__(self, admin=False, field=False):
+        self.admin, self.field = admin, field
+        self.can = lambda p: True
+
+
 def test_the_field_module_links_hide_when_the_module_is_off():
-    base = open(os.path.join(ROOT, 'templates', 'base.html'), encoding='utf-8').read()
     for ep in ('field.monitor', 'field.setup'):
-        cond = _menu_line(base, ep).strip()[1:].split(',')[0]
-        assert 'field_module_on' in cond, f'{ep} سيظهر والوحدة مطفأة'
+        cond = _item(ep)[1][3]
+        assert not cond(_C(admin=True, field=False)), f'{ep} سيظهر والوحدة مطفأة'
+        assert cond(_C(admin=True, field=True))
 
 
 def test_the_monitor_link_is_not_buried_in_the_system_menu():
@@ -165,21 +172,14 @@ def test_the_monitor_link_is_not_buried_in_the_system_menu():
     كانت داخل قائمة «النظام» المطويّة، فمن فعّل الوحدة لم يجدها —
     وهو ما وقع فعلًا. مكانها الآن مع شاشات الحضور.
     """
-    base = open(os.path.join(ROOT, 'templates', 'base.html'), encoding='utf-8').read()
-    start = base.index("menu_group('menuSys'")
-    end = base.index(']) }}', start)
-    assert "'field.monitor'" not in base[start:end], (
-        'رابط متابعة المناديب داخل قائمة «النظام»')
-    att = base.index("menu_group('menuAtt'")
-    assert att < base.index("'field.monitor'") < base.index(']) }}', att)
+    assert _item('field.monitor')[0] == 'menuAtt'
 
 
 def test_setup_stays_for_admins_only():
     """«المحطات وخطة المناديب» تكتب الخطة — فتبقى للمسؤول."""
-    base = open(os.path.join(ROOT, 'templates', 'base.html'), encoding='utf-8').read()
-    cond = _menu_line(base, 'field.setup').strip()[1:].split(',')[0]
-    assert 'is_admin' in cond
-    assert "{% set is_admin = session.get('role') == 'admin' %}" in base
+    cond = _item('field.setup')[1][3]
+    assert not cond(_C(admin=False, field=True))
+    assert cond(_C(admin=True, field=True))
 
 
 if __name__ == '__main__':

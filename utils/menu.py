@@ -1,0 +1,233 @@
+"""القائمة الجانبية ومسار الصفحة (breadcrumb) من مصدرٍ واحد.
+
+GROUPS: العناوين الرئيسية وتحت كل عنوان صفحاته، بشرط ظهور كل بند.
+PARENTS: الصفحات التي ليست في القائمة (تُفتح من زرٍّ داخل صفحة أخرى)
+وأبوها، حتى يعرف المستخدم أين هو: يظهر المسار أعلى الصفحة، ويبقى
+العنوان والبند الأب مفتوحين ومعلَّمين في القائمة.
+"""
+from flask import g, request, session, url_for
+from flask_babel import gettext
+
+
+def _t(label):
+    """نص البند: مفتاح ترجمة، أو (مفتاح، نصٌّ بديل)، أو نصٌّ عربي مباشر."""
+    if isinstance(label, tuple):
+        key, fallback = label
+        v = gettext(key)
+        return fallback if v == key else v
+    return gettext(label)
+
+
+class _Ctx:
+    def __init__(self, can, admin, field_on):
+        self.can, self.admin, self.field = can, admin, field_on
+
+
+def _any(*perms):
+    return lambda c: any(c.can(p) for p in perms)
+
+
+def _p(perm):
+    return lambda c: c.can(perm)
+
+
+# (المسار، الأيقونة، النص، شرط الظهور، صنف إضافي)
+GROUPS = [
+    ('menuHr', 'fa-users', 'sec.hr', [
+        ('employee.employees', 'fa-users', 'nav.employees', _p('page.employees'), ''),
+        ('employee.employee_profile', 'fa-id-card', 'nav.employee_profile',
+         lambda c: c.can('page.employees') and c.can('page.employee_profile'), ''),
+        ('contract.index', 'fa-file-signature', 'نظام العقود', _p('page.contract'), ''),
+        ('employee.manage_structure', 'fa-sitemap', 'x.manage_departments_positions', _p('page.contract'), ''),
+        ('employee.org_chart', 'fa-project-diagram', 'x.org_chart', _p('page.contract'), ''),
+        ('shift.index', 'fa-business-time', 'nav.shift_types', _p('page.shift'), ''),
+        ('manpower.index', 'fa-file-invoice-dollar', 'x.mp_title', _p('page.manpower'), ''),
+        ('eos.terminate_employee', 'fa-sign-out-alt', 'x.terminate_employee_service', _p('page.eos'), ''),
+        ('eos.list_eos', 'fa-history', 'x.terminated_employees_log', _p('page.eos'), ''),
+    ]),
+    # المناديب: وحدة اختيارية وتختفي بإطفائها. مكانها مع شاشات الحضور
+    # اليومية، لا مع الأدوار والنسخ الاحتياطي في «النظام»، لأن «متابعة
+    # المناديب» تُفتح كل صباح. و«المحطات وخطة المناديب» تكتب الخطة، فهي
+    # للمسؤول وحده.
+    ('menuAtt', 'fa-fingerprint', 'menu.attendance', [
+        ('attendance.fingerprint', 'fa-fingerprint', 'nav.fingerprint', _p('page.attendance'), ''),
+        ('attendance.punches_log', 'fa-stream', 'سجل الحركات', _p('page.attendance'), ''),
+        ('attendance.devices', 'fa-hdd', 'أجهزة البصمة', _p('attendance.devices'), ''),
+        ('first_last.index', 'fa-clock', 'x.fl_title', _p('page.first_last'), ''),
+        ('attendance_excuses.index', 'fa-clipboard-check', 'nav.attendance_excuses', _p('attendance.view'), ''),
+        ('payroll.hourly_perms_page', 'fa-stopwatch', 'x.hourly_perms_menu', _p('page.hourly_perms'), ''),
+        ('attendance.oracle_control', 'fa-database', 'nav.oracle', _p('page.oracle_control'), ''),
+        ('field.monitor', 'fa-route', 'متابعة المناديب', lambda c: c.field, ''),
+        ('field.setup', 'fa-map-pin', 'المحطات وخطة المناديب', lambda c: c.field and c.admin, ''),
+    ]),
+    ('menuLeave', 'fa-calendar-alt', 'x.leave_management', [
+        ('leave.leaves', 'fa-calendar-alt', 'nav.leaves', _p('leave.view'), ''),
+        ('leave.my_approvals', 'fa-check-double', ('nav.my_approvals', 'موافقاتي'),
+         _any('leave.view', 'leave.manage', 'leave.settings', 'attendance.view'), ''),
+        ('leave.leave_cancellations', 'fa-cut', 'nav.leave_cancellations', _p('leave.manage'), ''),
+        ('leave.leave_balance_page', 'fa-wallet', 'x.leave_balance_menu', _p('page.leave_balance'), ''),
+        ('leave.official_holidays', 'fa-calendar-check', 'nav.official_holidays', _p('leave.settings'), ''),
+        ('leave_settings.index', 'fa-sliders-h', 'nav.leave_settings', _p('leave.settings'), ''),
+    ]),
+    ('menuPay', 'fa-money-bill-wave', 'sec.pay', [
+        ('payroll.hours_approval', 'fa-user-clock', 'x.hours_approval', _p('page.hours_approval'), ''),
+        ('payroll.overtime_approvals', 'fa-user-clock', 'موافقات الإضافي', _p('salary.calculate'), ''),
+        ('payroll.comp_rest', 'fa-bed', 'الراحة البديلة', _p('salary.calculate'), ''),
+        ('payroll.monthly_sheet', 'fa-file-invoice-dollar', 'x.payroll_monthly', _p('page.payroll_monthly'), ''),
+        ('payroll.transactions', 'fa-exchange-alt', 'x.payroll_tx', _p('page.payroll_transactions'), ''),
+        ('payroll.loans', 'fa-hand-holding-usd', 'x.payroll_loans', _p('page.loans'), ''),
+        ('payroll.deduction_balances', 'fa-balance-scale', 'خصومات لم تُنفَّذ', _p('salary.calculate'), ''),
+        ('payroll.penalty_fund_register', 'fa-piggy-bank', 'صندوق حصيلة الجزاءات', _p('salary.calculate'), ''),
+        ('payroll.ledger_page', 'fa-book', 'x.ledger_menu', _p('page.payroll_ledger'), ''),
+        ('payroll.employee_history_page', 'fa-user-clock', 'x.emp_history_menu', _p('page.employee_history'), ''),
+        ('salary.salaries', 'fa-money-bill-wave', 'nav.salaries', _p('page.salaries'), ''),
+        ('payroll.policies_page', 'fa-sliders-h', 'سياسات الحضور والرواتب', _p('payroll.policies'), ''),
+    ]),
+    ('menuRep', 'fa-chart-pie', 'sec.rep', [
+        ('report.reports', 'fa-chart-bar', ('nav.reports_general', 'التقارير العامة'), _p('page.reports'), ''),
+        ('payroll.payroll_reports', 'fa-file-invoice-dollar', 'تقارير الرواتب', _p('salary.calculate'), ''),
+        ('report.presence_daily_report', 'fa-user-clock', 'x.presence_report', _p('page.custom_reports'), ''),
+        ('report.monthly_presence_report_page', 'fa-calendar-check', 'x.monthly_presence_report', _p('page.custom_reports'), ''),
+        ('report.fingerprint_attendance', 'fa-clock', 'x.monthly_attendance_summary', _p('page.custom_reports'), ''),
+        ('report.custom_fingerprint_attendance', 'fa-calendar-alt', 'x.attendance_report_custom', _p('page.custom_reports'), ''),
+        ('report.custom_employees_report_page', 'fa-file-invoice-dollar', 'x.comprehensive_report_custom', _p('page.custom_reports'), ''),
+        ('document.documents', 'fa-file-alt', 'nav.documents', _p('page.documents'), ''),
+    ]),
+    # النسخ الاحتياطي والعمليات الحساسة: للمسؤول وحده، والمسار نفسه
+    # يتحقّق من ذلك ولا يكتفي بإخفاء الرابط.
+    ('menuSys', 'fa-cog', 'sec.sys', [
+        ('main.settings', 'fa-cog', 'nav.settings', _p('page.settings'), ''),
+        ('branch.branches_list', 'fa-code-branch', 'إدارة الفروع', _any('page.branches', 'page.settings'), ''),
+        ('admin.users_list', 'fa-users-cog', 'nav.users', _p('page.users'), ''),
+        ('admin.roles_list', 'fa-id-card', 'nav.roles', _p('page.roles'), ''),
+        ('translation.index', 'fa-language', 'nav.translations', _p('page.translations'), ''),
+        ('admin.admin_cleanup', 'fa-broom', 'تنظيف السجلات', _p('admin.settings'), ''),
+        ('backup.index', 'fa-database', 'النسخ الاحتياطي', lambda c: c.admin, ''),
+        ('sensitive.index', 'fa-shield-halved', 'العمليات الحساسة', _p('admin.danger'), 'text-danger'),
+    ]),
+]
+
+# صفحة فرعية ← الصفحة التي تُفتح منها
+PARENTS = {
+    # الموظفون
+    'employee.add_employee': 'employee.employees',
+    'employee.edit_employee': 'employee.employees',
+    'employee.import_employees': 'employee.employees',
+    'employee.data_gaps': 'employee.employees',
+    'employee.device_new_employees_page': 'employee.employees',
+    'eos.print_eos': 'eos.list_eos',
+    'salary.shift_types': 'shift.index',
+    'manpower.print_view': 'manpower.index',
+    # الحضور والأجهزة
+    'report.fingerprint_sync_logs': 'attendance.fingerprint',
+    'attendance.upload_users_page': 'attendance.devices',
+    'attendance.sync_from_device': 'attendance.devices',
+    'attendance.device_access_page': 'attendance.devices',
+    'attendance.device_access_print': 'attendance.device_access_page',
+    'attendance.device_lookup_page': 'attendance.devices',
+    'attendance.punch_shift_page': 'attendance.devices',
+    'attendance.fingerprint_settings_page': 'attendance.devices',
+    'adms_mgr.adms_commands_view': 'attendance.devices',
+    'first_last.print_view': 'first_last.index',
+    'attendance.oracle_check': 'attendance.oracle_control',
+    'attendance.oracle_history': 'attendance.oracle_control',
+    'attendance.sync_queue': 'attendance.oracle_control',
+    'attendance.punch_reconcile_page': 'attendance.oracle_control',
+    # الرواتب
+    'payroll.hours_approval_print': 'payroll.hours_approval',
+    'payroll.monthly_print': 'payroll.monthly_sheet',
+    'payroll.monthly_sheet_print': 'payroll.monthly_sheet',
+    'payroll.payslips': 'payroll.monthly_sheet',
+    'payroll.employee_history_print': 'payroll.employee_history_page',
+    # التقارير
+    'report.smart_reports_page': 'report.reports',
+    'report.smart_reports_daily': 'report.smart_reports_page',
+    'report.smart_reports_monthly': 'report.smart_reports_page',
+    'report.smart_reports_range': 'report.smart_reports_page',
+    'report.late_two_days': 'report.reports',
+    'report.employee_report_page': 'report.reports',
+    'report.monthly_employees_report_page': 'report.reports',
+    'report.detailed_salary_report': 'report.reports',
+    'report.salary_reports': 'report.reports',
+    'document.edit_document': 'document.documents',
+    # النظام
+    'admin.role_permissions': 'admin.roles_list',
+    'labor_law.check': 'main.settings',
+    'main.setup_wizard': 'main.settings',
+}
+
+# أسماء الصفحات الوسيطة التي ليست في القائمة لكنها تظهر في مسار غيرها
+LABELS = {
+    'attendance.device_access_page': 'من يبصم وأين',
+    'report.smart_reports_page': 'مركز تقارير البصمة',
+}
+
+_ITEMS = {it[0]: (gid, it) for gid, _i, _l, items in GROUPS for it in items}
+_GROUP_LABEL = {gid: label for gid, _i, label, _items in GROUPS}
+
+
+def chain(endpoint):
+    """الآباء من الأعلى إلى الصفحة نفسها، مثل [devices, device_access_page, print]."""
+    out, seen = [endpoint], {endpoint}
+    while out[0] in PARENTS:
+        p = PARENTS[out[0]]
+        if p in seen:
+            break
+        out.insert(0, p)
+        seen.add(p)
+    return out
+
+
+def _label(ep):
+    if ep in _ITEMS:
+        return _t(_ITEMS[ep][1][2])
+    return LABELS.get(ep)
+
+
+def build(can, admin=False, field_on=False, badges=None):
+    """القائمة المرئية لهذا المستخدم + مسار الصفحة الحالية."""
+    c = _Ctx(can, admin, field_on)
+    badges = badges or {}
+    ep = request.endpoint or ''
+    path = chain(ep)
+    anchor = next((e for e in path if e in _ITEMS), None)
+    if ep and 'branch' in ep and anchor is None:
+        anchor = 'branch.branches_list'
+
+    groups = []
+    for gid, icon, label, items in GROUPS:
+        vis = []
+        for e, ic, lb, cond, cls in items:
+            try:
+                ok = bool(cond(c))
+            except Exception:
+                ok = False
+            if ok:
+                vis.append(dict(endpoint=e, icon=ic, label=_t(lb), cls=cls,
+                                url=url_for(e), active=(e == anchor), badge=badges.get(e)))
+        if vis:
+            groups.append(dict(id=gid, icon=icon, label=_t(label), items=vis,
+                               open=any(i['active'] for i in vis)))
+
+    crumbs = []
+    if anchor and ep != 'main.index':
+        gid = _ITEMS[anchor][0]
+        crumbs.append(dict(label=_t(_GROUP_LABEL[gid]), url=None))
+        for e in path[path.index(anchor) if anchor in path else 0:]:
+            last = e == ep
+            try:
+                u = None if last else url_for(e)
+            except Exception:
+                u = None
+            crumbs.append(dict(label=_label(e) if (e in _ITEMS or e in LABELS) else None,
+                               url=u, current=last))
+    return dict(groups=groups, crumbs=crumbs)
+
+
+def for_request(has_permission, field_on, expiry_count=0):
+    """مرّةً واحدة في الطلب (قد يُعرض أكثر من قالب)."""
+    if 'side_menu' not in g:
+        g.side_menu = build(has_permission, admin=session.get('role') == 'admin',
+                            field_on=field_on,
+                            badges={'document.documents': expiry_count or None})
+    return g.side_menu

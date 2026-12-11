@@ -177,6 +177,18 @@
         .sidebar .menu-sub .nav-link { font-size: 0.86rem; padding: 6px 12px; }
         .sidebar .menu-sub .nav-link i { font-size: 0.8rem; opacity: 0.75; }
 
+        /* مسار الصفحة */
+        .page-trail .breadcrumb {
+            --bs-breadcrumb-divider: '›';
+            margin: 0 0 12px; font-size: 0.85rem;
+        }
+        html[dir=rtl] .page-trail .breadcrumb { --bs-breadcrumb-divider: '‹'; }
+        .page-trail .breadcrumb-item, .page-trail .breadcrumb-item.active { color: var(--ink-muted); }
+        .page-trail .breadcrumb-item.active { font-weight: 600; color: var(--ink); }
+        .page-trail a { color: var(--ledger); text-decoration: none; }
+        .page-trail a:hover { text-decoration: underline; }
+        @media print { .page-trail { display: none !important; } }
+
         .main-content { padding: 20px; }
 
         /* ============ البطاقات: ورق مرفوع بحد رفيع ============ */
@@ -717,41 +729,10 @@
             <!-- الشريط الجانبي -->
             <nav class="col-lg-2 d-lg-block sidebar collapse">
                 <div class="position-sticky pt-3">
-                    {# القائمة المختصرة: عناوين رئيسية قليلة، وتحت كل عنوان صفحاته.
-                       يُفتح عنوانٌ واحد في المرة، ويُفتح تلقائيًا العنوان الذي فيه الصفحة الحالية.
-                       كل بند: (يظهر؟، اسم المسار، الأيقونة، النص، صنف إضافي، شارة) #}
-                    {% macro menu_group(gid, icon, label, items) %}
-                    {% set ns = namespace(vis=[], open=false) %}
-                    {% for it in items %}{% if it[0] %}
-                    {% set ns.vis = ns.vis + [it] %}
-                    {% if request.endpoint == it[1] or (it[1] == 'branch.branches_list' and request.endpoint and 'branch' in request.endpoint) %}{% set ns.open = true %}{% endif %}
-                    {% endif %}{% endfor %}
-                    {% if ns.vis %}
-                    <li class="nav-item menu-group">
-                        <a class="nav-link {% if ns.open %}active{% else %}collapsed{% endif %}" href="#" role="button"
-                           data-bs-toggle="collapse" data-bs-target="#{{ gid }}"
-                           aria-expanded="{{ 'true' if ns.open else 'false' }}" aria-controls="{{ gid }}">
-                            <i class="fas {{ icon }}"></i>{{ label }}
-                            <i class="fas fa-chevron-down chev"></i>
-                        </a>
-                        <div class="collapse {% if ns.open %}show{% endif %}" id="{{ gid }}" data-bs-parent="#sideMenu">
-                            <ul class="nav flex-column menu-sub">
-                                {% for it in ns.vis %}
-                                {% set act = request.endpoint == it[1] or (it[1] == 'branch.branches_list' and request.endpoint and 'branch' in request.endpoint) %}
-                                <li class="nav-item">
-                                    <a class="nav-link {{ it[4] }} {% if act %}active{% endif %}" href="{{ url_for(it[1]) }}">
-                                        <i class="fas {{ it[2] }}"></i>{{ it[3] }}
-                                        {% if it[5] %}<span class="badge bg-danger ms-2">{{ it[5] }}</span>{% endif %}
-                                    </a>
-                                </li>
-                                {% endfor %}
-                            </ul>
-                        </div>
-                    </li>
-                    {% endif %}
-                    {% endmacro %}
-                    {% set is_admin = session.get('role') == 'admin' %}
-                    {% set any_leave = has_permission('leave.view') or has_permission('leave.manage') or has_permission('leave.settings') or has_permission('attendance.view') %}
+                    {# القائمة المختصرة ومسار الصفحة من مصدرٍ واحد: utils/menu.py.
+                       يُفتح عنوانٌ واحد في المرة، ويُفتح تلقائيًا العنوان الذي فيه
+                       الصفحة الحالية — أو أبوها لو كانت صفحةً فرعية. #}
+                    {% set sm = side_menu() %}
                     <ul class="nav flex-column" id="sideMenu">
                         <li class="nav-item">
                             <a class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}"
@@ -760,78 +741,28 @@
                                 {{ _('nav.home') }}
                             </a>
                         </li>
-
-                        {{ menu_group('menuHr', 'fa-users', _('sec.hr'), [
-                            (has_permission('page.employees'), 'employee.employees', 'fa-users', _('nav.employees'), '', ''),
-                            (has_permission('page.employees') and has_permission('page.employee_profile'), 'employee.employee_profile', 'fa-id-card', _('nav.employee_profile'), '', ''),
-                            (has_permission('page.contract'), 'contract.index', 'fa-file-signature', 'نظام العقود', '', ''),
-                            (has_permission('page.contract'), 'employee.manage_structure', 'fa-sitemap', _('x.manage_departments_positions'), '', ''),
-                            (has_permission('page.contract'), 'employee.org_chart', 'fa-project-diagram', _('x.org_chart'), '', ''),
-                            (has_permission('page.shift'), 'shift.index', 'fa-business-time', _('nav.shift_types'), '', ''),
-                            (has_permission('page.manpower'), 'manpower.index', 'fa-file-invoice-dollar', _('x.mp_title'), '', ''),
-                            (has_permission('page.eos'), 'eos.terminate_employee', 'fa-sign-out-alt', _('x.terminate_employee_service'), '', ''),
-                            (has_permission('page.eos'), 'eos.list_eos', 'fa-history', _('x.terminated_employees_log'), '', ''),
-                        ]) }}
-
-                        {# المناديب: وحدة اختيارية، وتختفي بإطفائها. مكانها مع شاشات
-                           الحضور اليومية، لا مع الأدوار والنسخ الاحتياطي في «النظام»،
-                           لأن «متابعة المناديب» تُفتح كل صباح. #}
-                        {{ menu_group('menuAtt', 'fa-fingerprint', _('menu.attendance'), [
-                            (has_permission('page.attendance'), 'attendance.fingerprint', 'fa-fingerprint', _('nav.fingerprint'), '', ''),
-                            (has_permission('page.attendance'), 'attendance.punches_log', 'fa-stream', 'سجل الحركات', '', ''),
-                            (has_permission('page.first_last'), 'first_last.index', 'fa-clock', _('x.fl_title'), '', ''),
-                            (has_permission('attendance.view'), 'attendance_excuses.index', 'fa-clipboard-check', _('nav.attendance_excuses'), '', ''),
-                            (has_permission('page.hourly_perms'), 'payroll.hourly_perms_page', 'fa-stopwatch', _('x.hourly_perms_menu'), '', ''),
-                            (has_permission('page.oracle_control'), 'attendance.oracle_control', 'fa-database', _('nav.oracle'), '', ''),
-                            (field_module_on, 'field.monitor', 'fa-route', 'متابعة المناديب', '', ''),
-                            (field_module_on and is_admin, 'field.setup', 'fa-map-pin', 'المحطات وخطة المناديب', '', ''),
-                        ]) }}
-
-                        {{ menu_group('menuLeave', 'fa-calendar-alt', _('x.leave_management'), [
-                            (has_permission('leave.view'), 'leave.leaves', 'fa-calendar-alt', _('nav.leaves'), '', ''),
-                            (any_leave, 'leave.my_approvals', 'fa-check-double', _('nav.my_approvals', default='موافقاتي'), '', ''),
-                            (has_permission('leave.manage'), 'leave.leave_cancellations', 'fa-cut', _('nav.leave_cancellations'), '', ''),
-                            (has_permission('page.leave_balance'), 'leave.leave_balance_page', 'fa-wallet', _('x.leave_balance_menu'), '', ''),
-                            (has_permission('leave.settings'), 'leave.official_holidays', 'fa-calendar-check', _('nav.official_holidays'), '', ''),
-                            (has_permission('leave.settings'), 'leave_settings.index', 'fa-sliders-h', _('nav.leave_settings'), '', ''),
-                        ]) }}
-
-                        {{ menu_group('menuPay', 'fa-money-bill-wave', _('sec.pay'), [
-                            (has_permission('page.hours_approval'), 'payroll.hours_approval', 'fa-user-clock', _('x.hours_approval'), '', ''),
-                            (has_permission('salary.calculate'), 'payroll.overtime_approvals', 'fa-user-clock', 'موافقات الإضافي', '', ''),
-                            (has_permission('salary.calculate'), 'payroll.comp_rest', 'fa-bed', 'الراحة البديلة', '', ''),
-                            (has_permission('page.payroll_monthly'), 'payroll.monthly_sheet', 'fa-file-invoice-dollar', _('x.payroll_monthly'), '', ''),
-                            (has_permission('page.payroll_transactions'), 'payroll.transactions', 'fa-exchange-alt', _('x.payroll_tx'), '', ''),
-                            (has_permission('page.loans'), 'payroll.loans', 'fa-hand-holding-usd', _('x.payroll_loans'), '', ''),
-                            (has_permission('salary.calculate'), 'payroll.deduction_balances', 'fa-balance-scale', 'خصومات لم تُنفَّذ', '', ''),
-                            (has_permission('page.payroll_ledger'), 'payroll.ledger_page', 'fa-book', _('x.ledger_menu'), '', ''),
-                            (has_permission('page.employee_history'), 'payroll.employee_history_page', 'fa-user-clock', _('x.emp_history_menu'), '', ''),
-                            (has_permission('page.salaries'), 'salary.salaries', 'fa-money-bill-wave', _('nav.salaries'), '', ''),
-                            (has_permission('payroll.policies'), 'payroll.policies_page', 'fa-sliders-h', 'سياسات الحضور والرواتب', '', ''),
-                        ]) }}
-
-                        {{ menu_group('menuRep', 'fa-chart-pie', _('sec.rep'), [
-                            (has_permission('page.reports'), 'report.reports', 'fa-chart-bar', _('nav.reports_general') if _('nav.reports_general') != 'nav.reports_general' else 'التقارير العامة', '', ''),
-                            (has_permission('salary.calculate'), 'payroll.payroll_reports', 'fa-file-invoice-dollar', 'تقارير الرواتب', '', ''),
-                            (has_permission('page.custom_reports'), 'report.presence_daily_report', 'fa-user-clock', _('x.presence_report'), '', ''),
-                            (has_permission('page.custom_reports'), 'report.monthly_presence_report_page', 'fa-calendar-check', _('x.monthly_presence_report'), '', ''),
-                            (has_permission('page.custom_reports'), 'report.fingerprint_attendance', 'fa-clock', _('x.monthly_attendance_summary'), '', ''),
-                            (has_permission('page.custom_reports'), 'report.custom_fingerprint_attendance', 'fa-calendar-alt', _('x.attendance_report_custom'), '', ''),
-                            (has_permission('page.custom_reports'), 'report.custom_employees_report_page', 'fa-file-invoice-dollar', _('x.comprehensive_report_custom'), '', ''),
-                            (has_permission('page.documents'), 'document.documents', 'fa-file-alt', _('nav.documents'), '', (expiry_alerts|length if expiry_alerts else '')),
-                        ]) }}
-
-                        {# النسخ الاحتياطي والعمليات الحساسة: للمسؤول وحده، والمسار
-                           نفسه يتحقّق من ذلك ولا يكتفي بإخفاء الرابط. #}
-                        {{ menu_group('menuSys', 'fa-cog', _('sec.sys'), [
-                            (has_permission('page.settings'), 'main.settings', 'fa-cog', _('nav.settings'), '', ''),
-                            (has_permission('page.branches') or has_permission('page.settings'), 'branch.branches_list', 'fa-code-branch', 'إدارة الفروع', '', ''),
-                            (has_permission('page.users'), 'admin.users_list', 'fa-users-cog', _('nav.users'), '', ''),
-                            (has_permission('page.roles'), 'admin.roles_list', 'fa-id-card', _('nav.roles'), '', ''),
-                            (has_permission('page.translations'), 'translation.index', 'fa-language', _('nav.translations'), '', ''),
-                            (is_admin, 'backup.index', 'fa-database', 'النسخ الاحتياطي', '', ''),
-                            (has_permission('admin.danger'), 'sensitive.index', 'fa-shield-halved', 'العمليات الحساسة', 'text-danger', ''),
-                        ]) }}
+                        {% for grp in sm.groups %}
+                        <li class="nav-item menu-group">
+                            <a class="nav-link {% if grp.open %}active{% else %}collapsed{% endif %}" href="#" role="button"
+                               data-bs-toggle="collapse" data-bs-target="#{{ grp.id }}"
+                               aria-expanded="{{ 'true' if grp.open else 'false' }}" aria-controls="{{ grp.id }}">
+                                <i class="fas {{ grp.icon }}"></i>{{ grp.label }}
+                                <i class="fas fa-chevron-down chev"></i>
+                            </a>
+                            <div class="collapse {% if grp.open %}show{% endif %}" id="{{ grp.id }}" data-bs-parent="#sideMenu">
+                                <ul class="nav flex-column menu-sub">
+                                    {% for it in grp['items'] %}
+                                    <li class="nav-item">
+                                        <a class="nav-link {{ it.cls }} {% if it.active %}active{% endif %}" href="{{ it.url }}">
+                                            <i class="fas {{ it.icon }}"></i>{{ it.label }}
+                                            {% if it.endpoint == 'document.documents' and expiry_alerts %}<span class="badge bg-danger ms-2">{{ expiry_alerts|length }}</span>{% endif %}
+                                        </a>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </li>
+                        {% endfor %}
                     </ul>
                 </div>
             </nav>
@@ -886,6 +817,21 @@
                     <span><b>النسخة المجانية</b> — الأجهزة والبصمات وسجل الحركات. الميزات التي عليها 🔒 تُتاح عند الشراء.</span>
                     <a href="{{ edition_info.upgrade_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary ms-auto">افتح كل الميزات</a>
                 </div>
+                {% endif %}
+
+                {# مسار الصفحة: العنوان › الصفحة الأب › هذه الصفحة #}
+                {% if sm and sm.crumbs %}
+                <nav aria-label="breadcrumb" class="page-trail">
+                    <ol class="breadcrumb">
+                        {% for c in sm.crumbs %}
+                        <li class="breadcrumb-item {% if c.current %}active{% endif %}" {% if c.current %}aria-current="page"{% endif %}>
+                            {% if c.url %}<a href="{{ c.url }}">{{ c.label }}</a>
+                            {% elif c.label %}{{ c.label }}
+                            {% else %}{{ (self.title()|striptags|trim).split(' | ')[0].split(' - ')[0] }}{% endif %}
+                        </li>
+                        {% endfor %}
+                    </ol>
+                </nav>
                 {% endif %}
 
                 {% block content %}{% endblock %}
