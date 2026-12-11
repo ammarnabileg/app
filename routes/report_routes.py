@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, jsonify, redirect, url_for
+from flask import Blueprint, render_template, request, jsonify, redirect, url_for, session
 from datetime import date, datetime, timedelta
 import calendar
 import math
@@ -6,7 +6,7 @@ from utils.db import get_db_connection
 from utils.timefmt import hours_hm
 from utils.db import get_db_connection
 from utils.auth import login_required, get_allowed_department_name
-from utils.rbac import require_permission
+from utils.rbac import require_permission, require_any_permission, RBACService
 from utils.fingerprint_utils import get_sync_logs
 from utils.salary_utils import calculate_salary_for_employee, get_late_arrival_alerts
 from smart_reports import SmartFingerprintReport
@@ -21,7 +21,7 @@ def reports():
 
 @report_bp.route('/fingerprint/logs/api')
 @login_required
-@require_permission('report.view')
+@require_any_permission('report.view', 'attendance.view', 'page.attendance')
 def get_logs_api():
     logs = get_sync_logs(limit=200)
     return jsonify({'logs': logs})
@@ -1276,10 +1276,16 @@ def employee_report_page():
     pass # conn.close() removed to prevent leak in Flask g
     return render_template('employee_detailed_report.html', employees=employees)
 
+_REPORT_EMPLOYEE_FIELDS = {'id', 'name', 'arabic_name', 'employee_number', 'department', 'position',
+                           'shift_type_name', 'start_time', 'end_time', 'hours_per_day'}
+_REPORT_DAY_FIELDS = ('date', 'status', 'leave_type', 'check_in', 'check_out', 'work_hours',
+                      'late_minutes', 'early_minutes')
+
+
 @report_bp.route('/fingerprint/employee_report/api')
 @report_bp.route('/fingerprint/salary_reports/api')
 @login_required
-@require_permission('salary.view')
+@require_any_permission('salary.view', 'report.view')
 def salary_report_api():
     try:
         employee_id = request.args.get('employee_id')
@@ -1373,9 +1379,16 @@ def salary_report_api():
         
         total_work_days = calendar.monthrange(year, month)[1] # Simple day count
 
+        emp_out = dict(employee)
+        if not RBACService.has_permission(session.get('user_id'), 'salary.view'):
+            # «تقرير الموظف التفصيلي» بصلاحية التقارير: الحضور يوم بيوم من غير فلوس.
+            emp_out = {k: v for k, v in emp_out.items() if k in _REPORT_EMPLOYEE_FIELDS}
+            salary_calculations = {'details': [
+                {k: d.get(k) for k in _REPORT_DAY_FIELDS}
+                for d in (salary_calculations.get('details') or []) if isinstance(d, dict)]}
         return jsonify({
             'success': True,
-            'employee': dict(employee),
+            'employee': emp_out,
             'attendance_data': attendance_data,
             'leaves': leave_details,
             'total_leave_days': total_leave_days,

@@ -16,12 +16,16 @@
             </p>
         </div>
         <div class="d-flex gap-2">
+            {% if can_open('attendance.devices') %}
             <a href="{{ url_for('attendance.devices') }}" class="btn btn-outline-secondary">
                 <i class="fas fa-fingerprint me-1"></i> أجهزة البصمة
             </a>
+            {% endif %}
+            {% if can_open('branch.save_branch') %}
             <button class="btn btn-primary fw-bold shadow-sm" onclick="openBranchModal()">
                 <i class="fas fa-plus-circle me-1"></i> إضافة فرع جديد
             </button>
+            {% endif %}
         </div>
     </div>
 
@@ -183,7 +187,7 @@
                             <td>
                                 <div class="form-check form-switch mb-0">
                                     <input class="form-check-input" type="checkbox" role="switch" id="switch-{{ b.id }}" 
-                                           data-id="{{ b.id }}" {% if b.is_active %}checked{% endif %} onchange="toggleBranchStatus(this.dataset.id)">
+                                           data-id="{{ b.id }}" {% if b.is_active %}checked{% endif %}{% if not can_open('branch.toggle_branch') %} disabled{% endif %} onchange="toggleBranchStatus(this.dataset.id)">
                                     <label class="form-check-label small" id="status-label-{{ b.id }}" for="switch-{{ b.id }}">
                                         {% if b.is_active %}<span class="text-success fw-bold">نشط</span>{% else %}<span class="text-secondary">معطل</span>{% endif %}
                                     </label>
@@ -192,6 +196,7 @@
 
                             <td class="text-center pe-4">
                                 <div class="btn-group btn-group-sm">
+                                    {% if can_open('branch.save_branch') %}
                                     <button class="btn btn-outline-primary btn-edit-branch" 
                                             data-id="{{ b.id }}"
                                             data-name="{{ b.name }}"
@@ -205,6 +210,8 @@
                                             onclick="editBranchFromEl(this)" title="تعديل بيانات الفرع">
                                         <i class="fas fa-edit"></i>
                                     </button>
+                                    {% endif %}
+                                    {% if can_open('branch.delete_branch') %}
                                     <button class="btn btn-outline-danger" 
                                             data-id="{{ b.id }}"
                                             data-name="{{ b.name }}"
@@ -213,6 +220,7 @@
                                             onclick="confirmDeleteBranchEl(this)" title="حذف الفرع">
                                         <i class="fas fa-trash-alt"></i>
                                     </button>
+                                    {% endif %}
                                 </div>
                             </td>
                         </tr>
@@ -227,9 +235,11 @@
                 </div>
                 <h5 class="fw-bold text-gray-700">لا توجد فروع مسجلة حتى الآن</h5>
                 <p class="text-muted small mb-3">يمكنك إضافة فروع شركتك وضبط إحداثيات الـ GPS ونطاق الحضور الجغرافي الآن.</p>
+                {% if can_open('branch.save_branch') %}
                 <button class="btn btn-primary" onclick="openBranchModal()">
                     <i class="fas fa-plus me-1"></i> إضافة أول فرع الآن
                 </button>
+                {% endif %}
             </div>
             {% endif %}
         </div>
@@ -238,6 +248,7 @@
 </div>
 
 <!-- Modal: Add / Edit Branch -->
+{% if can_open('branch.save_branch') %}
 <div class="modal fade" id="branchModal" tabindex="-1" aria-labelledby="branchModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow">
@@ -330,6 +341,7 @@
         </div>
     </div>
 </div>
+{% endif %}
 
 <!-- Modal Delete Form Hidden -->
 <form id="deleteBranchForm" method="POST" style="display: none;"></form>

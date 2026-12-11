@@ -23,9 +23,11 @@
                 {% endif %}
             </div>
             {% if not c.ok and c.one_click %}
+            {% if can_open('labor_law.fix') %}
             <form method="POST" action="{{ url_for('labor_law.fix', code=c.code) }}" class="ms-2">
                 <button class="btn btn-sm btn-primary text-nowrap">{{ _('x.lc_apply') }}</button>
             </form>
+            {% endif %}
             {% elif not c.ok and c.fix_url %}
             <a class="btn btn-sm btn-outline-primary text-nowrap" href="{{ c.fix_url }}">{{ _('x.lc_fix') }}</a>
             {% endif %}
@@ -36,6 +38,7 @@
         <div class="card-body">
             <h5 class="h6"><i class="fas fa-moon me-1"></i>{{ _('x.lc_ramadan_h') }}</h5>
             <div class="text-muted small mb-2">{{ _('x.lc_ramadan_hint') }}</div>
+            {% if can_open('labor_law.add_ramadan') %}
             <form method="POST" action="{{ url_for('labor_law.add_ramadan') }}" class="row g-2 align-items-end">
                 <div class="col-auto"><label class="form-label small">{{ _('x.lc_ramadan_start') }}</label>
                     <input type="date" name="start_date" class="form-control" required></div>
@@ -43,13 +46,16 @@
                     <input type="date" name="end_date" class="form-control" required></div>
                 <div class="col-auto"><button class="btn btn-primary">{{ _('x.lc_ramadan_add') }}</button></div>
             </form>
+            {% endif %}
             <ul class="list-group list-group-flush mt-2" id="ramadanList">
                 {% for rp in ramadan %}
                 <li class="list-group-item d-flex justify-content-between align-items-center px-0">
                     <span>{{ rp.start_date }} ← {{ rp.end_date }}</span>
+                    {% if can_open('labor_law.delete_ramadan') %}
                     <form method="POST" action="{{ url_for('labor_law.delete_ramadan', rid=rp.id) }}">
                         <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
                     </form>
+                    {% endif %}
                 </li>
                 {% endfor %}
             </ul>

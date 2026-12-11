@@ -40,18 +40,26 @@ def route_perms(endpoint):
         code = getattr(fn, '__code__', None)
         if code is not None and fn.__closure__:
             cells = dict(zip(code.co_freevars, fn.__closure__))
-            if 'permission_code' in cells:
-                try:
+            try:
+                if 'permission_code' in cells:
                     perms.append(cells['permission_code'].cell_contents)
-                except ValueError:
-                    pass
+                elif 'permission_codes' in cells:
+                    perms.append(tuple(cells['permission_codes'].cell_contents))
+            except ValueError:
+                pass
         fn = getattr(fn, '__wrapped__', None)
     cache[endpoint] = perms
     return perms
 
 
+def allowed(endpoint, can):
+    """هل يفتح المستخدم هذا المسار؟ (كل شرط؛ والشرط المركّب: واحدة منه تكفي)."""
+    return all(any(can(x) for x in p) if isinstance(p, tuple) else can(p)
+               for p in route_perms(endpoint))
+
+
 def _page(endpoint):
-    return lambda c: all(c.can(p) for p in route_perms(endpoint))
+    return lambda c: allowed(endpoint, c.can)
 
 
 def _any(*perms):
@@ -217,7 +225,7 @@ def tabs_for(endpoint, can):
             out = []
             for e, icon, label, perm, also in family:
                 try:
-                    ok = all(can(p) for p in route_perms(e))
+                    ok = allowed(e, can)
                 except Exception:
                     ok = False
                 if ok:

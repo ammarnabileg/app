@@ -15,47 +15,65 @@
                     <div class="row g-3">
                         <div class="col-md-6">
                             <div class="list-group">
+                                {% if can_open('report.smart_reports_page') %}
                                 <a href="{{ url_for('report.smart_reports_page') }}"
                                     class="list-group-item list-group-item-action">
                                     <i class="fas fa-brain me-2"></i> {{ _('report.smart_reports') }}
                                 </a>
+                                {% endif %}
+                                {% if can_open('report.late_two_days') %}
                                 <a href="{{ url_for('report.late_two_days') }}"
                                     class="list-group-item list-group-item-action">
                                     <i class="fas fa-bell-exclamation me-2"></i> {{ _('report.late_employees') }}
                                 </a>
+                                {% endif %}
+                                {% if can_open('report.employee_report_page') %}
                                 <a href="{{ url_for('report.employee_report_page') }}"
                                     class="list-group-item list-group-item-action">
                                     <i class="fas fa-user-chart me-2"></i> {{ _('report.employee_detailed') }}
                                 </a>
+                                {% endif %}
+                                {% if can_open('report.smart_reports_daily') %}
                                 <a href="{{ url_for('report.smart_reports_daily') }}"
                                     class="list-group-item list-group-item-action">
                                     <i class="fas fa-calendar-day me-2"></i> {{ _('report.smart_daily') }}
                                 </a>
+                                {% endif %}
+                                {% if can_open('report.salary_reports') %}
                                 <a href="{{ url_for('report.salary_reports') }}"
                                     class="list-group-item list-group-item-action">
                                     <i class="fas fa-chart-line me-2"></i> {{ _('report.salary_detailed_old') }}
                                 </a>
+                                {% endif %}
+                                {% if can_open('report.detailed_salary_report') %}
                                 <a href="{{ url_for('report.detailed_salary_report') }}"
                                     class="list-group-item list-group-item-action fw-bold text-success">
                                     <i class="fas fa-file-invoice me-2"></i> {{ _('report.salary_deductions_new') }}
                                 </a>
+                                {% endif %}
+                                {% if can_open('leave.official_holidays') %}
                                 <a href="{{ url_for('leave.official_holidays') }}"
                                     class="list-group-item list-group-item-action">
                                     <i class="fas fa-calendar-check me-2"></i> {{ _('report.official_holidays') }}
                                 </a>
+                                {% endif %}
                                 <a href="{{ url_for('salary.salary_settings_v2_route') }}"
                                     class="list-group-item list-group-item-action">
                                     <i class="fas fa-cogs me-2"></i> {{ _('report.salary_settings_enhanced') }}
                                 </a>
+                                {% if can_open('report.fingerprint_attendance') %}
                                 <a href="{{ url_for('report.fingerprint_attendance') }}"
                                     class="list-group-item list-group-item-action">
                                     <i class="fas fa-th me-2"></i> {{ _('report.network_attendance_old') }}
                                 </a>
+                                {% endif %}
+                                {% if can_open('report.monthly_employees_report_page') %}
                                 <a href="{{ url_for('report.monthly_employees_report_page') }}"
                                     class="list-group-item list-group-item-action fw-bold text-primary">
                                     <i class="fas fa-file-invoice-dollar me-2"></i> {{
                                     _('report.monthly_comprehensive_new') }}
                                 </a>
+                                {% endif %}
                             </div>
                         </div>
                         <div class="col-md-6">

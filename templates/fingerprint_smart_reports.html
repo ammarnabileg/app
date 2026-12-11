@@ -195,13 +195,17 @@
                     <div class="row mt-3">
                         <div class="col-12">
                             <div class="d-flex gap-2 flex-wrap">
+                                {% if can_open('attendance.fingerprint') %}
                                 <a href="{{ url_for('attendance.fingerprint') }}"
                                     class="btn btn-outline-secondary btn-sm">
                                     <i class="fas fa-arrow-left me-1"></i>{{ _('x.back_to_fp_system') }}
                                 </a>
+                                {% endif %}
+                                {% if can_open('salary.shift_types') %}
                                 <a href="{{ url_for('salary.shift_types') }}" class="btn btn-outline-primary btn-sm">
                                     <i class="fas fa-business-time me-1"></i>{{ _('x.shift_types') }}
                                 </a>
+                                {% endif %}
                                 <a href="{{ url_for('report.fingerprint_attendance') }}"
                                     class="btn btn-outline-info btn-sm">
                                     <i class="fas fa-fingerprint me-1"></i>{{ _('x.detailed_fp_logs') }}

@@ -5,9 +5,11 @@
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
     <h1 class="h2">{{ _('x.edit_employee_data') }}</h1>
     <div class="btn-toolbar mb-2 mb-md-0">
+        {% if can_open('employee.employees') %}
         <a href="{{ url_for('employee.employees') }}" class="btn btn-outline-secondary">
             <i class="fas fa-arrow-right me-2"></i>{{ _('x.back_to_list') }}
         </a>
+        {% endif %}
     </div>
 </div>
 
@@ -920,7 +922,9 @@
                     </div> <!-- End Tab Content -->
                     
                     <div class="emp-actions d-grid gap-2 d-md-flex justify-content-md-end">
+                        {% if can_open('employee.employees') %}
                         <a href="{{ url_for('employee.employees') }}" class="emp-cancel">{{ _('x.cancel') }}</a>
+                        {% endif %}
                         <button type="submit" class="btn btn-success"><i class="fas fa-save me-2"></i>{{ _('x.save_data') }}</button>
                     </div>
                 </form>

@@ -6,8 +6,10 @@
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
         <h4 class="mb-0"><i class="fas fa-user-clock me-2"></i>{{ _('x.emp_history_menu') }}</h4>
         {{ employee_picker('ehEmp', scope='all', selected=selected, on_change='ehLoad()') }}
+        {% if can_open('payroll.employee_history_print') %}
         <a class="btn btn-sm btn-outline-secondary" id="ehPrint" target="_blank" style="display:none">
             <i class="fas fa-print me-1"></i>{{ _('x.eh_print') }}</a>
+        {% endif %}
     </div>
 
     <div id="ehBody" class="text-muted">{{ _('x.eh_pick') }}</div>
@@ -52,9 +54,11 @@
         const id = document.getElementById('ehEmp').value;
         const box = document.getElementById('ehBody');
         const pbtn = document.getElementById('ehPrint');
-        if (!id) { box.innerHTML = ''; pbtn.style.display = 'none'; return; }
-        pbtn.href = PRINT_URL + '?employee_id=' + id;
-        pbtn.style.display = '';
+        if (!id) { box.innerHTML = ''; if (pbtn) pbtn.style.display = 'none'; return; }
+        if (pbtn) {
+            pbtn.href = PRINT_URL + '?employee_id=' + id;
+            pbtn.style.display = '';
+        }
         fetch(`${API}?employee_id=${id}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
             .then(r => r.json())
             .then(res => {

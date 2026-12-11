@@ -20,27 +20,41 @@
                 <i class="fas fa-lock me-2"></i>{{ _('x.pm_lock_run') }}
             </button>
             <!-- الافتراضيّ كشفُ الشركة (Monthly Payroll)؛ والتفصيليُّ بعمودٍ لكلّ بند في القائمة. -->
+            {% if can_open('payroll.monthly_sheet_print') %}
             <div class="btn-group">
                 <button class="btn btn-outline-secondary" id="pmSheetPrintBtn" onclick="pmPrint()">
                     <i class="fas fa-print me-2"></i>{{ _('x.eh_print') }}
                 </button>
                 <button class="btn btn-outline-secondary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown"></button>
                 <ul class="dropdown-menu">
+                    {% if can_open('payroll.monthly_print') %}
                     <li><a class="dropdown-item" href="#" onclick="pmPrintDetailed(); return false;">{{ _('x.pm_print_detailed') }}</a></li>
+                    {% endif %}
+                    {% if can_open('payroll.payslips') %}
                     <li><a class="dropdown-item" href="#" id="pmPayslipsLink" onclick="pmPayslips(); return false;">{{ _('x.ps_all') }}</a></li>
+                    {% endif %}
                 </ul>
             </div>
+            {% endif %}
+            {% if can_open('payroll.monthly_sheet_export') %}
             <div class="btn-group">
                 <button class="btn btn-outline-success" id="pmSheetExportBtn" onclick="pmExport()">
                     <i class="fas fa-file-excel me-2"></i>{{ _('x.pm_export_excel') }}
                 </button>
                 <button class="btn btn-outline-success dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown"></button>
                 <ul class="dropdown-menu">
+                    {% if can_open('payroll.monthly_export') %}
                     <li><a class="dropdown-item" href="#" onclick="pmExportDetailed(); return false;">{{ _('x.pm_export_detailed') }}</a></li>
+                    {% endif %}
+                    {% if can_open('payroll.bank_export') %}
                     <li><a class="dropdown-item" href="#" id="pmBankLink" onclick="pmBank(); return false;">{{ _('x.ps_bank_file') }}</a></li>
+                    {% endif %}
+                    {% if can_open('payroll.provisions_export') %}
                     <li><a class="dropdown-item" href="{{ url_for('payroll.provisions_export') }}" id="pmProvLink">{{ _('x.ps_provisions') }}</a></li>
+                    {% endif %}
                 </ul>
             </div>
+            {% endif %}
             {% if has_permission('salary.calculate') %}
             <button id="pmSaveBtn" class="btn btn-success" onclick="pmSave()">
                 <i class="fas fa-save me-2"></i>{{ _('x.pm_save_run') }}
@@ -52,7 +66,9 @@
     {% if law_issues %}
     <div class="alert alert-warning d-flex justify-content-between align-items-center py-2" id="lawBanner">
         <span><i class="fas fa-balance-scale me-2"></i>{{ _('x.lw_banner', n=law_issues) }}</span>
+        {% if can_open('labor_law.check') %}
         <a class="btn btn-sm btn-outline-dark" href="{{ url_for('labor_law.check') }}">{{ _('x.lw_open_check') }}</a>
+        {% endif %}
     </div>
     {% endif %}
 
@@ -159,7 +175,9 @@
     const PM_HA_URL = {{ url_for('payroll.hours_approval')|tojson }};
     const PM_LOCK_API = {{ url_for('payroll.api_run_lock')|tojson }};
     const PM_UNLOCK_API = {{ url_for('payroll.api_run_unlock')|tojson }};
-    const PM_CAN_LOCK = {{ has_permission('salary.approve_run')|tojson }};
+    const CAN = {{ {'lock': can_open('payroll.api_run_lock'), 'unlock': can_open('payroll.api_run_unlock'),
+                    'publish': can_open('payroll.api_run_publish'), 'hours_approval': can_open('payroll.hours_approval'),
+                    'payslips': can_open('payroll.payslips')}|tojson }};
     const T = {
         law: {
             ot_month_cap: {{ _('x.lw_ot_month_cap')|tojson }},
@@ -309,10 +327,10 @@
                                 <i class="fas fa-minus-circle me-1"></i>${esc(T.deduction)}</div>
                             ${detailList(r.deductions.filter(d => d.code !== 'pre_hire_days' && d.code !== 'post_service_days'))}
                         </div>
-                        <div class="col-12 text-end">
+                        ${CAN.payslips ? `<div class="col-12 text-end">
                             <button class="btn btn-sm btn-outline-secondary" onclick="pmPayslips(${r.employee_id})">
                                 <i class="fas fa-file-invoice-dollar me-1"></i>${esc(T.payslip)}</button>
-                        </div>
+                        </div>` : ''}
                     </div>
                 </td>
             </tr>`;
@@ -338,7 +356,8 @@
         else { hc.classList.add('bg-warning', 'text-dark'); }
         hc.textContent = T.hoursApproval + ': ' + ha.approved + ' / ' + ha.total;
         const _m = document.getElementById('pmMonth').value, _y = document.getElementById('pmYear').value;
-        hc.href = PM_HA_URL + '?month=' + _m + '&year=' + _y;
+        if (CAN.hours_approval) hc.href = PM_HA_URL + '?month=' + _m + '&year=' + _y;
+        else hc.removeAttribute('href');
         document.getElementById('pmNetBox').textContent = money(t.net);
     }
 
@@ -355,7 +374,7 @@
             saveBtn.title = locked ? 'الشهر معتمد ومقفل — أعد فتحه مع ذكر السبب أولًا لكي تحفظ' : '';
         }
         const pubBtn = document.getElementById('pmPublishBtn');
-        pubBtn.classList.toggle('d-none', !(PM_PUBLISH_MANUAL && PM_CAN_LOCK && pmSavedRun
+        pubBtn.classList.toggle('d-none', !(PM_PUBLISH_MANUAL && CAN.publish && pmSavedRun
                                             && pmSavedRun.status === 'approved' && !pmSavedRun.published_at));
         if (pmSavedRun && pmSavedRun.status === 'approved') {
             chip.classList.add('bg-dark', 'text-white');
@@ -364,7 +383,7 @@
         } else if (pmSavedRun) {
             chip.classList.add('bg-success');
             chip.textContent = T.savedAt + ' ' + (pmSavedRun.created_at || '');
-            if (PM_CAN_LOCK) lockBtn.classList.remove('d-none');
+            if (CAN.lock) lockBtn.classList.remove('d-none');
         } else {
             chip.classList.add('bg-secondary');
             chip.textContent = T.notSaved;
@@ -375,10 +394,10 @@
         if (typeof Swal === 'undefined') return;
         Swal.fire({
             icon: 'info', title: T.lockedTitle, text: T.lockedMsg,
-            showCancelButton: PM_CAN_LOCK,
-            confirmButtonText: PM_CAN_LOCK ? T.unlockBtn : 'OK',
+            showCancelButton: CAN.unlock,
+            confirmButtonText: CAN.unlock ? T.unlockBtn : 'OK',
             cancelButtonText: T.cancelBtn
-        }).then(res => { if (PM_CAN_LOCK && res.isConfirmed) pmUnlock(); });
+        }).then(res => { if (CAN.unlock && res.isConfirmed) pmUnlock(); });
     }
 
     function pmLock() {
@@ -506,9 +525,10 @@
                 Swal.fire({
                     icon: 'warning', title: T.hoursNotApprovedTitle,
                     html: '<div class="mb-2">' + esc(T.hoursNotApprovedText) + '</div>' + names + more,
-                    showCancelButton: true, confirmButtonText: T.goApprove, cancelButtonText: T.cancelBtn
+                    showCancelButton: CAN.hours_approval,
+                    confirmButtonText: CAN.hours_approval ? T.goApprove : 'OK', cancelButtonText: T.cancelBtn
                 }).then(res => {
-                    if (res.isConfirmed) {
+                    if (CAN.hours_approval && res.isConfirmed) {
                         const m = document.getElementById('pmMonth').value, y = document.getElementById('pmYear').value;
                         window.location.href = PM_HA_URL + '?month=' + m + '&year=' + y;
                     }

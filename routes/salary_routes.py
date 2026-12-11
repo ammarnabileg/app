@@ -15,8 +15,8 @@ salary_bp = Blueprint('salary', __name__)
 
 @salary_bp.route('/salaries')
 @login_required
-@require_permission('page.salaries')
 def salaries():
+    # تحويلة بس: صفحة المسير نفسها بتتحقّق من صلاحيتها.
     """Retired. This screen wrote hand-entered salaries into the legacy
     `salaries` table, which the payroll engine and the ledger never read —
     so anything recorded here was invisible to actual disbursement while

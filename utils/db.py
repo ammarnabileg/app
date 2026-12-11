@@ -1820,7 +1820,6 @@ def init_db():
             ('employee.view', 'View Employees', 'Employees', 'View employee list and details'),
             ('employee.create', 'Create Employee', 'Employees', 'Add new employees'),
             ('employee.edit', 'Edit Employee', 'Employees', 'Edit employee details'),
-            ('employee.delete', 'Delete Employee', 'Employees', 'Delete employees'),
             ('employee.documents', 'Manage Documents', 'Employees', 'Add/Edit documents'),
             ('document.manage', 'Manage Documents Module', 'Documents', 'Access and manage the documents module'),
             
@@ -1852,7 +1851,6 @@ def init_db():
             ('admin.roles', 'Manage Roles', 'Administration', 'Create/Edit roles and permissions'),
             
             # Pages
-            ('page.dashboard', 'الرئيسية (Dashboard)', 'Pages', 'Access Dashboard page'),
             ('page.employees', 'قائمة الموظفين (Employees)', 'Pages', 'Access Employees List page'),
             ('page.employee_profile', 'ملف الموظف (Profile)', 'Pages', 'Access Employee Profile page'),
             ('page.contract', 'العقود (Contracts)', 'Pages', 'Access Contracts page'),
@@ -1865,8 +1863,6 @@ def init_db():
             ('page.attendance', 'الحضور والانصراف (Attendance)', 'Pages', 'Access Fingerprint Dashboard page'),
             ('page.oracle_control', 'أوراكل كنترول (Oracle)', 'Pages', 'Access Oracle Control page'),
             ('page.leaves', 'طلبات الإجازة (Leave Requests)', 'Pages', 'Access Leaves page'),
-            ('page.my_approvals', 'موافقاتي (My Approvals)', 'Pages', 'Access My Approvals page'),
-            ('page.leave_settings', 'إعدادات الإجازات (Leave Settings)', 'Pages', 'Access Leave Settings page'),
             ('page.leave_balance', 'رصيد الإجازات (Leave Balance)', 'Pages', 'Access Leave Balance page'),
             ('page.hourly_perms', 'الأذونات بالساعة (Hourly Perms)', 'Pages', 'Access Hourly Permissions page'),
             ('page.hours_approval', 'اعتماد الساعات (Hours Approval)', 'Pages', 'Access Hours Approval page'),
@@ -1875,9 +1871,7 @@ def init_db():
             ('page.employee_history', 'سجل الراتب (Employee History)', 'Pages', 'Access Employee History page'),
             ('page.payroll_transactions', 'الحركات المالية (Transactions)', 'Pages', 'Access Transactions page'),
             ('page.loans', 'السلف (Loans)', 'Pages', 'Access Loans page'),
-            ('page.salaries', 'الرواتب (Salaries)', 'Pages', 'Access Salaries page'),
             ('page.reports', 'التقارير العامة (General Reports)', 'Pages', 'Access Reports page'),
-            ('page.custom_reports', 'التقارير المخصصة (Custom Reports)', 'Pages', 'Access Custom Reports page'),
             ('page.documents', 'المستندات (Documents)', 'Pages', 'Access Documents page'),
             ('page.roles', 'الصلاحيات (Roles)', 'Pages', 'Access Roles page'),
             ('page.users', 'المستخدمين (Users)', 'Pages', 'Access Users page'),
@@ -1891,7 +1885,11 @@ def init_db():
             INSERT OR IGNORE INTO permissions (code, name, group_name, description)
             VALUES (?, ?, ?, ?)
         ''', default_permissions)
-        
+
+        # صلاحيات ملهاش استخدام تتشال (وتتنقل لبديلها)، والأدوار الجاهزة مرّة واحدة.
+        from utils import permissions_catalog as _pcat
+        _pcat.seed(cursor)
+
         # 2. Create 'Super Admin' Role
         cursor.execute("DELETE FROM permissions WHERE code = 'dashboard.view'")
         cursor.execute("UPDATE permissions SET description = 'Manual adjustments + add tasks/excuses from inside reports (requires report pages access)' WHERE code = 'attendance.edit'")

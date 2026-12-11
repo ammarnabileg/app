@@ -5,9 +5,11 @@
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
     <h1 class="h2">{{ _('x.add_new_employee') }}</h1>
     <div class="btn-toolbar mb-2 mb-md-0">
+        {% if can_open('employee.employees') %}
         <a href="{{ url_for('employee.employees') }}" class="btn btn-outline-secondary">
             <i class="fas fa-arrow-right me-2"></i>{{ _('x.back_to_list') }}
         </a>
+        {% endif %}
     </div>
 </div>
 
@@ -245,10 +247,12 @@
                                     <option value="{{ dept.name }}">{{ dept.name }}</option>
                                     {% endfor %}
                                 </select>
+                                {% if can_open('employee.add_department_api') %}
                                 <button class="btn btn-outline-secondary" type="button" onclick="addDepartment()"
                                     data-bs-toggle="tooltip" title="{{ _('x.add_new_department') }}">
                                     <i class="fas fa-plus"></i>
                                 </button>
+                                {% endif %}
                             </div>
                                 </div>
                                 <div class="col-md-4 mb-3">
@@ -260,10 +264,12 @@
                                     <option value="{{ pos.name }}">{{ pos.name }}</option>
                                     {% endfor %}
                                 </select>
+                                {% if can_open('employee.add_position_api') %}
                                 <button class="btn btn-outline-secondary" type="button" onclick="addPosition()"
                                     data-bs-toggle="tooltip" title="{{ _('x.add_new_position') }}">
                                     <i class="fas fa-plus"></i>
                                 </button>
+                                {% endif %}
                             </div>
                                 </div>
                                 <div class="col-md-4 mb-3">
@@ -579,7 +585,9 @@
                     </div> <!-- End Tab Content -->
                     
                     <div class="emp-actions d-grid gap-2 d-md-flex justify-content-md-end">
+                        {% if can_open('employee.employees') %}
                         <a href="{{ url_for('employee.employees') }}" class="emp-cancel">{{ _('x.cancel') }}</a>
+                        {% endif %}
                         <button type="submit" class="btn btn-success"><i class="fas fa-save me-2"></i>{{ _('x.save_data') }}</button>
                     </div>
                 </form>

@@ -40,7 +40,9 @@
         noMatch: {{ _('x.picker_no_results')|tojson }},
         profile: {{ _('nav.employee_profile')|tojson }}
     };
+    {% if can_open('employee.employee_profile') %}
     const PROFILE_URL = {{ url_for('employee.employee_profile')|tojson }};
+    {% endif %}
 
     function esc(x) {
         return String(x ?? '').replace(/[&<>"']/g,
@@ -58,7 +60,7 @@
         <li data-name="${esc((n.name + ' ' + n.employee_number + ' ' + n.position).toLowerCase())}">
             <div class="oc-node">
                 ${kids.length ? `<button class="oc-toggle" onclick="ocToggle(this)"><i class="fas fa-minus"></i></button>` : '<span class="oc-dot"></span>'}
-                <a class="oc-name" href="${PROFILE_URL}?employee_id=${n.id}" title="${esc(OCT.profile)}">
+                <a class="oc-name"{% if can_open('employee.employee_profile') %} href="${PROFILE_URL}?employee_id=${n.id}" title="${esc(OCT.profile)}"{% endif %}>
                     ${esc(n.name)}</a>
                 <span class="oc-num">#${esc(n.employee_number)}</span>${badge}
                 <div class="oc-meta">${esc(n.position)}${n.department ? ' • ' + esc(n.department) : ''}

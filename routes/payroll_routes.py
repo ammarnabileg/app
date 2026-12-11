@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, request, jsonify, session, flash, 
 from flask_babel import gettext, get_locale
 from utils.db import get_db_connection
 from utils.auth import login_required
-from utils.rbac import require_permission
+from utils.rbac import require_permission, require_any_permission
 from datetime import datetime
 
 payroll_bp = Blueprint('payroll', __name__)
@@ -215,7 +215,7 @@ def set_loan_status(loan_id):
 # ================= Employee Salary Structure APIs =================
 @payroll_bp.route('/api/employees/salary_items')
 @login_required
-@require_permission('employee.view')
+@require_any_permission('employee.view', 'employee.edit')
 def get_salary_items():
     employee_id = request.args.get('employee_id')
     conn = get_db_connection()
@@ -376,7 +376,7 @@ def monthly_sheet():
 
 @payroll_bp.route('/api/payroll/monthly')
 @login_required
-@require_permission('salary.calculate')
+@require_any_permission('salary.calculate', 'page.payroll_monthly')
 def api_monthly_payroll():
     from utils.payroll_engine import compute_monthly_payroll
     try:
@@ -467,7 +467,7 @@ def hours_approval():
 
 @payroll_bp.route('/api/payroll/hours_approval')
 @login_required
-@require_permission('salary.approve_hours')
+@require_any_permission('salary.approve_hours', 'page.hours_approval')
 def api_hours_approval():
     from utils.payroll_engine import compute_month_metrics, get_hours_approvals, approval_state, resolve_period
     try:
@@ -577,7 +577,7 @@ def api_hours_unapprove():
 
 @payroll_bp.route('/api/payroll/hours_approval/employee_days')
 @login_required
-@require_permission('salary.approve_hours')
+@require_any_permission('salary.approve_hours', 'page.hours_approval')
 def api_hours_employee_days():
     """Day-by-day breakdown for ONE employee — the audit drill-down."""
     from utils.payroll_engine import compute_employee_days
@@ -987,7 +987,7 @@ def hourly_perms_page():
 
 @payroll_bp.route('/api/payroll/hourly_perms')
 @login_required
-@require_permission('salary.approve_hours')
+@require_any_permission('salary.approve_hours', 'page.hourly_perms')
 def api_hourly_perms_list():
     from utils.payroll_engine import resolve_period, _t2m
     conn = get_db_connection()
@@ -1064,7 +1064,7 @@ def ledger_page():
 
 @payroll_bp.route('/api/payroll/ledger')
 @login_required
-@require_permission('salary.view')
+@require_any_permission('salary.view', 'page.payroll_ledger')
 def api_ledger_list():
     conn = get_db_connection()
     out = []
@@ -1093,7 +1093,7 @@ def api_ledger_list():
 
 @payroll_bp.route('/api/payroll/ledger/verify')
 @login_required
-@require_permission('salary.view')
+@require_any_permission('salary.view', 'page.payroll_ledger')
 def api_ledger_verify():
     from utils.payroll_engine import verify_ledger
     ok, broken = verify_ledger(get_db_connection())
@@ -1181,7 +1181,7 @@ def employee_history_page():
 
 @payroll_bp.route('/api/payroll/employee_history')
 @login_required
-@require_permission('salary.view')
+@require_any_permission('salary.view', 'page.employee_history')
 def api_employee_history():
     conn = get_db_connection()
     emp_id = request.args.get('employee_id', type=int)

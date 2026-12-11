@@ -7,15 +7,19 @@
     <div><h1 class="h2"><i class="fas fa-terminal me-2"></i>{{ _('x.adms_command_logs') }}</h1><div class="report-desc">{{ _('x.rdesc_adms') }}</div></div>
     <div class="btn-toolbar mb-2 mb-md-0">
         <div class="btn-group">
+            {% if can_open('adms_mgr.sync_time_all_adms_devices') %}
             <button class="btn btn-info text-white" onclick="syncTimeAll()">
                 <i class="fas fa-clock me-2"></i>{{ _('x.update_time_all_devices') }}
             </button>
+            {% endif %}
             <button class="btn btn-primary" onclick="refreshCommands()">
                 <i class="fas fa-sync-alt me-2"></i>{{ _('x.refresh') }}
             </button>
+            {% if can_open('adms_mgr.clear_adms_commands') %}
             <button class="btn btn-outline-danger" onclick="clearCommands()">
                 <i class="fas fa-trash me-2"></i>{{ _('x.clear_logs') }}
             </button>
+            {% endif %}
         </div>
     </div>
 </div>

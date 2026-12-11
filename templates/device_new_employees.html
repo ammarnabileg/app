@@ -10,9 +10,11 @@
             هنا ترى من هم، ومن أي جهاز وأين أُضيفوا، و<b>ما الناقص في بياناتهم</b>. اضغط «إكمال» لفتح صفحة الموظف.</div>
     </div>
     <div class="btn-toolbar mb-2 mb-md-0">
+        {% if can_open('attendance.device_lookup_page') %}
         <a href="{{ url_for('attendance.device_lookup_page') }}" class="btn btn-outline-primary">
             <i class="fas fa-search me-2"></i>استعلم عن موظف من الجهاز
         </a>
+        {% endif %}
     </div>
 </div>
 

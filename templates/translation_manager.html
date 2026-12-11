@@ -8,15 +8,21 @@
         class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
         <h1 class="h2"><i class="fas fa-language me-2"></i> {{ _('Translation Management') }}</h1>
         <div class="btn-toolbar mb-2 mb-md-0">
+            {% if can_open('translation.compile_translations') %}
             <button class="btn btn-success me-2" onclick="compileTranslations()">
                 <i class="fas fa-sync me-2"></i> {{ _('Compile & Apply') }}
             </button>
+            {% endif %}
+            {% if can_open('translation.add_language') %}
             <button class="btn btn-primary" onclick="showAddLangModal()">
                 <i class="fas fa-plus me-2"></i> {{ _('Add Language') }}
             </button>
+            {% endif %}
+            {% if can_open('translation.add_key') %}
             <button class="btn btn-secondary ms-2" onclick="showAddKeyModal()">
                 <i class="fas fa-key me-2"></i> {{ _('Add New Key') }}
             </button>
+            {% endif %}
         </div>
     </div>
 
@@ -53,6 +59,7 @@
 </div>
 
 <!-- Add Language Modal -->
+{% if can_open('translation.add_language') %}
 <div class="modal fade" id="addLangModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -74,8 +81,10 @@
         </div>
     </div>
 </div>
+{% endif %}
 
 <!-- Add Key Modal -->
+{% if can_open('translation.add_key') %}
 <div class="modal fade" id="addKeyModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -97,6 +106,7 @@
         </div>
     </div>
 </div>
+{% endif %}
 
 {% endblock %}
 
@@ -133,9 +143,11 @@
             <th style="min-width: 300px;">
                 <div class="d-flex justify-content-between align-items-center">
                     <span>${lang.toUpperCase()}</span>
+                    {% if can_open('translation.delete_language') %}
                     <button class="btn btn-sm btn-outline-danger border-0" onclick="deleteLanguage('${lang}')" title="Delete Language">
                         <i class="fas fa-trash"></i>
                     </button>
+                    {% endif %}
                 </div>
             </th>`;
         });
@@ -160,7 +172,7 @@
                 <td>
                     <div class="input-group">
                         <textarea class="form-control" dir="${dir}" rows="2" 
-                            onchange="saveTranslation(this, '${item.key}', '${lang}')">${val}</textarea>
+                            {% if can_open('translation.save_translation') %}onchange="saveTranslation(this, '${item.key}', '${lang}')"{% else %}readonly{% endif %}>${val}</textarea>
                     </div>
                 </td>
             `;

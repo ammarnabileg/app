@@ -60,9 +60,11 @@
             <div class="card shadow-sm border-0">
                 <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
                     <h5 class="m-0 fw-bold"><i class="fas fa-table me-2 text-primary"></i>{{ _('x.last_100_sync_attempts') }}</h5>
+                    {% if can_open('attendance.oracle_retry') %}
                     <button id="btnRetrySync" class="btn btn-sm btn-primary px-3 shadow-none">
                         <i class="fas fa-sync-alt me-1"></i> {{ _('x.retry_sync') }}
                     </button>
+                    {% endif %}
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">

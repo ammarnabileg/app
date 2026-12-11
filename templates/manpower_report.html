@@ -3,9 +3,11 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">{{ _('x.mp_title') }}
         <span id="srcBadge" class="badge bg-secondary align-middle" style="font-size:.5em">-</span></h1>
+    {% if can_open('manpower.save_contract') %}
     <button class="btn btn-outline-secondary btn-sm" onclick="openContract()">
         <i class="fas fa-cog me-1"></i>{{ _('x.mp_contracts') }}
     </button>
+    {% endif %}
 </div>
 
 <div class="card mb-3">
@@ -35,10 +37,14 @@
                 <button class="btn btn-primary flex-fill" onclick="loadReport()">
                     <i class="fas fa-search me-1"></i>{{ _('btn.show') }}
                 </button>
+                {% if can_open('manpower.print_view') %}
                 <button class="btn btn-outline-dark" onclick="doPrint()" title="{{ _('btn.print') }}">🖨</button>
+                {% endif %}
+                {% if can_open('manpower.export_excel') %}
                 <button class="btn btn-outline-success" onclick="doExport()" title="Excel">
                     <i class="fas fa-file-excel"></i>
                 </button>
+                {% endif %}
             </div>
         </div>
     </div>

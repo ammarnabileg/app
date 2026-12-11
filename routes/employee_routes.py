@@ -7,7 +7,7 @@ import openpyxl
 from datetime import datetime
 from utils.db import get_db_connection
 from utils.auth import login_required, get_allowed_department_name
-from utils.rbac import require_permission
+from utils.rbac import require_permission, require_any_permission
 from utils.common import allowed_file
 from utils.fingerprint_utils import queue_adms_user_update, queue_adms_user_delete
 
@@ -22,7 +22,7 @@ def employees():
 
 @employee_bp.route('/api/employees')
 @login_required
-@require_permission('employee.view')
+@require_any_permission('employee.view', 'page.employees')
 def get_employees_api():
     try:
         conn = get_db_connection()
@@ -1346,7 +1346,7 @@ def download_template():
 
 @employee_bp.route('/api/search-employees')
 @login_required
-@require_permission('employee.view')
+@require_any_permission('employee.view', 'page.employees', 'page.documents', 'document.manage')
 def api_search_employees():
     """API للبحث عن الموظفين بالاسم أو رقم الموظف"""
     try:
@@ -1429,7 +1429,7 @@ def api_employees():
 
 @employee_bp.route('/api/departments')
 @login_required
-@require_permission('employee.view')
+@require_any_permission('employee.view', 'page.employees', 'report.view', 'page.manage_structure')
 def api_departments():
     """API لجلب الأقسام من جدول departments_master"""
     try:
@@ -1468,7 +1468,7 @@ def api_departments():
 
 @employee_bp.route('/api/positions')
 @login_required
-@require_permission('employee.view')
+@require_any_permission('employee.view', 'page.employees', 'page.manage_structure')
 def api_positions():
     """API لجلب الوظائف من جدول positions_master"""
     try:
@@ -1804,7 +1804,7 @@ def _validate_manager_chain(conn, employee_id, manager_id):
 
 @employee_bp.route('/api/org-chart-data')
 @login_required
-@require_permission('employee.view')
+@require_any_permission('employee.view', 'page.org_chart')
 def org_chart_data():
     """Hierarchy data, sanitised so the chart can always render.
 
@@ -1881,7 +1881,7 @@ def org_chart_data():
 
 @employee_bp.route('/api/employees/dependents', methods=['GET'])
 @login_required
-@require_permission('employee.view')
+@require_any_permission('employee.view', 'employee.edit')
 def get_dependents():
     employee_id = request.args.get('employee_id')
     if not employee_id:
@@ -1950,7 +1950,7 @@ def delete_dependent(id):
 # ==========================================
 @employee_bp.route('/api/employees/assets', methods=['GET'])
 @login_required
-@require_permission('employee.view')
+@require_any_permission('employee.view', 'employee.edit')
 def get_assets():
     employee_id = request.args.get('employee_id')
     if not employee_id:
@@ -2021,7 +2021,7 @@ def employee_profile():
 
 @employee_bp.route('/api/employees/profile')
 @login_required
-@require_permission('employee.view')
+@require_any_permission('employee.view', 'page.employee_profile')
 def api_employee_profile():
     """One comprehensive, reusable employee dossier: master data, salary
     structure, leave balance + full leave history, loans with payment
@@ -2145,7 +2145,7 @@ def api_employee_profile():
 
 @employee_bp.route('/api/employees/profile/attendance')
 @login_required
-@require_permission('employee.view')
+@require_any_permission('employee.view', 'page.employee_profile')
 def api_employee_profile_attendance():
     from utils.payroll_engine import compute_employee_days
     conn = get_db_connection()

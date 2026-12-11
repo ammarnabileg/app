@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, jsonify, flash, redirect, url_for
 from utils.db import get_db_connection
 from utils.auth import login_required
-from utils.rbac import require_permission
+from utils.rbac import require_permission, require_any_permission
 
 shift_bp = Blueprint('shift', __name__)
 
@@ -60,7 +60,7 @@ def _apply_split(conn, shift_id, is_split, periods):
 
 @shift_bp.route('/api/shifts')
 @login_required
-@require_permission('admin.settings')
+@require_any_permission('admin.settings', 'page.shift')
 def get_shifts_api():
     try:
         conn = get_db_connection()

@@ -57,7 +57,10 @@ def login():
                 return redirect(url_for('portal.dashboard'))
                 
             from utils.db import get_setting
-            if get_setting('setup_wizard_completed', '0') != '1':
+            # معالج الإعداد لمن يقدر يفتحه بس؛ غيره يدخل الرئيسية بدل ما يترفض ويرجع للدخول.
+            from utils.rbac import RBACService
+            if get_setting('setup_wizard_completed', '0') != '1' \
+                    and RBACService.has_permission(user['id'], 'admin.settings'):
                 return redirect(url_for('main.setup_wizard'))
 
             return redirect(url_for('main.index'))

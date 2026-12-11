@@ -12,9 +12,11 @@
             <h1 class="h2"><i class="fas fa-exchange-alt me-2"></i>{{ _('x.payroll_tx') }}</h1>
             <div class="report-desc">{{ _('x.rdesc_payroll_tx') }}</div>
         </div>
+        {% if can_open('payroll.add_transaction') %}
         <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addTxModal">
             <i class="fas fa-plus me-2"></i>{{ _('x.add_transaction') }}
         </button>
+        {% endif %}
     </div>
 
     <form method="GET" class="row g-2 align-items-end mb-3">
@@ -89,7 +91,7 @@
                             {% endif %}
                         </td>
                         <td class="text-end">
-                            {% if r.status == 'active' %}
+                            {% if r.status == 'active' and can_open('payroll.cancel_transaction') %}
                             <form method="POST" action="{{ url_for('payroll.cancel_transaction', id=r.id) }}" class="d-inline"
                                 onsubmit="return confirm('{{ _('x.confirm_cancel_tx') }}');">
                                 <button class="btn btn-sm btn-outline-danger" title="{{ _('x.p_cancel') }}">
@@ -108,6 +110,7 @@
     </div>
 </div>
 
+{% if can_open('payroll.add_transaction') %}
 <div class="modal fade" id="addTxModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -156,6 +159,7 @@
         </div>
     </div>
 </div>
+{% endif %}
 {{ employee_picker_assets() }}
 {{ table_filter_assets() }}
 {% endblock %}

@@ -6,7 +6,7 @@ from datetime import datetime
 from utils.db import get_db_connection
 from utils.db import get_db_connection
 from utils.auth import login_required, get_allowed_department_name
-from utils.rbac import require_permission
+from utils.rbac import require_permission, require_any_permission
 from utils.leave_utils import (
     calculate_leave_balance, 
     save_leave_balance, 
@@ -410,7 +410,7 @@ def delete_official_holiday(id):
 
 @leave_bp.route('/api/leave_balance')
 @login_required
-@require_permission('leave.view')
+@require_any_permission('leave.view', 'page.leaves')
 def api_leave_balance():
     """API لجلب رصيد الإجازات للموظف"""
     try:
@@ -444,7 +444,7 @@ def api_leave_balance():
 
 @leave_bp.route('/api/leave_balance_alerts')
 @login_required
-@require_permission('leave.view')
+@require_any_permission('leave.view', 'page.leaves')
 def api_leave_balance_alerts():
     """API لجلب تنبيهات الرصيد السالب"""
     try:
@@ -630,7 +630,7 @@ def api_leave_balance_adjust():
 
 @leave_bp.route('/api/leaves/balance/adjustments')
 @login_required
-@require_permission('leave.view')
+@require_any_permission('leave.view', 'page.leave_balance')
 def api_leave_balance_adjustments():
     conn = get_db_connection()
     emp_id = request.args.get('employee_id', type=int)

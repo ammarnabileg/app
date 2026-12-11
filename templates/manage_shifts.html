@@ -5,9 +5,11 @@
 {% block content %}
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
     <h1 class="h2">{{ _('x.manage_shift_types') }}</h1>
+    {% if can_open('shift.add_shift_api') %}
     <button class="btn btn-primary" onclick="openAddModal()">
         <i class="fas fa-plus me-1"></i> {{ _('x.add_new_shift') }}
     </button>
+    {% endif %}
 </div>
 
 <div class="card">
@@ -177,12 +179,16 @@
                                 <td>${flexText}</td>
                                 <td>${presenceText}</td>
                                 <td>
+                                    {% if can_open('shift.update_shift_api') %}
                                     <button class="btn btn-sm btn-outline-primary" onclick='editShift(${JSON.stringify(shift)})'>
                                         <i class="fas fa-edit"></i>
                                     </button>
+                                    {% endif %}
+                                    {% if can_open('shift.delete_shift_api') %}
                                     <button class="btn btn-sm btn-outline-danger" onclick="deleteShift(${shift.id})">
                                         <i class="fas fa-trash"></i>
                                     </button>
+                                    {% endif %}
                                 </td>
                             </tr>
                         `;

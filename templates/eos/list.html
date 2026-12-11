@@ -43,9 +43,9 @@
                             <td class="text-success fw-bold">{{ "%.3f"|format(record.reward_amount) }}</td>
                             <td>{{ record.created_at[:10] }}</td>
                             <td class="fw-bold">{{ "%.3f"|format(record.net_payout or 0) }}</td>
-                            <td><a class="btn btn-sm btn-outline-secondary" target="_blank"
+                            <td>{% if can_open('eos.print_eos') %}<a class="btn btn-sm btn-outline-secondary" target="_blank"
                                    href="{{ url_for('eos.print_eos', rec_id=record.id) }}">
-                                   <i class="fas fa-print"></i></a></td>
+                                   <i class="fas fa-print"></i></a>{% endif %}</td>
                         </tr>
                         {% else %}
                         <tr>

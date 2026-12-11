@@ -42,6 +42,7 @@
                 </div>
                 {% endfor %}
             </div>
+            {% if can_open('document.documents') %}
             <div class="mt-3">
                 <a href="{{ url_for('document.documents') }}" class="btn btn-warning btn-sm me-2">
                     <i class="fas fa-file-alt me-1"></i>{{ _('btn.view_all_docs') }}
@@ -50,6 +51,7 @@
                     <i class="fas fa-upload me-1"></i>{{ _('btn.upload_new_doc') }}
                 </a>
             </div>
+            {% endif %}
         </div>
         <button type="button" class="btn-close ms-2" data-bs-dismiss="alert"></button>
     </div>
@@ -215,18 +217,26 @@
             </div>
             <div class="card-body">
                 <div class="d-grid gap-2">
+                    {% if can_open('employee.add_employee') %}
                     <a href="{{ url_for('employee.add_employee') }}" class="btn btn-primary">
                         <i class="fas fa-user-plus me-2"></i>{{ _('btn.add_employee') }}
                     </a>
-                    <a href="{{ url_for('salary.salaries') }}" class="btn btn-outline-primary">
+                    {% endif %}
+                    {% if can_open('payroll.monthly_sheet') %}
+                    <a href="{{ url_for('payroll.monthly_sheet') }}" class="btn btn-outline-primary">
                         <i class="fas fa-calculator me-2"></i>{{ _('btn.manage_salaries') }}
                     </a>
+                    {% endif %}
+                    {% if can_open('leave.leaves') %}
                     <a href="{{ url_for('leave.leaves') }}" class="btn btn-outline-primary">
                         <i class="fas fa-calendar-plus me-2"></i>{{ _('btn.manage_leaves') }}
                     </a>
+                    {% endif %}
+                    {% if can_open('salary.shift_types') %}
                     <a href="{{ url_for('salary.shift_types') }}" class="btn btn-outline-primary">
                         <i class="fas fa-business-time me-2"></i>{{ _('btn.shift_types') }}
                     </a>
+                    {% endif %}
                 </div>
             </div>
         </div>

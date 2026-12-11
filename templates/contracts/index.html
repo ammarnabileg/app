@@ -7,12 +7,16 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>نظام العقود الآلي</h2>
         <div>
+            {% if can_open('contract.upload_excel') %}
             <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#uploadModal">
                 <i class="fas fa-file-excel"></i> رفع ملف Excel
             </button>
+            {% endif %}
+            {% if can_open('contract.save_contract') %}
             <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#contractModal" onclick="openAddModal()">
                 <i class="fas fa-plus"></i> إضافة عقد جديد
             </button>
+            {% endif %}
         </div>
     </div>
 
@@ -52,9 +56,12 @@
                             <td>{{ c.salary }}</td>
                             <td>{{ c.start_date }}</td>
                             <td>
+                                {% if can_open('contract.save_contract') %}
                                 <button class="btn btn-sm btn-info text-white" onclick='openEditModal({{ c.id }}, {{ c|tojson|safe }})' title="تعديل">
                                     <i class="fas fa-edit"></i>
                                 </button>
+                                {% endif %}
+                                {% if can_open('contract.generate_contract') %}
                                 <a href="{{ url_for('contract.generate_contract', id=c.id) }}" class="btn btn-sm btn-secondary" title="تحميل Word">
                                     <i class="fas fa-file-word"></i> 
                                 </a>
@@ -62,9 +69,12 @@
                                 <button class="btn btn-sm btn-danger" onclick="printContract('{{ c.id }}')" title="طباعة / PDF">
                                     <i class="fas fa-print"></i>
                                 </button>
+                                {% endif %}
+                                {% if can_open('contract.delete_contract') %}
                                 <button class="btn btn-sm btn-outline-danger" onclick="deleteContract({{ c.id }})" title="حذف">
                                     <i class="fas fa-trash"></i>
                                 </button>
+                                {% endif %}
                             </td>
                         </tr>
                         {% endfor %}
@@ -76,6 +86,7 @@
 </div>
 
 <!-- Upload Modal -->
+{% if can_open('contract.upload_excel') %}
 <div class="modal fade" id="uploadModal" tabindex="-1">
   <div class="modal-dialog">
     <div class="modal-content">
@@ -96,8 +107,10 @@
     </div>
   </div>
 </div>
+{% endif %}
 
 <!-- Add/Edit Modal -->
+{% if can_open('contract.save_contract') %}
 <div class="modal fade" id="contractModal" tabindex="-1">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
@@ -155,6 +168,7 @@
     </div>
   </div>
 </div>
+{% endif %}
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {

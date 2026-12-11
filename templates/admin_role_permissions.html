@@ -1,78 +1,196 @@
 {% extends "base.html" %}
 
-{% block title %}{{ _('page.title.role_permissions', role=role.name) }}{% endblock %}
+{% block title %}{{ _('page.title.role_permissions', role=role_label) }}{% endblock %}
 
 {% block content %}
+<style>
+    .perm-sec .card-header { cursor: pointer; }
+    .perm-sec .sec-count { font-size: .8rem; background: rgba(255, 255, 255, .22); color: inherit; }
+    .perm-table { margin: 0; }
+    .perm-table th { white-space: nowrap; font-size: .85rem; background: var(--bs-tertiary-bg, #f8f9fa); }
+    .perm-table td { vertical-align: top; font-size: .85rem; }
+    .perm-table td.page-name { white-space: nowrap; font-weight: 600; }
+    .perm-chip { display: inline-flex; align-items: center; gap: .3rem; margin: 0 0 .25rem .4rem;
+                 padding: .1rem .45rem; border: 1px solid var(--bs-border-color, #dee2e6);
+                 border-radius: 1rem; white-space: nowrap; cursor: pointer; user-select: none; }
+    .perm-chip input { margin: 0; }
+    .perm-chip.on { background: rgba(25, 135, 84, .1); border-color: rgba(25, 135, 84, .5); }
+    .perm-chip.shared::after { content: '\21C4'; font-size: .7rem; opacity: .55; }
+    .perm-empty { color: var(--bs-secondary-color, #adb5bd); }
+    .perm-bar { position: sticky; top: 0; z-index: 5; background: var(--bs-body-bg, #fff); }
+</style>
 <div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0 text-gray-800">{{ _('header.assign_permissions') }}: <span class="text-primary">{{ role.name
-                }}</span></h1>
-    <div class="alert alert-info py-2 small mt-2"><i class="fas fa-sitemap me-1"></i>{{ _('x.perm_nesting_note') }}</div>
-        <a href="{{ url_for('admin.roles_list') }}" class="btn btn-secondary">
-            <i class="fas fa-arrow-right"></i> {{ _('btn.back_to_roles') }}
-        </a>
-    </div>
-
-    <div class="card shadow mb-4">
-        <div class="card-header py-3 d-flex justify-content-between">
-            <h6 class="m-0 font-weight-bold text-primary">{{ _('header.permissions_matrix') }}</h6>
-            <button class="btn btn-success" id="savePermsBtn">
+    <div class="perm-bar d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 mb-2">
+        <h1 class="h3 mb-0">صلاحيات الدور: <span class="text-primary">{{ role_label }}</span></h1>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <input type="search" id="permFilter" class="form-control form-control-sm" style="max-width:220px"
+                   placeholder="دوّر على صفحة أو صلاحية">
+            <span class="badge bg-secondary" id="permTotal"></span>
+            {% if not locked %}
+            <button class="btn btn-success btn-sm" id="savePermsBtn">
                 <i class="fas fa-save"></i> {{ _('btn.save_changes') }}
             </button>
-        </div>
-        <div class="card-body">
-            <form id="permsForm">
-                <div class="row">
-                    {% for group, perms in grouped_perms.items() %}
-                    <div class="col-md-4 mb-4">
-                        <div class="card h-100 border-left-primary">
-                            <div class="card-header bg-light font-weight-bold">
-                                {{ group }}
-                            </div>
-                            <div class="card-body">
-                                {% for p in perms %}
-                                <div class="custom-control custom-checkbox mb-2">
-                                    <input type="checkbox" class="custom-control-input perm-check" id="perm_{{ p.id }}"
-                                        value="{{ p.id }}" {% if p.id in current_ids %}checked{% endif %}>
-                                    <label class="custom-control-label" for="perm_{{ p.id }}">
-                                        <strong>{{ p.name }}</strong><br>
-                                        <small class="text-muted">{{ p.description }}</small>
-                                    </label>
-                                </div>
-                                {% endfor %}
-                            </div>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-            </form>
+            {% endif %}
         </div>
     </div>
+
+    {% if locked %}
+    <div class="alert alert-warning py-2 small">
+        <i class="fas fa-lock me-1"></i>
+        ده دور مدير النظام الأساسي: بياخد كل الصلاحيات دايمًا ومش بيتعدّل. اعمل دور جديد لو محتاج صلاحيات أقل.
+    </div>
+    {% endif %}
+    <div class="alert alert-info py-2 small">
+        <i class="fas fa-circle-info me-1"></i>
+        كل صف صفحة من القايمة. «عرض» بيفتح الصفحة وبياناتها، وباقي الخانات بتشغّل الأزرار جوّاها،
+        وأي زرار ملوش صلاحية مش هيظهر للمستخدم. الخانة اللي عليها <span aria-hidden="true">&#8644;</span>
+        صلاحية مشتركة بين أكتر من صفحة، فلما تعلّمها في مكان بتتعلّم في الباقي.
+    </div>
+
+    <form id="permsForm" onsubmit="return false">
+        {% for sec in sections %}
+        <div class="card shadow-sm mb-3 perm-sec" data-sec="{{ sec.key }}">
+            <div class="card-header py-2 d-flex flex-wrap align-items-center gap-2"
+                 data-bs-toggle="collapse" data-bs-target="#sec_{{ sec.key }}" aria-expanded="true">
+                <i class="fas {{ sec.icon }} text-primary"></i>
+                <strong class="me-1">{{ sec.title }}</strong>
+                <span class="badge rounded-pill sec-count"></span>
+                {% if not locked %}
+                <label class="form-check-label small ms-auto d-flex align-items-center gap-1"
+                       onclick="event.stopPropagation()">
+                    <input type="checkbox" class="form-check-input sec-all m-0"> تحديد القسم كله
+                </label>
+                {% endif %}
+            </div>
+            <div class="collapse show" id="sec_{{ sec.key }}">
+                {% if sec.rows %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered perm-table" data-no-grid>
+                        <thead>
+                            <tr>
+                                <th>الصفحة</th>
+                                {% for key, label in columns %}<th>{{ label }}</th>{% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in sec.rows %}
+                            <tr class="perm-row">
+                                <td class="page-name"><i class="fas {{ row.icon }} text-muted me-1"></i>{{ row.label }}</td>
+                                {% for key, label in columns %}
+                                <td>
+                                    {% for c in row.cols[key] %}
+                                    <label class="perm-chip" title="{{ c.title }}">
+                                        <input type="checkbox" class="form-check-input perm-check" value="{{ c.id }}"
+                                               data-code="{{ c.code }}" {% if locked or c.id in current_ids %}checked{% endif %}
+                                               {% if locked %}disabled{% endif %}>
+                                        <span>{{ c.label }}</span>
+                                    </label>
+                                    {% else %}<span class="perm-empty">—</span>{% endfor %}
+                                </td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+                {% if sec.extra %}
+                <div class="card-body py-2">
+                    {% for c in sec.extra %}
+                    <label class="perm-chip perm-row" title="{{ c.title }}">
+                        <input type="checkbox" class="form-check-input perm-check" value="{{ c.id }}"
+                               data-code="{{ c.code }}" {% if locked or c.id in current_ids %}checked{% endif %}
+                               {% if locked %}disabled{% endif %}>
+                        <span>{{ c.label }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </form>
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        var btn = document.getElementById('savePermsBtn');
-        if (btn) btn.addEventListener('click', function () {
-            var selected = Array.from(document.querySelectorAll('.perm-check:checked')).map(function (c) { return c.value; });
-            fetch({{ url_for('admin.role_permissions', role_id=role.id)|tojson }}, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ permissions: selected })
-            })
-                .then(function (r) { return r.json(); })
-                .then(function (res) {
-                    if (res.success) {
-                        alert({{ _("msg.permissions_saved")|tojson }});
-                        window.location.href = {{ url_for('admin.roles_list')|tojson }};
-                    } else {
-                        alert({{ _("error.generic")|tojson }} + ': ' + res.message);
-                    }
-                })
-                .catch(function (err) { alert({{ _("error.connection")|tojson }} + ': ' + err); });
+document.addEventListener('DOMContentLoaded', function () {
+    var checks = Array.from(document.querySelectorAll('.perm-check'));
+    var byCode = {};
+    checks.forEach(function (c) { (byCode[c.dataset.code] = byCode[c.dataset.code] || []).push(c); });
+    Object.keys(byCode).forEach(function (k) {
+        if (byCode[k].length > 1) byCode[k].forEach(function (c) { c.closest('.perm-chip').classList.add('shared'); });
+    });
+
+    function refresh() {
+        checks.forEach(function (c) { c.closest('.perm-chip').classList.toggle('on', c.checked); });
+        document.querySelectorAll('.perm-sec').forEach(function (sec) {
+            var codes = {}, on = 0, all = 0;
+            sec.querySelectorAll('.perm-check').forEach(function (c) { codes[c.dataset.code] = c.checked; });
+            Object.keys(codes).forEach(function (k) { all++; if (codes[k]) on++; });
+            sec.querySelector('.sec-count').textContent = on + ' من ' + all;
+            var box = sec.querySelector('.sec-all');
+            if (box) { box.checked = all > 0 && on === all; box.indeterminate = on > 0 && on < all; }
+        });
+        var total = 0;
+        Object.keys(byCode).forEach(function (k) { if (byCode[k][0].checked) total++; });
+        document.getElementById('permTotal').textContent = total + ' صلاحية';
+    }
+
+    function setCode(code, val) { (byCode[code] || []).forEach(function (c) { c.checked = val; }); }
+
+    checks.forEach(function (c) {
+        c.addEventListener('change', function () { setCode(c.dataset.code, c.checked); refresh(); });
+    });
+    document.querySelectorAll('.sec-all').forEach(function (box) {
+        box.addEventListener('change', function () {
+            box.closest('.perm-sec').querySelectorAll('.perm-check').forEach(function (c) {
+                setCode(c.dataset.code, box.checked);
+            });
+            refresh();
         });
     });
+
+    var filter = document.getElementById('permFilter');
+    filter.addEventListener('input', function () {
+        var q = filter.value.trim();
+        document.querySelectorAll('.perm-sec').forEach(function (sec) {
+            var shown = 0;
+            sec.querySelectorAll('.perm-row').forEach(function (r) {
+                var hit = !q || r.textContent.indexOf(q) !== -1 ||
+                    Array.from(r.querySelectorAll('.perm-check')).some(function (c) { return c.dataset.code.indexOf(q) !== -1; });
+                r.style.display = hit ? '' : 'none';
+                if (hit) shown++;
+            });
+            sec.style.display = shown ? '' : 'none';
+        });
+    });
+
+    var btn = document.getElementById('savePermsBtn');
+    if (btn) btn.addEventListener('click', function () {
+        var ids = {};
+        checks.forEach(function (c) { if (c.checked) ids[c.value] = 1; });
+        btn.disabled = true;
+        fetch({{ url_for('admin.role_permissions', role_id=role.id)|tojson }}, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ permissions: Object.keys(ids) })
+        })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+                btn.disabled = false;
+                if (res.success) {
+                    alert({{ _("msg.permissions_saved")|tojson }});
+                    window.location.href = {{ url_for('admin.roles_list')|tojson }};
+                } else {
+                    alert(res.message || {{ _("error.generic")|tojson }});
+                }
+            })
+            .catch(function (err) { btn.disabled = false; alert({{ _("error.connection")|tojson }} + ': ' + err); });
+    });
+
+    refresh();
+});
 </script>
 {% endblock %}

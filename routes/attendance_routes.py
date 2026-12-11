@@ -6,7 +6,7 @@ import json
 from utils.db import get_db_connection
 from utils.db import get_db_connection
 from utils.auth import login_required
-from utils.rbac import require_permission
+from utils.rbac import require_permission, require_any_permission
 from utils.fingerprint_utils import test_fingerprint_device, test_duplicate_prevention, get_sync_logs, upload_user_to_device, clear_fingerprint_device_users, get_device_user_count, reboot_fingerprint_device, factory_reset_fingerprint_device
 from fingerprint_sync import sync_all_fingerprint_devices, sync_users_to_employees
 from utils.license import get_effective_max_devices
@@ -1647,7 +1647,7 @@ def clear_device_users_api(device_id):
     })
 @attendance_bp.route('/fingerprint/api/devices/user_count/<int:device_id>', methods=['GET'])
 @login_required
-@require_permission('attendance.view')
+@require_any_permission('attendance.view', 'attendance.devices')
 def get_device_user_count_api(device_id):
     """API endpoint to get the number of users on a device"""
     success, result = get_device_user_count(device_id)

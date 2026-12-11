@@ -14,9 +14,11 @@
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="mb-0"><i class="fas fa-building me-2"></i>{{ _('header.departments') }}</h5>
                 <div>
+                    {% if can_open('employee.add_department_api') %}
                     <button class="btn btn-sm btn-success" onclick="addDepartment()">
                         <i class="fas fa-plus me-1"></i>{{ _('btn.add_department') }}
                     </button>
+                    {% endif %}
                 </div>
             </div>
             <div class="card-body">
@@ -33,9 +35,11 @@
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="mb-0"><i class="fas fa-briefcase me-2"></i>{{ _('header.positions') }}</h5>
                 <div>
+                    {% if can_open('employee.add_position_api') %}
                     <button class="btn btn-sm btn-success" onclick="addPosition()">
                         <i class="fas fa-plus me-1"></i>{{ _('btn.add_position') }}
                     </button>
+                    {% endif %}
                 </div>
             </div>
             <div class="card-body">
@@ -59,9 +63,13 @@
         const action = urlParams.get('action');
 
         if (action === 'add_dept') {
+            {% if can_open('employee.add_department_api') %}
             setTimeout(addDepartment, 500); // Small delay to ensure page is ready
+            {% endif %}
         } else if (action === 'add_pos') {
+            {% if can_open('employee.add_position_api') %}
             setTimeout(addPosition, 500);
+            {% endif %}
         }
     });
 
@@ -91,14 +99,18 @@
                                 : `<span class="badge bg-light text-muted border ms-2">${esc(ST.unused)}</span>`}
                         </span>
                         <span class="btn-group btn-group-sm">
+                            {% if can_open('employee.rename_structure_item') %}
                             <button class="btn btn-outline-primary"
                                     onclick="renameStructure('${kind}', ${it.id}, ${JSON.stringify(it.name).replace(/"/g, '&quot;')})">
                                 <i class="fas fa-edit"></i>
                             </button>
+                            {% endif %}
+                            {% if can_open('employee.delete_structure_item') %}
                             <button class="btn btn-outline-danger"
                                     onclick="deleteStructure('${kind}', ${it.id}, ${JSON.stringify(it.name).replace(/"/g, '&quot;')}, ${it.employees_count})">
                                 <i class="fas fa-trash"></i>
                             </button>
+                            {% endif %}
                         </span>
                     </div>`).join('');
             })

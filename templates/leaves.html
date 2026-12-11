@@ -113,6 +113,7 @@
                         <td>
                             {% if leave.status == 'pending' %}
                             <div class="btn-group" role="group">
+                                {% if can_open('leave.update_leave_status') %}
                                 <button type="button" class="btn btn-sm btn-outline-success"
                                     onclick="updateLeaveStatus({{ leave.id }}, 'approved')"
                                     title="{{ _('btn.approve') }}">
@@ -123,6 +124,8 @@
                                     title="{{ _('btn.reject') }}">
                                     <i class="fas fa-times"></i>
                                 </button>
+                                {% endif %}
+                                {% if can_open('leave.edit_leave') %}
                                 <button type="button" class="btn btn-sm btn-outline-primary"
                                     data-id="{{ leave.id }}" data-type="{{ leave.leave_type_id }}"
                                     data-start="{{ leave.start_date }}" data-end="{{ leave.end_date }}"
@@ -130,15 +133,19 @@
                                     onclick="openEditLeave(this)" title="{{ _('x.edit_leave') }}">
                                     <i class="fas fa-edit"></i>
                                 </button>
+                                {% endif %}
                             </div>
                             {% elif leave.status == 'approved' %}
                             <div class="btn-group" role="group">
+                                {% if can_open('leave.cancel_leave') %}
                                 <form method="POST" action="{{ url_for('leave.cancel_leave', id=leave.id) }}" class="d-inline"
                                     onsubmit="return confirm('{{ _('x.confirm_cancel_leave') }}');">
                                     <button type="submit" class="btn btn-sm btn-outline-warning" title="{{ _('btn.cancel_leave_early') }}">
                                         <i class="fas fa-cut"></i>
                                     </button>
                                 </form>
+                                {% endif %}
+                                {% if can_open('leave.edit_leave') %}
                                 <button type="button" class="btn btn-sm btn-outline-primary"
                                     data-id="{{ leave.id }}" data-type="{{ leave.leave_type_id }}"
                                     data-start="{{ leave.start_date }}" data-end="{{ leave.end_date }}"
@@ -146,6 +153,7 @@
                                     onclick="openEditLeave(this)" title="{{ _('x.edit_leave') }}">
                                     <i class="fas fa-edit"></i>
                                 </button>
+                                {% endif %}
                                 <button type="button" class="btn btn-sm btn-outline-info"
                                     onclick="viewLeaveDetails({{ leave.id }})" title="{{ _('btn.view_details') }}">
                                     <i class="fas fa-eye"></i>
@@ -161,10 +169,12 @@
                         <td colspan="9" class="text-center text-muted py-4">
                             <i class="fas fa-calendar-alt fa-3x mb-3" style="opacity: 0.3;"></i>
                             <p>{{ _('msg.no_leave_requests') }}</p>
+                            {% if can_open('leave.add_leave_request') %}
                             <button type="button" class="btn btn-primary" data-bs-toggle="modal"
                                 data-bs-target="#addLeaveModal">
                                 <i class="fas fa-plus me-2"></i>{{ _('btn.add_first_leave') }}
                             </button>
+                            {% endif %}
                         </td>
                     </tr>
                     {% endfor %}

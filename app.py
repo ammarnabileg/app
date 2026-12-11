@@ -459,11 +459,26 @@ def inject_settings():
             field_on = False
         return _menu.for_request(has_permission, field_on)
 
+    def can_open(endpoint):
+        """هل يفتح المستخدم هذا المسار؟ — بصلاحية المسار نفسه (utils/menu.allowed).
+
+        للأزرار والروابط داخل الصفحات: {% if can_open('payroll.api_run_lock') %}
+        فلا يظهر زرٌّ يرفضه مساره.
+        """
+        if not session.get('user_id'):
+            return False
+        from utils import menu as _menu
+        try:
+            return _menu.allowed(endpoint, has_permission)
+        except Exception:
+            return False
+
     return dict(
         settings=settings,
         format_currency=lambda amount: format_currency(amount, settings),
         has_permission=has_permission,
         side_menu=side_menu,
+        can_open=can_open,
     )
 
 @app.template_filter('format_currency')

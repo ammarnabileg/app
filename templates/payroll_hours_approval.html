@@ -37,15 +37,21 @@
                     <option value="{{ d }}">{{ d }}</option>
                     {% endfor %}
                 </select>
+                {% if can_open('payroll.hours_approval_print') %}
                 <a class="btn btn-outline-secondary" id="haPrintBtn" target="_blank" href="#">
                     <i class="fas fa-print me-2"></i>{{ _('x.pr_print_all') }}
                 </a>
+                {% endif %}
+                {% if can_open('payroll.hours_approval_export') %}
                 <a class="btn btn-outline-success" id="haExportBtn" href="#">
                     <i class="fas fa-file-excel me-2"></i>{{ _('x.hx_export') }}
                 </a>
+                {% endif %}
+                {% if can_open('payroll.api_hours_approve') %}
                 <button class="btn btn-success" id="haApproveBtn" onclick="haApproveSelected()">
                     <i class="fas fa-signature me-2"></i>{{ _('x.ha_attest_selected') }}
                 </button>
+                {% endif %}
             </div>
         </div>
 
@@ -111,6 +117,8 @@
     const ACT_LEAVE = {{ url_for('payroll.day_action_leave')|tojson }};
     const ACT_HOURLY = {{ url_for('payroll.day_action_hourly_perm')|tojson }};
     const HA_AR = {{ (L == 'ar')|tojson }};
+    const CAN = {{ {'unapprove': can_open('payroll.api_hours_unapprove'), 'excuse': can_open('payroll.day_action_excuse'),
+                    'leave': can_open('payroll.day_action_leave'), 'hourly': can_open('payroll.day_action_hourly_perm')}|tojson }};
     const HT = {
         approved: {{ _('x.ha_status_approved')|tojson }},
         stale: {{ _('x.ha_status_stale')|tojson }},
@@ -208,8 +216,8 @@
             return `<span class="badge bg-success mb-1 d-inline-block">
                         <i class="fas fa-check me-1"></i>${esc(HT.approved)}</span>
                     <div class="small text-muted">${esc(a.approved_by_name || '')} ${esc((a.approved_at || '').slice(0, 16))}</div>
-                    <button class="btn btn-sm btn-outline-danger mt-1" onclick="haUnapprove(${r.employee_id})">
-                        ${esc(HT.unapprove)}</button>`;
+                    ${CAN.unapprove ? `<button class="btn btn-sm btn-outline-danger mt-1" onclick="haUnapprove(${r.employee_id})">
+                        ${esc(HT.unapprove)}</button>` : ''}`;
         }
         if (r.state === 'stale') {
             return `<span class="badge bg-warning text-dark" title="${esc(HT.staleHint)}">
@@ -310,12 +318,16 @@
         const d = document.getElementById('haDept').value;
         document.getElementById('haBody').innerHTML =
             '<tr><td colspan="23" class="text-center py-5"><div class="spinner-border text-primary"></div></td></tr>';
+        {% if can_open('payroll.hours_approval_print') %}
         document.getElementById('haPrintBtn').href =
             {{ url_for('payroll.hours_approval_print')|tojson }} +
             `?month=${m}&year=${y}&dept=${encodeURIComponent(d)}`;
+        {% endif %}
+        {% if can_open('payroll.hours_approval_export') %}
         document.getElementById('haExportBtn').href =
             {{ url_for('payroll.hours_approval_export')|tojson }} +
             `?month=${m}&year=${y}&dept=${encodeURIComponent(d)}`;
+        {% endif %}
         fetch(`${HA_API}?month=${m}&year=${y}&dept=${encodeURIComponent(d)}`,
               { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
             .then(r => r.json())
@@ -354,14 +366,14 @@
         const items = [];
         if (d.status === 'absent') {
             // No punches: whole-day instruments only
-            items.push(`<button class="dropdown-item" onclick="actExcuse(${empId},'${d.date}',null)">${esc(HT.actExcuse)}</button>`);
-            items.push(`<button class="dropdown-item" onclick="actLeave(${empId},'${d.date}','sick')">${esc(HT.actSick)}</button>`);
-            items.push(`<button class="dropdown-item" onclick="actLeave(${empId},'${d.date}','unpaid')">${esc(HT.actUnpaid)}</button>`);
+            if (CAN.excuse) items.push(`<button class="dropdown-item" onclick="actExcuse(${empId},'${d.date}',null)">${esc(HT.actExcuse)}</button>`);
+            if (CAN.leave) items.push(`<button class="dropdown-item" onclick="actLeave(${empId},'${d.date}','sick')">${esc(HT.actSick)}</button>`);
+            if (CAN.leave) items.push(`<button class="dropdown-item" onclick="actLeave(${empId},'${d.date}','unpaid')">${esc(HT.actUnpaid)}</button>`);
         }
-        if ((d.status === 'partial' || d.status === 'present') && !d.hourly_perm) {
+        if ((d.status === 'partial' || d.status === 'present') && !d.hourly_perm && CAN.hourly) {
             items.push(`<button class="dropdown-item" onclick="actHourly(${empId},'${d.date}')">${esc(HT.actHourly)}</button>`);
         }
-        if ((d.status === 'partial' || d.status === 'present') && !d.excuse) {
+        if ((d.status === 'partial' || d.status === 'present') && !d.excuse && CAN.excuse) {
             // Punched day: the excuse targets a punch side; default = the missing side
             const def = (d.check_in !== '--' && d.check_out === '--') ? 'out'
                       : (d.check_in === '--' ? 'in' : 'out');

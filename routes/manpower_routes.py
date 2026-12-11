@@ -15,7 +15,7 @@ from flask_babel import gettext
 
 from utils.db import get_db_connection
 from utils.auth import login_required
-from utils.rbac import require_permission
+from utils.rbac import require_permission, require_any_permission
 from utils.manpower_report import build_report, list_contracts, get_contract
 
 manpower_bp = Blueprint('manpower', __name__)
@@ -37,7 +37,7 @@ def index():
 
 @manpower_bp.route('/api/manpower/report')
 @login_required
-@require_permission('report.manpower')
+@require_any_permission('report.manpower', 'page.manpower')
 def report_api():
     try:
         cid = int(request.args.get('contract_id', 0))
@@ -202,7 +202,7 @@ def export_excel():
 
 @manpower_bp.route('/api/manpower/contracts', methods=['GET'])
 @login_required
-@require_permission('report.manpower')
+@require_any_permission('report.manpower', 'page.manpower')
 def contracts_api():
     return jsonify({'success': True,
                     'contracts': list_contracts(get_db_connection(), active_only=False)})

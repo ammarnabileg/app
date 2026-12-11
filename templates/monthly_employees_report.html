@@ -195,8 +195,8 @@
                         + `<div class="small text-success">${fmtHM(h.ot_hours)}</div>`;
                     cellClass = val === 'W+' ? 'bg-secondary bg-opacity-10 text-muted fw-bold' : 'bg-warning bg-opacity-25 text-warning fw-bold';
                 }
-                else if (val === 'A') { cellContent = {{ _("symbol.absent") | tojson }}; cellClass = 'bg-danger bg-opacity-25 text-danger fw-bold'; clickAction = `onclick="openActionModal('${r.id}', '${r.name}', '${dateStr}', 'absent')"`; cellStyle = 'cursor:pointer;'; }
-                else if (val === 'I') { cellContent = {{ _("symbol.invalid") | tojson }}; cellClass = 'bg-danger text-white fw-bold'; tooltip += ' ({{ _("tooltip.missing_punch") }})'; clickAction = `onclick="openActionModal('${r.id}', '${r.name}', '${dateStr}', 'invalid')"`; cellStyle = 'cursor:pointer;'; }
+                else if (val === 'A') { cellContent = {{ _("symbol.absent") | tojson }}; cellClass = 'bg-danger bg-opacity-25 text-danger fw-bold';{% if can_open('leave.add_leave_request') %} clickAction = `onclick="openActionModal('${r.id}', '${r.name}', '${dateStr}', 'absent')"`; cellStyle = 'cursor:pointer;';{% endif %} }
+                else if (val === 'I') { cellContent = {{ _("symbol.invalid") | tojson }}; cellClass = 'bg-danger text-white fw-bold'; tooltip += ' ({{ _("tooltip.missing_punch") }})';{% if can_open('attendance_excuses.add_excuse') %} clickAction = `onclick="openActionModal('${r.id}', '${r.name}', '${dateStr}', 'invalid')"`; cellStyle = 'cursor:pointer;';{% endif %} }
                 else if (val > 0) { cellContent = fmtHM(val); }
                 else if (typeof val === 'number') { cellContent = val > 0 ? fmtHM(val) : '<span class="text-muted opacity-25">-</span>'; }
                 else { cellContent = '<span class="text-muted opacity-25">-</span>'; }
@@ -273,6 +273,7 @@
 <!-- ØªÙØ§Ø¹Ù„ÙŠØ© Ø§Ù„ØªÙ‚Ø±ÙŠØ±: Ù†ÙˆØ§ÙØ° Ø¥Ø¶Ø§ÙØ© Ø¥Ø¬Ø§Ø²Ø©/Ø¹Ø°Ø± -->
 
 <!-- Add Leave Modal -->
+{% if can_open('leave.add_leave_request') %}
 <div class="modal fade" id="addLeaveModal" tabindex="-1">
     <div class="modal-dialog">
         <form action="{{ url_for('leave.add_leave_request') }}" method="POST">
@@ -321,8 +322,10 @@
         </form>
     </div>
 </div>
+{% endif %}
 
 <!-- Add Excuse Modal -->
+{% if can_open('attendance_excuses.add_excuse') %}
 <div class="modal fade" id="addExcuseModal" tabindex="-1">
     <div class="modal-dialog">
         <form action="{{ url_for('attendance_excuses.add_excuse') }}" method="POST">
@@ -367,6 +370,7 @@
         </form>
     </div>
 </div>
+{% endif %}
 
 <script>
     // Handle opening modals from cells

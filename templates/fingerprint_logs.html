@@ -6,11 +6,13 @@
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
     <div><h1 class="h2"><i class="fas fa-list-alt me-2"></i>{{ _('x.sync_logs') }}</h1><div class="report-desc">{{ _('x.rdesc_fp_log') }}</div></div>
     <div class="btn-toolbar mb-2 mb-md-0">
+        {% if can_open('attendance.fingerprint') %}
         <div class="btn-group me-2">
             <a href="{{ url_for('attendance.fingerprint') }}" class="btn btn-outline-secondary">
                 <i class="fas fa-arrow-left me-2"></i>{{ _('x.back_to_dashboard') }}
             </a>
         </div>
+        {% endif %}
         <div class="btn-group">
             <button class="btn btn-primary" onclick="refreshLogs()">
                 <i class="fas fa-sync-alt me-2"></i>{{ _('x.refresh') }}
@@ -257,9 +259,11 @@
                 {{ _('x.no_sync_operations_yet') }}
                 {% endif %}
             </p>
+            {% if can_open('attendance.fingerprint') %}
             <a href="{{ url_for('attendance.fingerprint') }}" class="btn btn-primary">
                 <i class="fas fa-sync-alt me-2"></i>{{ _('x.start_sync') }}
             </a>
+            {% endif %}
         </div>
         {% endif %}
     </div>

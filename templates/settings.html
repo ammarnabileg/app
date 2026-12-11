@@ -35,9 +35,15 @@
         <a href="#payroll" data-go="payroll"><i class="fas fa-coins"></i><span>الرواتب والجزاءات</span><small>اتنقلت لسياسات الحضور والرواتب</small></a>
         <a href="#services" data-go="services"><i class="fas fa-plug"></i><span>الخدمات والربط</span><small>السحابة، واتساب، المناديب، التحديثات</small></a>
         <div class="stg-links">
+            {% if can_open('payroll.policies_page') %}
             <a href="{{ url_for('payroll.policies_page') }}"><i class="fas fa-sliders-h"></i> سياسات الحضور والرواتب</a>
+            {% endif %}
+            {% if can_open('branch.branches_list') %}
             <a href="{{ url_for('branch.branches_list') }}"><i class="fas fa-code-branch"></i> الفروع والـ GPS</a>
+            {% endif %}
+            {% if can_open('main.setup_wizard') %}
             <a href="{{ url_for('main.setup_wizard') }}"><i class="fas fa-wand-magic-sparkles"></i> معالج التهيئة</a>
+            {% endif %}
         </div>
     </nav>
     <div class="stg-main">
@@ -47,7 +53,9 @@
             <h2 class="h5"><i class="fas fa-sliders-h me-2"></i>نُقلت إعدادات الرواتب والجزاءات إلى صفحة واحدة</h2>
             <p class="mb-2">الأجر اليومي، والإضافي، والتأخير والانصراف، والبصمة الناقصة والتواجد، والسلف، والتأمينات، والربط المحاسبي —
                 أصبحت كلها الآن في <b>سياسات الحضور والرواتب</b>، ولكل تغيير تاريخ سريان، ويمكن أن يكون للشركة كلها أو لفرع أو موظف أو نوع إجازة.</p>
+            {% if can_open('payroll.policies_page') %}
             <a class="btn btn-success" href="{{ url_for('payroll.policies_page') }}"><i class="fas fa-arrow-left me-1"></i> افتح سياسات الحضور والرواتب</a>
+            {% endif %}
         </div>
     </div>
     <div data-sec="attendance" class="card stg-moved">
@@ -55,7 +63,9 @@
             <h2 class="h5"><i class="fas fa-user-clock me-2"></i>السماح والإجازات والاستئذان</h2>
             <p class="mb-2">سماح التأخير والانصراف، وسياستهم، وأيام الإجازة المكتسبة، وحدود الاستئذان نُقلت إلى <b>سياسات الحضور والرواتب</b>
                 (أقسام «الشفتات والحضور» و«التأخير» و«الإجازات»). بقي هنا بصمة البوابة وساعة أجهزة البصمة.</p>
+            {% if can_open('payroll.policies_page') %}
             <a class="btn btn-outline-success" href="{{ url_for('payroll.policies_page') }}#sec-late"><i class="fas fa-arrow-left me-1"></i> افتح السماح والتأخير</a>
+            {% endif %}
         </div>
     </div>
     <form method="POST" action="{{ url_for('main.update_settings') }}" id="stgForm">
@@ -236,6 +246,7 @@
                         {# زرّ التجربة. وخارج نموذج الإعدادات عمدًا: نموذجٌ
                            بزرّين يجعل «احفظ» و«ارفع» يتنازعان، فيُرسل
                            أحدُهما الآخر. #}
+                        {% if can_open('main.run_cloud_sync_now') %}
                         <div class="mt-3">
                             <button type="submit" form="cloudSyncRunForm"
                                     class="btn btn-sm btn-outline-primary fw-bold">
@@ -246,6 +257,7 @@
                                 فالترتيب الطبيعيّ أن تجرّب قبل أن تُفعّل.
                             </span>
                         </div>
+                        {% endif %}
 
                         <div class="form-text mt-2" style="font-size:.78rem">
                             يُرفع: الموظفون والحضور والأجهزة والفروع والورديّات
@@ -333,6 +345,7 @@
                             {% endif %}
                         </div>
 
+                        {% if can_open('main.run_message_gateway_now') %}
                         <div class="mt-3">
                             <button type="submit" form="msgGwRunForm"
                                     class="btn btn-sm btn-outline-primary fw-bold">
@@ -342,6 +355,7 @@
                                 يصرّف ما في الصندوق ويقول ماذا جرى.
                             </span>
                         </div>
+                        {% endif %}
                     </div>
                 </div>
 
@@ -510,10 +524,12 @@
             </div>
         </div>
 
+        {% if can_open('main.update_settings') %}
         <div class="stg-actions">
             <span class="stg-dirty" id="stgDirty">كل التغييرات محفوظة</span>
             <button type="submit" class="btn btn-success"><i class="fas fa-save me-2"></i>{{ _('btn.save_settings') }}</button>
         </div>
+        {% endif %}
     </form>
 
     {# ## لماذا هنا لا داخل البطاقة
@@ -522,8 +538,10 @@
        # المتصفّحُ صامتًا — فيصير الزرُّ يحفظ الإعدادات بدل أن يرفع.
        # وخاصيّةُ `form=` في الزرّ تربطه بنموذجٍ خارجه، وهي HTML
        # قياسيّة بلا جافاسكربت. #}
+    {% if can_open('main.run_cloud_sync_now') %}
     <form id="cloudSyncRunForm" method="POST"
           action="{{ url_for('main.run_cloud_sync_now') }}" class="d-none"></form>
+    {% endif %}
     {# «ارفع الآن» كان يرفع بالمحفوظ وحده: من كتب الوجهةَ والمفتاح وضغطه
        قبل «حفظ» رأى «أكمل وجهة الرفع…» وهي أمامه مكتوبة. فيحمل النموذجُ
        قيمَ البطاقة كما هي في الشاشة، ويحفظها المسارُ قبل الرفع. #}
@@ -544,8 +562,10 @@
         });
     })();
     </script>
+    {% if can_open('main.run_message_gateway_now') %}
     <form id="msgGwRunForm" method="POST"
           action="{{ url_for('main.run_message_gateway_now') }}" class="d-none"></form>
+    {% endif %}
 
     {# ساعة أجهزة ADMS (utils/device_clock) — نموذجٌ مستقلّ خارج نموذج الإعدادات الكبير. #}
     <form method="POST" action="{{ url_for('main.save_device_clock') }}" data-sec="attendance" class="card mt-3" id="device-clock">
@@ -596,8 +616,10 @@
             <div class="small text-muted mt-1">يُقاس من أول بصمة أو عملية لحظية بعد الضبط: حدث بوقت «في المستقبل» = ساعة الجهاز متقدّمة،
                 فيسجّل البرنامج التعويض ويرسل ضبطًا جديدًا، وبعدها يجب أن يظهر «مضبوط».</div>
             {% endif %}
+            {% if can_open('attendance.punch_shift_page') %}
             <a href="{{ url_for('attendance.punch_shift_page') }}" class="btn btn-sm btn-outline-secondary mt-2">
                 <i class="fas fa-history me-1"></i>تصحيح وقت بصمات سُجّلت بساعة خاطئة</a>
+            {% endif %}
         </div>
     </form>
 </div>
@@ -731,10 +753,12 @@ function captureCurrentLocation() {
   const form = document.getElementById('stgForm');
   const dirtyEl = document.getElementById('stgDirty');
   let dirty = false;
+  if (dirtyEl) {  // شريط الحفظ يظهر فقط لمن يملك الحفظ
   form.addEventListener('input', () => { dirty = true; dirtyEl.textContent = 'توجد تغييرات لم تُحفظ بعد'; dirtyEl.classList.add('on'); });
   form.addEventListener('change', () => { dirty = true; dirtyEl.textContent = 'توجد تغييرات لم تُحفظ بعد'; dirtyEl.classList.add('on'); });
   form.addEventListener('submit', () => { dirty = false; });
   window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+  }
   show(current);
   if (target && target.scrollIntoView) setTimeout(() => target.scrollIntoView({ block: 'start' }), 50);
 })();

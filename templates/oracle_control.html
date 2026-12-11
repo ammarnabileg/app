@@ -50,22 +50,28 @@
 
                     <div class="d-flex gap-2 flex-wrap">
                         {% if enabled %}
+                        {% if can_open('attendance.oracle_toggle') %}
                         <form method="POST" action="{{ url_for('attendance.oracle_toggle') }}">
                             <input type="hidden" name="enable" value="0">
                             <button type="submit" class="btn btn-danger">
                                 <i class="fas fa-power-off me-2"></i>{{ _('x.btn_disable_oracle') }}
                             </button>
                         </form>
+                        {% endif %}
+                        {% if can_open('attendance.oracle_test') %}
                         <button type="button" class="btn btn-outline-primary" onclick="testOracle()">
                             <i class="fas fa-plug me-2"></i>{{ _('x.test_connection') }}
                         </button>
+                        {% endif %}
+                        {% if can_open('attendance.sync_missing_to_oracle') %}
                         <button type="button" class="btn btn-outline-success" onclick="syncMissing()">
                             <i class="fas fa-sync me-2"></i>{{ _('x.check_sync_missing') }}
                         </button>
                         {% endif %}
+                        {% endif %}
                     </div>
 
-                    {% if enabled %}
+                    {% if enabled and can_open('attendance.sync_missing_to_oracle') %}
                     {# مزامنة من تاريخ: الناقص بس، أو «ابعت تاني» حتى المتبعت (جدول جديد) — ومفيش تكرار في أوراكل #}
                     <div class="border rounded p-3 mt-3" id="oracle-sync-range">
                         <h6 class="mb-2"><i class="fas fa-calendar-alt me-1"></i>مزامنة من تاريخ</h6>
@@ -98,7 +104,7 @@
                     {% endif %}
 
                     <div class="d-flex gap-2 flex-wrap">
-                        {% if not enabled %}
+                        {% if not enabled and can_open('attendance.oracle_toggle') %}
                         <form method="POST" action="{{ url_for('attendance.oracle_toggle') }}">
                             <input type="hidden" name="enable" value="1">
                             <button type="submit" class="btn btn-success">
@@ -111,6 +117,7 @@
             </div>
         </div>
 
+        {% if can_open('attendance.oracle_save_settings') %}
         <div class="col-lg-5">
             <div class="card h-100">
                 <div class="card-header bg-light">
@@ -161,6 +168,7 @@
                 </div>
             </div>
         </div>
+        {% endif %}
     </div>
 
     <div class="alert {{ 'alert-danger' if stats.last_error else ('alert-success' if stats.last_ok_at else 'alert-secondary') }} small">

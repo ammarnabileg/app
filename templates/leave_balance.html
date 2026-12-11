@@ -43,9 +43,11 @@
                         <td class="fw-bold {% if r.b.balance < 0 %}text-danger{% else %}text-success{% endif %}"
                             id="bal-{{ r.emp.id }}">{{ '%.2f'|format(r.b.balance) }}</td>
                         <td class="text-nowrap">
+                            {% if can_open('leave.api_leave_balance_adjust') %}
                             <button class="btn btn-sm btn-outline-primary"
                                     onclick="lbAdjust({{ r.emp.id }}, this)">
                                 <i class="fas fa-plus-minus"></i> {{ _('x.lb_adjust') }}</button>
+                            {% endif %}
                             <button class="btn btn-sm btn-outline-secondary"
                                     onclick="lbLog({{ r.emp.id }})">
                                 <i class="fas fa-list"></i></button>

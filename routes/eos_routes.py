@@ -4,7 +4,7 @@ from flask_babel import gettext
 from datetime import datetime
 from utils.db import get_db_connection
 from utils.auth import login_required
-from utils.rbac import require_permission
+from utils.rbac import require_permission, require_any_permission
 
 eos_bp = Blueprint('eos', __name__)
 
@@ -352,7 +352,7 @@ def terminate_employee():
 
 @eos_bp.route('/api/eos/calculate')
 @login_required
-@require_permission('salary.calculate')
+@require_any_permission('salary.calculate', 'page.eos')
 def api_calculate_eos():
     emp_id = request.args.get('employee_id')
     term_date = request.args.get('termination_date')

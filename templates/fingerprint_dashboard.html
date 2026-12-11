@@ -7,26 +7,38 @@
     <h1 class="h2"><i class="fas fa-fingerprint me-2"></i>{{ _('fingerprint.dashboard_title') }}</h1>
     <div class="btn-toolbar mb-2 mb-md-0">
         <div class="btn-group me-2">
+            {% if can_open('attendance.devices') %}
             <a href="{{ url_for('attendance.devices') }}" class="btn btn-outline-primary">
                 <i class="fas fa-microchip me-2"></i>{{ _('fingerprint.manage_devices') }}
             </a>
+            {% endif %}
+            {% if can_open('attendance.oracle_history') %}
             <a href="{{ url_for('attendance.oracle_history') }}" class="btn btn-outline-secondary">
                 <i class="fas fa-history me-2"></i>{{ _('x.oracle_log') }}
             </a>
+            {% endif %}
+            {% if can_open('attendance.sync_queue') %}
             <a href="{{ url_for('attendance.sync_queue') }}" class="btn btn-outline-warning">
                 <i class="fas fa-list-ol me-2"></i>{{ _('x.emergency_queue') }}
             </a>
+            {% endif %}
         </div>
         {% if fingerprint_available %}
+        {% if can_open('attendance.sync_fingerprint') %}
         <button class="btn btn-success me-2" onclick="syncDevices()">
             <i class="fas fa-sync-alt me-2"></i>{{ _('fingerprint.sync_now') }}
         </button>
+        {% endif %}
+        {% if can_open('attendance.sync_users') %}
         <button class="btn btn-primary" onclick="syncUsers()">
             <i class="fas fa-users me-2"></i>{{ _('fingerprint.sync_users') }}
         </button>
+        {% endif %}
+        {% if can_open('attendance.upload_users_page') %}
         <a href="{{ url_for('attendance.upload_users_page') }}" class="btn btn-info text-white">
             <i class="fas fa-users-cog me-2"></i>{{ _('x.device_users_management') }}
         </a>
+        {% endif %}
         {% endif %}
     </div>
 </div>
@@ -53,11 +65,14 @@
                 {% endif %}
             </div>
         </div>
+        {% if can_open('attendance.run_device_autosync_now') %}
         <form method="POST" action="{{ url_for('attendance.run_device_autosync_now') }}" class="m-0">
             <button type="submit" class="btn btn-sm btn-primary" {{ 'disabled' if autosync.busy }}>
                 <i class="fas fa-rotate me-1"></i> مزامنة الآن
             </button>
         </form>
+        {% endif %}
+        {% if can_open('attendance.toggle_device_autosync_templates') %}
         <form method="POST" action="{{ url_for('attendance.toggle_device_autosync_templates') }}" class="m-0"
               title="بصمات الأصابع والوجه من كل جهاز مرة في اليوم — لكي تتمكن من نقل أي موظف ببصماته إلى أي جهاز">
             <input type="hidden" name="enabled" value="{{ '0' if autosync.templates else '1' }}">
@@ -65,12 +80,15 @@
                 <i class="fas fa-fingerprint me-1"></i> سحب البصمات يوميًا: {{ 'مفعّل' if autosync.templates else 'متوقف' }}
             </button>
         </form>
+        {% endif %}
+        {% if can_open('attendance.toggle_device_autosync') %}
         <form method="POST" action="{{ url_for('attendance.toggle_device_autosync') }}" class="m-0">
             <input type="hidden" name="enabled" value="{{ '0' if autosync.enabled else '1' }}">
             <button type="submit" class="btn btn-sm {{ 'btn-outline-secondary' if autosync.enabled else 'btn-success' }}">
                 {{ 'إيقاف' if autosync.enabled else 'تشغيل' }}
             </button>
         </form>
+        {% endif %}
     </div>
     {% if autosync.history %}
     <details class="border-top" id="deviceSyncHistory">
@@ -238,14 +256,18 @@
                                 </td>
                                 <td>
                                     <div class="btn-group btn-group-sm">
+                                        {% if can_open('attendance.test_device_api') %}
                                         <button class="btn btn-outline-primary" onclick="testDevice({{ device.id }})">
                                             <i class="fas fa-network-wired"></i> {{ _('btn.test') }}
                                         </button>
+                                        {% endif %}
+                                        {% if can_open('attendance.delete_device') %}
                                         <a href="{{ url_for('attendance.delete_device', id=device.id) }}"
                                             class="btn btn-outline-danger"
                                             onclick="return confirm('{{ _('msg.confirm_delete') }}')">
                                             <i class="fas fa-trash"></i>
                                         </a>
+                                        {% endif %}
                                     </div>
                                 </td>
                             </tr>
@@ -258,9 +280,11 @@
                     <i class="fas fa-microchip text-muted" style="font-size: 3rem;"></i>
                     <h4 class="mt-3 text-muted">{{ _('fingerprint.no_devices') }}</h4>
                     <p class="text-muted">{{ _('fingerprint.start_add_device') }}</p>
+                    {% if can_open('attendance.devices') %}
                     <a href="{{ url_for('attendance.devices') }}" class="btn btn-primary">
                         <i class="fas fa-plus me-2"></i>{{ _('fingerprint.add_device') }}
                     </a>
+                    {% endif %}
                 </div>
                 {% endif %}
             </div>
@@ -272,9 +296,11 @@
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="mb-0"><i class="fas fa-list-alt me-2"></i>{{ _('fingerprint.sync_logs') }}</h5>
+                {% if can_open('report.fingerprint_sync_logs') %}
                 <a href="{{ url_for('report.fingerprint_sync_logs') }}" class="btn btn-sm btn-outline-primary">
                     <i class="fas fa-external-link-alt me-1"></i>{{ _('btn.view_more') }}
                 </a>
+                {% endif %}
             </div>
             <div class="card-body" style="max-height: 400px; overflow-y: auto;">
                 <div id="syncLogs">

@@ -91,10 +91,14 @@ def roles_list():
 @require_permission('admin.roles')
 def create_role():
     try:
-        name = request.form['name']
-        description = request.form.get('description', '')
-        
+        name = (request.form.get('name') or '').strip()
+        description = (request.form.get('description') or '').strip()
+        if not name:
+            return jsonify({'success': False, 'message': 'اكتب اسم الدور'}), 400
+
         conn = get_db_connection()
+        if conn.execute('SELECT 1 FROM roles WHERE name = ?', (name,)).fetchone():
+            return jsonify({'success': False, 'message': 'فيه دور بنفس الاسم'}), 400
         conn.execute('INSERT INTO roles (name, description) VALUES (?, ?)', (name, description))
         conn.commit()
         pass # conn.close() removed to prevent leak in Flask g
@@ -108,59 +112,81 @@ def create_role():
 def delete_role(role_id):
     try:
         conn = get_db_connection()
-        # Prevent deleting Super Admin or self role?
-        # Check if role has users? or just cascade delete (handled by DB FK)
+        role = conn.execute('SELECT name FROM roles WHERE id = ?', (role_id,)).fetchone()
+        if role and role['name'] == SUPER_ADMIN:
+            return jsonify({'success': False, 'message': 'دور مدير النظام الأساسي ما ينفعش يتمسح'}), 400
+        conn.execute('DELETE FROM user_roles WHERE role_id = ?', (role_id,))
+        conn.execute('DELETE FROM role_permissions WHERE role_id = ?', (role_id,))
         conn.execute('DELETE FROM roles WHERE id = ?', (role_id,))
         conn.commit()
-        pass # conn.close() removed to prevent leak in Flask g
         return jsonify({'success': True})
     except Exception as e:
         return jsonify({'success': False, 'message': str(e)}), 500
+
+
+SUPER_ADMIN = 'Super Admin'
+
+
+def _role_codes_after(conn, user_id, role_id, new_ids):
+    """صلاحيات المستخدم الحالي لو اتحفظ الدور ده بالصلاحيات الجديدة."""
+    codes = {r[0] for r in conn.execute(
+        """SELECT DISTINCT p.code FROM permissions p
+           JOIN role_permissions rp ON rp.permission_id = p.id
+           JOIN user_roles ur ON ur.role_id = rp.role_id
+           WHERE ur.user_id = ? AND ur.role_id != ?""", (user_id, role_id))}
+    has_role = conn.execute('SELECT 1 FROM user_roles WHERE user_id = ? AND role_id = ?',
+                            (user_id, role_id)).fetchone()
+    if has_role and new_ids:
+        marks = ','.join('?' * len(new_ids))
+        codes |= {r[0] for r in conn.execute(
+            f'SELECT code FROM permissions WHERE id IN ({marks})', list(new_ids))}
+    return codes
+
 
 @admin_bp.route('/admin/roles/<int:role_id>/permissions', methods=['GET', 'POST'])
 @login_required
 @require_permission('admin.roles')
 def role_permissions(role_id):
+    from utils import permissions_catalog
     conn = get_db_connection()
-    
+    role = conn.execute('SELECT * FROM roles WHERE id = ?', (role_id,)).fetchone()
+    if not role:
+        if request.method == 'POST':
+            return jsonify({'success': False, 'message': 'الدور مش موجود'}), 404
+        from flask import redirect, url_for
+        return redirect(url_for('admin.roles_list'))
+    locked = role['name'] == SUPER_ADMIN
+
     if request.method == 'POST':
+        if locked:
+            return jsonify({'success': False,
+                            'message': 'دور مدير النظام الأساسي بياخد كل الصلاحيات دايمًا'}), 400
         try:
-            perms = request.get_json().get('permissions', [])
-            
-            # Wipe and Insert
+            raw = (request.get_json(silent=True) or {}).get('permissions', [])
+            wanted = {int(x) for x in raw if str(x).strip().isdigit()}
+            valid = {r[0] for r in conn.execute('SELECT id FROM permissions')}
+            ids = sorted(wanted & valid)
+            # ما يقفلش على نفسه: لو الدور ده بتاعه وهيشيل منه «إدارة الأدوار»
+            if 'admin.roles' not in _role_codes_after(conn, session.get('user_id'), role_id, ids):
+                return jsonify({'success': False, 'message':
+                                'كده هتقفل على نفسك صفحة الأدوار: سيب «إدارة الأدوار» في الدور ده '
+                                'أو في دور تاني عندك'}), 400
             conn.execute('DELETE FROM role_permissions WHERE role_id = ?', (role_id,))
-            for p_id in perms:
-                conn.execute('INSERT INTO role_permissions (role_id, permission_id) VALUES (?, ?)', (role_id, p_id))
-                
+            conn.executemany('INSERT INTO role_permissions (role_id, permission_id) VALUES (?, ?)',
+                             [(role_id, i) for i in ids])
             conn.commit()
-            return jsonify({'success': True})
+            return jsonify({'success': True, 'count': len(ids)})
         except Exception as e:
             return jsonify({'success': False, 'message': str(e)}), 500
-        finally:
-            pass # conn.close() removed to prevent leak in Flask g
-    
-    # GET
-    role = conn.execute('SELECT * FROM roles WHERE id = ?', (role_id,)).fetchone()
-    permissions = conn.execute('SELECT * FROM permissions ORDER BY group_name, name').fetchall()
-    
-    # Group permissions
-    grouped_perms = {}
-    for p in permissions:
-        g = p['group_name'] or 'Other'
-        if g not in grouped_perms:
-            grouped_perms[g] = []
-        grouped_perms[g].append(p)
-        
-    # Get current role permissions
-    current_perms = conn.execute('SELECT permission_id FROM role_permissions WHERE role_id = ?', (role_id,)).fetchall()
-    current_ids = {row[0] for row in current_perms}
-    
-    pass # conn.close() removed to prevent leak in Flask g
-    
-    return render_template('admin_role_permissions.html', 
-                         role=role, 
-                         grouped_perms=grouped_perms, 
-                         current_ids=current_ids)
+
+    permissions = conn.execute('SELECT id, code, name, description FROM permissions ORDER BY code').fetchall()
+    current_ids = {row[0] for row in conn.execute(
+        'SELECT permission_id FROM role_permissions WHERE role_id = ?', (role_id,))}
+    sections = permissions_catalog.build(permissions)
+    return render_template('admin_role_permissions.html',
+                           role=role, sections=sections, columns=permissions_catalog.COLUMNS,
+                           current_ids=current_ids, locked=locked,
+                           role_label=('مدير النظام' if locked else role['name']))
 
 # --- User Management Routes ---
 

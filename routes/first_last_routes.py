@@ -8,7 +8,7 @@ from flask import (Blueprint, render_template, request, jsonify,
 
 from utils.db import get_db_connection
 from utils.auth import login_required
-from utils.rbac import require_permission
+from utils.rbac import require_permission, require_any_permission
 from utils.first_last_report import build_first_last
 
 fl_bp = Blueprint('first_last', __name__)
@@ -50,7 +50,7 @@ def index():
 
 @fl_bp.route('/api/reports/first-last')
 @login_required
-@require_permission('attendance.view')
+@require_any_permission('attendance.view', 'page.first_last')
 def api():
     start, end, ids, dept, inc = _args()
     rep = build_first_last(get_db_connection(), start, end, ids, dept, inc)

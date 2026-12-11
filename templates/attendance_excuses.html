@@ -14,9 +14,11 @@
                         {{ _('attendance.excuses_header') }}
                     </h4>
                     <div>
+                        {% if can_open('attendance_excuses.add_excuse') %}
                         <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#addExcuseModal">
                             <i class="fas fa-plus me-1"></i> {{ _('btn.add_manual_excuse') }}
                         </button>
+                        {% endif %}
                     </div>
                 </div>
                 <div class="card-body">
@@ -161,10 +163,12 @@
                                         {{ item.punches_str }}
                                     </td>
                                     <td>
+                                        {% if can_open('attendance_excuses.add_excuse') %}
                                         <button class="btn btn-sm btn-outline-success"
                                             onclick="quickExcuse('{{ item.employee_id }}', '{{ item.date }}', '{{ item.employee_name }}')">
                                             <i class="fas fa-check me-1"></i> {{ _('attendance.mark_as_mission') }}
                                         </button>
+                                        {% endif %}
                                     </td>
                                 </tr>
                                 {% endfor %}
@@ -212,6 +216,7 @@
                                     <td>{{ excuse.reason }}</td>
                                     <td>{{ excuse.created_at[:10] }}</td>
                                     <td>
+                                        {% if can_open('attendance_excuses.delete_excuse') %}
                                         <form action="{{ url_for('attendance_excuses.delete_excuse') }}" method="POST"
                                             data-confirm="{{ _('msg.confirm_delete_excuse') }}"
                                             onsubmit="return confirm(this.getAttribute('data-confirm'));">
@@ -219,6 +224,7 @@
                                             <button type="submit" class="btn btn-sm btn-danger"><i
                                                     class="fas fa-trash"></i></button>
                                         </form>
+                                        {% endif %}
                                     </td>
                                 </tr>
                                 {% endfor %}
@@ -238,6 +244,7 @@
 </div>
 
 <!-- Modal Add Manual Excuse -->
+{% if can_open('attendance_excuses.add_excuse') %}
 <div class="modal fade" id="addExcuseModal" tabindex="-1">
     <div class="modal-dialog">
         <form action="{{ url_for('attendance_excuses.add_excuse') }}" method="POST">
@@ -276,6 +283,7 @@
         </form>
     </div>
 </div>
+{% endif %}
 
 <!-- Scripts -->
 <script>

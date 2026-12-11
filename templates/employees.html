@@ -237,6 +237,7 @@
             <td>${emp.hire_date}</td>
             <td><strong>${salary} {{ currency_symbol }}</strong></td>
             <td>
+                {% if can_open('employee.api_generate_reset_link') %}
                 ${emp.has_user ? (
                     emp.user_active ? 
                         `<button type="button" class="btn btn-sm btn-outline-success py-0 px-2 rounded-pill fw-bold" onclick="quickPortalModal(${emp.id}, '${esc(emp.arabic_name || emp.name)}', '${esc(emp.user_username || emp.employee_number)}', true)" title="حساب البوابة نشط - اضغط للمشاركة وتوليد الرابط">
@@ -250,12 +251,15 @@
                         <i class="fas fa-plus me-1"></i>تفعيل
                     </button>
                 `}
+                {% endif %}
             </td>
             <td>
                 <div class="btn-group" role="group">
+                    {% if can_open('employee.employee_profile') %}
                     <a href="/employees/profile?employee_id=${emp.id}" class="btn btn-sm btn-outline-secondary" title="{{ _('nav.employee_profile') }}">
                         <i class="fas fa-id-card"></i>
                     </a>
+                    {% endif %}
                     ${hasEditPermission ? `
                     <a href="/employees/edit/${emp.id}" class="btn btn-sm btn-outline-primary">
                         <i class="fas fa-edit"></i> {{ _('x.edit') }}

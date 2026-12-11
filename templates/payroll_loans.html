@@ -12,9 +12,11 @@
             <h1 class="h2"><i class="fas fa-hand-holding-usd me-2"></i>{{ _('x.payroll_loans') }}</h1>
             <div class="report-desc">{{ _('x.rdesc_payroll_loans') }}</div>
         </div>
+        {% if can_open('payroll.add_loan') %}
         <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addLoanModal">
             <i class="fas fa-plus me-2"></i>{{ _('x.add_loan') }}
         </button>
+        {% endif %}
     </div>
 
     <div class="card">
@@ -59,10 +61,13 @@
                         </td>
                         <td class="text-end">
                             {% if r.status != 'settled' %}
+                            {% if can_open('payroll.add_loan_payment') %}
                             <button class="btn btn-sm btn-outline-success" title="{{ _('x.pay_manual') }}"
                                 onclick="openPayModal({{ r.id }}, {{ '%.3f'|format(remaining) }})">
                                 <i class="fas fa-money-bill-wave"></i>
                             </button>
+                            {% endif %}
+                            {% if can_open('payroll.set_loan_status') %}
                             <form method="POST" action="{{ url_for('payroll.set_loan_status', loan_id=r.id) }}" class="d-inline">
                                 {% if r.status == 'active' %}
                                 <input type="hidden" name="status" value="paused">
@@ -72,6 +77,7 @@
                                 <button class="btn btn-sm btn-outline-success" title="{{ _('x.loan_status_active') }}"><i class="fas fa-play"></i></button>
                                 {% endif %}
                             </form>
+                            {% endif %}
                             {% endif %}
                         </td>
                     </tr>
@@ -84,6 +90,7 @@
     </div>
 </div>
 
+{% if can_open('payroll.add_loan') %}
 <div class="modal fade" id="addLoanModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -145,6 +152,7 @@
         </div>
     </div>
 </div>
+{% endif %}
 
 <div class="modal fade" id="payModal" tabindex="-1">
     <div class="modal-dialog modal-sm">

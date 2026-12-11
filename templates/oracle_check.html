@@ -83,6 +83,7 @@
     </div>
 
     {% if result.missing_count %}
+    {% if can_open('attendance.oracle_check_upload') %}
     <form method="POST" action="{{ url_for('attendance.oracle_check_upload') }}" class="mb-3"
           onsubmit="return confirm('سيتم رفع {{ result.missing_count }} بصمة ناقصة إلى أوراكل. هل تريد المتابعة؟')">
         <input type="hidden" name="since" value="{{ result.since }}">
@@ -90,6 +91,7 @@
         <button class="btn btn-success"><i class="fas fa-cloud-upload-alt me-1"></i>ارفع الناقص ({{ result.missing_count }})</button>
         <span class="small text-muted ms-2">يُرسل الناقص فقط، ودون تكرار.</span>
     </form>
+    {% endif %}
     {% else %}
     <div class="alert alert-success"><i class="fas fa-check-circle me-1"></i>كل البصمات من {{ result.since }} حتى {{ result.until }} موجودة في أوراكل.</div>
     {% endif %}

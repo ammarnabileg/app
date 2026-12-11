@@ -18,6 +18,7 @@
         </div>
     </div>
 
+    {% if can_open('payroll.day_action_hourly_perm') %}
     <div class="card mb-3">
         <div class="card-header"><i class="fas fa-plus-circle me-2"></i>{{ _('x.hp_add_title') }}</div>
         <div class="card-body">
@@ -53,6 +54,7 @@
             </div>
         </div>
     </div>
+    {% endif %}
 
     <div class="card">
         <div class="card-header d-flex align-items-center">
@@ -108,6 +110,7 @@
     const API_LIST = {{ url_for('payroll.api_hourly_perms_list')|tojson }};
     const API_ADD = {{ url_for('payroll.day_action_hourly_perm')|tojson }};
     const API_DEL = {{ url_for('payroll.api_hourly_perm_delete')|tojson }};
+    const CAN = {{ {'del': can_open('payroll.api_hourly_perm_delete')}|tojson }};
     let hpRows = [];
 
     function esc(x) {
@@ -150,8 +153,8 @@
                 <td><b>${fmtHM(r.hours)}</b></td>
                 <td class="text-start">${esc(r.reason)}</td>
                 <td>${esc(r.by || '\u2014')}</td>
-                <td><button class="btn btn-sm btn-outline-danger" onclick="hpDel(${r.id})">
-                        <i class="fas fa-trash"></i></button></td>
+                <td>${CAN.del ? `<button class="btn btn-sm btn-outline-danger" onclick="hpDel(${r.id})">
+                        <i class="fas fa-trash"></i></button>` : ''}</td>
             </tr>`).join('');
     }
 

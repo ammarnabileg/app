@@ -119,7 +119,7 @@
                                     title="{{ _('btn.test_connection') }}">
                                     <i class="fas fa-network-wired"></i>
                                 </button>
-                                {% if device.is_adms %}
+                                {% if device.is_adms and can_open('attendance.adms_sync_users') %}
                                 <button class="btn btn-outline-primary" onclick="syncAdmsUsers({{ device.id }})"
                                     title="{{ _('x.sync_users_adms') }}">
                                     <i class="fas fa-sync"></i>
@@ -129,10 +129,12 @@
                                     title="{{ _('btn.edit') }}">
                                     <i class="fas fa-edit"></i>
                                 </button>
+                                {% if can_open('attendance.clear_device_users_api') %}
                                 <button class="btn btn-outline-dark" onclick="clearDeviceUsers({{ device.id }})"
                                     title="{{ _('x.clear_all_employees_from_device') }}">
                                     <i class="fas fa-user-slash"></i>
                                 </button>
+                                {% endif %}
                                 <button class="btn btn-outline-primary" onclick="showDeviceUserCount({{ device.id }})"
                                     title="{{ _('x.show_device_employee_count') }}">
                                     <i class="fas fa-users"></i>
@@ -142,14 +144,18 @@
                                     title="{{ _('btn.deactivate') if device.is_active else _('btn.activate') }}">
                                     <i class="fas fa-{{ 'pause' if device.is_active else 'play' }}"></i>
                                 </a>
+                                {% if can_open('attendance.reboot_device_api') %}
                                 <button class="btn btn-outline-secondary" onclick="rebootDevice({{ device.id }})"
                                     title="{{ _('x.restart_device') }}">
                                     <i class="fas fa-power-off"></i>
                                 </button>
+                                {% endif %}
+                                {% if can_open('attendance.factory_reset_device_api') %}
                                 <button class="btn btn-outline-danger" onclick="factoryResetDevice({{ device.id }})"
                                     title="{{ _('x.factory_reset_device') }}">
                                     <i class="fas fa-bomb"></i>
                                 </button>
+                                {% endif %}
                             </div>
                         </td>
                     </tr>
