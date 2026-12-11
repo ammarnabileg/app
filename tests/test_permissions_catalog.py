@@ -293,3 +293,13 @@ def test_a_user_without_settings_is_not_sent_to_the_setup_wizard(web):
     r = c.post('/login', data={'username': 'viewer2', 'password': 'pw123456'})
     assert r.status_code == 302 and r.headers['Location'].rstrip('/').endswith(('', '/')) \
         and 'setup-wizard' not in r.headers['Location']
+
+
+def test_the_old_salary_reports_page_is_gone(web):
+    c, con, db, A = web
+    r = c.get('/fingerprint/salary_reports')
+    assert r.status_code == 302 and r.headers['Location'].endswith('/reports/detailed_salary')
+    assert c.get('/fingerprint/salary_reports/api?employee_id=1&month=1&year=2026').status_code == 404
+    assert not os.path.exists(os.path.join(ROOT, 'templates', 'salary_reports.html'))
+    html = c.get('/reports').get_data(as_text=True)
+    assert '/fingerprint/salary_reports' not in html

@@ -185,7 +185,6 @@ PARENTS = {
     'report.employee_report_page': 'report.reports',
     'report.monthly_employees_report_page': 'report.reports',
     'report.detailed_salary_report': 'report.reports',
-    'report.salary_reports': 'report.reports',
     'document.edit_document': 'document.documents',
     # النظام
     'admin.role_permissions': 'admin.roles_list',

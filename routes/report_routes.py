@@ -1283,7 +1283,6 @@ _REPORT_DAY_FIELDS = ('date', 'status', 'leave_type', 'check_in', 'check_out', '
 
 
 @report_bp.route('/fingerprint/employee_report/api')
-@report_bp.route('/fingerprint/salary_reports/api')
 @login_required
 @require_any_permission('salary.view', 'report.view')
 def salary_report_api():
@@ -1403,35 +1402,10 @@ def salary_report_api():
 
 @report_bp.route('/fingerprint/salary_reports')
 @login_required
-@require_permission('salary.view')
 def salary_reports():
-    """تقارير الرواتب - نسخة محسنة من تقرير الموظف"""
-    conn = get_db_connection()
-    try:
-        query = 'SELECT id, name, arabic_name, employee_number FROM employees'
-        params = []
-        
-        allowed_dept = get_allowed_department_name()
-        if allowed_dept:
-            query += ' WHERE department = ?'
-            params.append(allowed_dept)
-            
-        query += ' ORDER BY CAST(employee_number AS INTEGER), name'
-        rows = conn.execute(query, params).fetchall()
-    finally:
-        pass # conn.close() removed to prevent leak in Flask g
-    
-    employees = []
-    for row in rows:
-        employees.append({
-            'id': row['id'],
-            'name': row['name'],
-            'arabic_name': row['arabic_name'],
-            'employee_number': row['employee_number']
-        })
-    
-    
-    return render_template('salary_reports.html', employees=employees)
+    # اتشالت: زرار الطباعة فيها كان بيفتح صفحة مش موجودة، وبديلها «تقرير الرواتب
+    # والخصومات». الرابط القديم بيحوّل له (والصفحة دي بتتحقّق من صلاحيتها).
+    return redirect(url_for('report.detailed_salary_report'))
 
 @report_bp.route('/api/late_arrival_alerts')
 @login_required
