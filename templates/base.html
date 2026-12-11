@@ -187,7 +187,14 @@
         .page-trail .breadcrumb-item.active { font-weight: 600; color: var(--ink); }
         .page-trail a { color: var(--ledger); text-decoration: none; }
         .page-trail a:hover { text-decoration: underline; }
-        @media print { .page-trail { display: none !important; } }
+        .section-tabs {
+            flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+            margin-bottom: 16px; font-size: 0.9rem; scrollbar-width: thin;
+        }
+        .section-tabs .nav-link { white-space: nowrap; color: var(--ink-muted); }
+        .section-tabs .nav-link:hover { color: var(--ledger-dark); }
+        .section-tabs .nav-link.active { color: var(--ledger-dark); font-weight: 600; }
+        @media print { .page-trail, .section-tabs { display: none !important; } }
 
         .main-content { padding: 20px; }
 
@@ -832,6 +839,20 @@
                         {% endfor %}
                     </ol>
                 </nav>
+                {% endif %}
+
+                {# تبويبات العائلة: صفحات الأجهزة، صفحات أوراكل... (utils/menu.py TABS) #}
+                {% if sm and sm.tabs %}
+                <ul class="nav nav-tabs section-tabs">
+                    {% for t in sm.tabs %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if t.active %}active{% endif %}" href="{{ t.url }}"
+                           {% if t.active %}aria-current="page"{% endif %}>
+                            <i class="fas {{ t.icon }} me-1"></i>{{ t.label }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
                 {% endif %}
 
                 {% block content %}{% endblock %}

@@ -32,7 +32,6 @@
             <span class="small text-muted">يوم عمل به بصمة ناقصة</span>
         </div>
         {% endif %}
-        <a href="{{ url_for('attendance.oracle_control') }}" class="btn btn-outline-secondary"><i class="fas fa-database me-1"></i>أوراكل</a>
         {% if not locked %}
         <form method="post" class="d-inline"><input type="hidden" name="action" value="lock">
             <button class="btn btn-outline-dark" title="أقفل الصفحة"><i class="fas fa-lock"></i></button></form>

@@ -95,3 +95,40 @@ def test_no_parent_cycles():
     for ep in menu.PARENTS:
         top = menu.chain(ep)[0]
         assert top in {it[0] for _g, _i, _l, items in menu.GROUPS for it in items}, ep
+
+
+# ------------------------------------------------ تبويبات العائلات
+
+def test_device_pages_share_one_tab_strip():
+    m = _build('attendance.punch_shift_page')
+    eps = [t['endpoint'] for t in m['tabs']]
+    assert eps[0] == 'attendance.devices' and 'adms_mgr.adms_commands_view' in eps
+    assert [t['endpoint'] for t in m['tabs'] if t['active']] == ['attendance.punch_shift_page']
+
+
+def test_alias_pages_mark_their_tab():
+    m = _build('attendance.sync_from_device')
+    assert [t['endpoint'] for t in m['tabs'] if t['active']] == ['attendance.upload_users_page']
+
+
+def test_tabs_follow_permissions():
+    only_view = _build('attendance.oracle_history', can=lambda p: p == 'attendance.view')
+    assert [t['endpoint'] for t in only_view['tabs']] == ['attendance.oracle_history', 'attendance.sync_queue']
+    one = _build('attendance.oracle_check', can=lambda p: p == 'page.oracle_control' or p == 'x')
+    assert len(one['tabs']) == 3
+    lonely = _build('attendance.oracle_history', can=lambda p: False)
+    assert lonely['tabs'] == [], 'تبويبٌ واحد لا معنى له'
+
+
+def test_pages_outside_a_family_have_no_tabs():
+    assert _build('payroll.policies_page')['tabs'] == []
+
+
+def test_device_and_oracle_headers_have_no_back_buttons():
+    """التبويبات ومسار الصفحة يغنيان عن أزرار «العودة» والروابط المتفرقة."""
+    for t in ('device_access', 'device_lookup', 'punch_shift', 'fingerprint_settings', 'adms_commands',
+              'fingerprint_device_users', 'oracle_check', 'punch_reconcile'):
+        src = open(os.path.join(ROOT, 'templates', t + '.html'), encoding='utf-8').read()
+        head = src[:src.index('</div>\n', src.index('<h1'))+400]
+        assert 'العودة إلى الأجهزة' not in head and "x.back_to_devices" not in head, t
+        assert "url_for('attendance.oracle_control')" not in head, t

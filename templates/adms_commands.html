@@ -6,11 +6,6 @@
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
     <div><h1 class="h2"><i class="fas fa-terminal me-2"></i>{{ _('x.adms_command_logs') }}</h1><div class="report-desc">{{ _('x.rdesc_adms') }}</div></div>
     <div class="btn-toolbar mb-2 mb-md-0">
-        <div class="btn-group me-2">
-            <a href="{{ url_for('attendance.devices') }}" class="btn btn-outline-secondary">
-                <i class="fas fa-arrow-left me-2"></i>{{ _('x.back_to_devices') }}
-            </a>
-        </div>
         <div class="btn-group">
             <button class="btn btn-info text-white" onclick="syncTimeAll()">
                 <i class="fas fa-clock me-2"></i>{{ _('x.update_time_all_devices') }}

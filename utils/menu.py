@@ -156,6 +156,48 @@ PARENTS = {
     'main.setup_wizard': 'main.settings',
 }
 
+# تبويبات العائلات: صفحاتٌ متقاربة تُعرض كتبويبات أعلى كلٍّ منها، بدل أزرار
+# «العودة» والروابط المتفرقة في رأس كل صفحة.
+# (المسار، الأيقونة، النص، الصلاحية، مساراتٌ أخرى تُعلِّم هذا التبويب)
+TABS = {
+    'devices': [
+        ('attendance.devices', 'fa-hdd', 'الأجهزة', 'attendance.devices', ()),
+        ('attendance.device_access_page', 'fa-user-lock', 'من يبصم وأين', 'attendance.devices',
+         ('attendance.device_access_print',)),
+        ('attendance.fingerprint_settings_page', 'fa-sliders-h', 'إعدادات البصمة', 'attendance.devices', ()),
+        ('attendance.upload_users_page', 'fa-users-cog', 'مستخدمو الأجهزة', 'attendance.devices',
+         ('attendance.sync_from_device',)),
+        ('attendance.device_lookup_page', 'fa-search', 'استعلام من الجهاز', 'attendance.devices', ()),
+        ('attendance.punch_shift_page', 'fa-history', 'تصحيح وقت البصمات', 'attendance.devices', ()),
+        ('adms_mgr.adms_commands_view', 'fa-terminal', 'أوامر ADMS', 'attendance.devices', ()),
+    ],
+    'oracle': [
+        ('attendance.oracle_control', 'fa-database', 'مركز أوراكل', 'page.oracle_control', ()),
+        ('attendance.punch_reconcile_page', 'fa-user-check', 'تسوية البصمة', 'page.oracle_control', ()),
+        ('attendance.oracle_check', 'fa-clipboard-check', 'فحص أوراكل', 'page.oracle_control', ()),
+        ('attendance.oracle_history', 'fa-history', 'سجل المزامنة', 'attendance.view', ()),
+        ('attendance.sync_queue', 'fa-list-ol', 'طابور المزامنة', 'attendance.view', ()),
+    ],
+}
+
+
+def tabs_for(endpoint, can):
+    """تبويبات العائلة التي فيها الصفحة الحالية (تظهر إن كان المسموح منها اثنين فأكثر)."""
+    for family in TABS.values():
+        if any(endpoint == e or endpoint in also for e, _i, _l, _p, also in family):
+            out = []
+            for e, icon, label, perm, also in family:
+                try:
+                    ok = can(perm)
+                except Exception:
+                    ok = False
+                if ok:
+                    out.append(dict(endpoint=e, icon=icon, label=gettext(label), url=url_for(e),
+                                    active=(endpoint == e or endpoint in also)))
+            return out if len(out) > 1 else []
+    return []
+
+
 # أسماء الصفحات الوسيطة التي ليست في القائمة لكنها تظهر في مسار غيرها
 LABELS = {
     'attendance.device_access_page': 'من يبصم وأين',
@@ -221,7 +263,7 @@ def build(can, admin=False, field_on=False, badges=None):
                 u = None
             crumbs.append(dict(label=_label(e) if (e in _ITEMS or e in LABELS) else None,
                                url=u, current=last))
-    return dict(groups=groups, crumbs=crumbs)
+    return dict(groups=groups, crumbs=crumbs, tabs=tabs_for(ep, can))
 
 
 def for_request(has_permission, field_on, expiry_count=0):

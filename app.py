@@ -459,7 +459,7 @@ def inject_settings():
         """القائمة ومسار الصفحة (utils/menu.py) — تُحسب عند عرض base.html فقط."""
         from utils import menu as _menu
         if not session.get('user_id'):
-            return {'groups': [], 'crumbs': []}
+            return {'groups': [], 'crumbs': [], 'tabs': []}
         try:
             from utils import field as _field
             field_on = _field.module_enabled()

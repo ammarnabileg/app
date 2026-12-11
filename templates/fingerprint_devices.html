@@ -6,29 +6,9 @@
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
     <h1 class="h2"><i class="fas fa-microchip me-2"></i>{{ _('fingerprint.manage_devices_title') }}</h1>
     <div class="btn-toolbar mb-2 mb-md-0">
-        <div class="btn-group me-2">
-            <a href="{{ url_for('attendance.fingerprint') }}" class="btn btn-outline-secondary">
-                <i class="fas fa-arrow-left me-2"></i>{{ _('btn.back_to_dashboard') }}
-            </a>
-        </div>
         <button class="btn btn-info text-white me-2" onclick="startNetworkScan()">
             <i class="fas fa-search me-2"></i>{{ _('fingerprint.scan_network') }}
         </button>
-        <a href="{{ url_for('attendance.punch_shift_page') }}" class="btn btn-outline-secondary me-2">
-            <i class="fas fa-history me-2"></i>تصحيح وقت البصمات
-        </a>
-        <a href="{{ url_for('attendance.fingerprint_settings_page') }}" class="btn btn-outline-secondary me-2">
-            <i class="fas fa-sliders-h me-2"></i>إعدادات البصمة
-        </a>
-        <a href="{{ url_for('attendance.device_lookup_page') }}" class="btn btn-outline-secondary me-2">
-            <i class="fas fa-search me-2"></i>استعلام من الجهاز
-        </a>
-        <a href="{{ url_for('attendance.device_access_page') }}" class="btn btn-outline-primary me-2">
-            <i class="fas fa-user-lock me-2"></i>من يبصم وأين
-        </a>
-        <a href="{{ url_for('adms_mgr.adms_commands_view') }}" class="btn btn-dark me-2">
-            <i class="fas fa-terminal me-2"></i>{{ _('x.adms_logs') }}
-        </a>
         <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addDeviceModal">
             <i class="fas fa-plus me-2"></i>{{ _('fingerprint.add_new_device') }}
         </button>
