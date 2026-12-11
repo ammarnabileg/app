@@ -15,6 +15,8 @@ def _app():
     Babel(app)
     eps = {it[0] for _g, _i, _l, items in menu.GROUPS for it in items}
     eps |= set(menu.PARENTS) | set(menu.PARENTS.values()) | {'main.index', 'branch.edit_branch'}
+    real = _real_perms(eps)
+    from utils.rbac import require_permission
     bps = {}
     for ep in sorted(eps):
         bp, name = ep.split('.')
@@ -22,9 +24,27 @@ def _app():
     for bp, names in bps.items():
         b = Blueprint(bp, __name__)
         for n in names:
-            b.add_url_rule(f'/{bp}/{n}', n, lambda: 'ok')
+            view = lambda: 'ok'
+            for perm in real.get(f'{bp}.{n}', []):
+                view = require_permission(perm)(view)
+            b.add_url_rule(f'/{bp}/{n}', n, view)
         app.register_blueprint(b)
     return app
+
+
+_REAL = {}
+
+
+def _real_perms(eps):
+    """صلاحيات المسارات الحقيقية، لتُلبَس على مسارات التطبيق الصغير."""
+    if not _REAL:
+        from app import app as real_app
+        from utils import menu
+        with real_app.app_context():
+            for ep in eps:
+                if ep in real_app.view_functions:
+                    _REAL[ep] = menu.route_perms(ep)
+    return _REAL
 
 
 def _build(ep, can=lambda p: True, admin=True, field=False):
@@ -132,3 +152,46 @@ def test_device_and_oracle_headers_have_no_back_buttons():
         head = src[:src.index('</div>\n', src.index('<h1'))+400]
         assert 'العودة إلى الأجهزة' not in head and "x.back_to_devices" not in head, t
         assert "url_for('attendance.oracle_control')" not in head, t
+
+
+# ------------------------------------------------ القائمة = صلاحية المسار
+
+def test_menu_and_tabs_follow_the_route_permission():
+    """لا يظهر رابطٌ يرفضه مساره، ولا يُخفى رابطٌ يفتحه."""
+    from app import app as real_app
+    from utils import menu
+    special = {'leave.my_approvals', 'field.monitor', 'field.setup', 'backup.index'}
+    with real_app.test_request_context('/'):
+        for gid, _i, _l, items in menu.GROUPS:
+            for ep, _ic, _lb, cond, _cls in items:
+                if ep in special:
+                    continue
+                need = set(menu.route_perms(ep))
+                assert need, f'{ep} بلا صلاحية في مساره'
+                ctx = menu._Ctx(lambda p: p in need, False, True)
+                assert cond(ctx), f'{ep}: صلاحيته لا تُظهره في القائمة'
+                for p in need:
+                    ctx = menu._Ctx(lambda q, p=p: q in need - {p}, False, True)
+                    assert not cond(ctx), f'{ep} يظهر بدون {p}'
+
+
+def test_pages_that_were_on_the_contracts_permission():
+    """«إعدادات الإجازات» و«الأعذار» كانتا تُفتحان بصلاحية «العقود»."""
+    from app import app as real_app
+    from utils import menu
+    with real_app.app_context():
+        assert menu.route_perms('leave_settings.index') == ['leave.settings']
+        assert menu.route_perms('attendance_excuses.index') == ['attendance.view']
+        assert 'admin.settings' in menu.route_perms('main.unbind_license_hwid')
+
+
+def test_no_debug_route_and_one_home():
+    from app import app as real_app
+    eps = {r.rule: r.endpoint for r in real_app.url_map.iter_rules()}
+    assert '/test-trans' not in eps
+    assert eps['/'] == 'main.index'
+
+
+def test_the_salaries_redirect_is_not_in_the_menu():
+    from utils import menu
+    assert 'salary.salaries' not in {it[0] for _g, _i, _l, items in menu.GROUPS for it in items}

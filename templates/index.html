@@ -312,7 +312,7 @@
                 document.getElementById('total-salaries').textContent = data.total_salaries || 0;
                 document.getElementById('pending-leaves').textContent = data.pending_leaves || 0;
                 document.getElementById('total-documents').textContent = data.total_documents || 0;
-                document.getElementById('total-salary-amount').textContent = formatCurrency(data.total_salary_amount || 0);
+                document.getElementById('total-salary-amount').textContent = data.total_salary_amount === null ? '—' : formatCurrency(data.total_salary_amount || 0);
             })
             .catch(error => {
                 console.error('Error loading stats:', error);

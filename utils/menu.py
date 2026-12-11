@@ -23,6 +23,37 @@ class _Ctx:
         self.can, self.admin, self.field = can, admin, field_on
 
 
+def route_perms(endpoint):
+    """صلاحيات الصفحة نفسها كما في مسارها (require_permission)، لا كما يُخمَّن.
+
+    القائمة والتبويبات تقرأ من هنا، فلا يظهر رابطٌ يرفضه مساره، ولا يُخفى
+    رابطٌ يفتحه. (كانت شروط القائمة مكتوبة يدويًا فاختلفت عن المسارات:
+    «إعدادات الإجازات» تظهر بصلاحية الإجازات وتُفتح بصلاحية «العقود».)
+    """
+    from flask import current_app
+    cache = current_app.extensions.setdefault('menu_route_perms', {})
+    if endpoint in cache:
+        return cache[endpoint]
+    fn, perms, n = current_app.view_functions.get(endpoint), [], 0
+    while fn is not None and n < 15:
+        n += 1
+        code = getattr(fn, '__code__', None)
+        if code is not None and fn.__closure__:
+            cells = dict(zip(code.co_freevars, fn.__closure__))
+            if 'permission_code' in cells:
+                try:
+                    perms.append(cells['permission_code'].cell_contents)
+                except ValueError:
+                    pass
+        fn = getattr(fn, '__wrapped__', None)
+    cache[endpoint] = perms
+    return perms
+
+
+def _page(endpoint):
+    return lambda c: all(c.can(p) for p in route_perms(endpoint))
+
+
 def _any(*perms):
     return lambda c: any(c.can(p) for p in perms)
 
@@ -34,76 +65,74 @@ def _p(perm):
 # (المسار، الأيقونة، النص، شرط الظهور، صنف إضافي)
 GROUPS = [
     ('menuHr', 'fa-users', 'sec.hr', [
-        ('employee.employees', 'fa-users', 'nav.employees', _p('page.employees'), ''),
-        ('employee.employee_profile', 'fa-id-card', 'nav.employee_profile',
-         lambda c: c.can('page.employees') and c.can('page.employee_profile'), ''),
-        ('contract.index', 'fa-file-signature', 'نظام العقود', _p('page.contract'), ''),
-        ('employee.manage_structure', 'fa-sitemap', 'x.manage_departments_positions', _p('page.contract'), ''),
-        ('employee.org_chart', 'fa-project-diagram', 'x.org_chart', _p('page.contract'), ''),
-        ('shift.index', 'fa-business-time', 'nav.shift_types', _p('page.shift'), ''),
-        ('manpower.index', 'fa-file-invoice-dollar', 'x.mp_title', _p('page.manpower'), ''),
-        ('eos.terminate_employee', 'fa-sign-out-alt', 'x.terminate_employee_service', _p('page.eos'), ''),
-        ('eos.list_eos', 'fa-history', 'x.terminated_employees_log', _p('page.eos'), ''),
+        ('employee.employees', 'fa-users', 'nav.employees', _page('employee.employees'), ''),
+        ('employee.employee_profile', 'fa-id-card', 'nav.employee_profile', _page('employee.employee_profile'), ''),
+        ('contract.index', 'fa-file-signature', 'نظام العقود', _page('contract.index'), ''),
+        ('employee.manage_structure', 'fa-sitemap', 'x.manage_departments_positions', _page('employee.manage_structure'), ''),
+        ('employee.org_chart', 'fa-project-diagram', 'x.org_chart', _page('employee.org_chart'), ''),
+        ('shift.index', 'fa-business-time', 'nav.shift_types', _page('shift.index'), ''),
+        ('manpower.index', 'fa-file-invoice-dollar', 'x.mp_title', _page('manpower.index'), ''),
+        ('eos.terminate_employee', 'fa-sign-out-alt', 'x.terminate_employee_service', _page('eos.terminate_employee'), ''),
+        ('eos.list_eos', 'fa-history', 'x.terminated_employees_log', _page('eos.list_eos'), ''),
     ]),
     # المناديب: وحدة اختيارية وتختفي بإطفائها. مكانها مع شاشات الحضور
     # اليومية، لا مع الأدوار والنسخ الاحتياطي في «النظام»، لأن «متابعة
     # المناديب» تُفتح كل صباح. و«المحطات وخطة المناديب» تكتب الخطة، فهي
     # للمسؤول وحده.
     ('menuAtt', 'fa-fingerprint', 'menu.attendance', [
-        ('attendance.fingerprint', 'fa-fingerprint', 'nav.fingerprint', _p('page.attendance'), ''),
-        ('attendance.punches_log', 'fa-stream', 'سجل الحركات', _p('page.attendance'), ''),
-        ('attendance.devices', 'fa-hdd', 'أجهزة البصمة', _p('attendance.devices'), ''),
-        ('first_last.index', 'fa-clock', 'x.fl_title', _p('page.first_last'), ''),
-        ('attendance_excuses.index', 'fa-clipboard-check', 'nav.attendance_excuses', _p('attendance.view'), ''),
-        ('payroll.hourly_perms_page', 'fa-stopwatch', 'x.hourly_perms_menu', _p('page.hourly_perms'), ''),
-        ('attendance.oracle_control', 'fa-database', 'nav.oracle', _p('page.oracle_control'), ''),
+        ('attendance.fingerprint', 'fa-fingerprint', 'nav.fingerprint', _page('attendance.fingerprint'), ''),
+        ('attendance.punches_log', 'fa-stream', 'سجل الحركات', _page('attendance.punches_log'), ''),
+        ('attendance.devices', 'fa-hdd', 'أجهزة البصمة', _page('attendance.devices'), ''),
+        ('first_last.index', 'fa-clock', 'x.fl_title', _page('first_last.index'), ''),
+        ('attendance_excuses.index', 'fa-clipboard-check', 'nav.attendance_excuses', _page('attendance_excuses.index'), ''),
+        ('payroll.hourly_perms_page', 'fa-stopwatch', 'x.hourly_perms_menu', _page('payroll.hourly_perms_page'), ''),
+        ('attendance.oracle_control', 'fa-database', 'nav.oracle', _page('attendance.oracle_control'), ''),
         ('field.monitor', 'fa-route', 'متابعة المناديب', lambda c: c.field, ''),
         ('field.setup', 'fa-map-pin', 'المحطات وخطة المناديب', lambda c: c.field and c.admin, ''),
     ]),
     ('menuLeave', 'fa-calendar-alt', 'x.leave_management', [
-        ('leave.leaves', 'fa-calendar-alt', 'nav.leaves', _p('leave.view'), ''),
+        ('leave.leaves', 'fa-calendar-alt', 'nav.leaves', _page('leave.leaves'), ''),
         ('leave.my_approvals', 'fa-check-double', ('nav.my_approvals', 'موافقاتي'),
          _any('leave.view', 'leave.manage', 'leave.settings', 'attendance.view'), ''),
-        ('leave.leave_cancellations', 'fa-cut', 'nav.leave_cancellations', _p('leave.manage'), ''),
-        ('leave.leave_balance_page', 'fa-wallet', 'x.leave_balance_menu', _p('page.leave_balance'), ''),
-        ('leave.official_holidays', 'fa-calendar-check', 'nav.official_holidays', _p('leave.settings'), ''),
-        ('leave_settings.index', 'fa-sliders-h', 'nav.leave_settings', _p('leave.settings'), ''),
+        ('leave.leave_cancellations', 'fa-cut', 'nav.leave_cancellations', _page('leave.leave_cancellations'), ''),
+        ('leave.leave_balance_page', 'fa-wallet', 'x.leave_balance_menu', _page('leave.leave_balance_page'), ''),
+        ('leave.official_holidays', 'fa-calendar-check', 'nav.official_holidays', _page('leave.official_holidays'), ''),
+        ('leave_settings.index', 'fa-sliders-h', 'nav.leave_settings', _page('leave_settings.index'), ''),
     ]),
     ('menuPay', 'fa-money-bill-wave', 'sec.pay', [
-        ('payroll.hours_approval', 'fa-user-clock', 'x.hours_approval', _p('page.hours_approval'), ''),
-        ('payroll.overtime_approvals', 'fa-user-clock', 'موافقات الإضافي', _p('salary.calculate'), ''),
-        ('payroll.comp_rest', 'fa-bed', 'الراحة البديلة', _p('salary.calculate'), ''),
-        ('payroll.monthly_sheet', 'fa-file-invoice-dollar', 'x.payroll_monthly', _p('page.payroll_monthly'), ''),
-        ('payroll.transactions', 'fa-exchange-alt', 'x.payroll_tx', _p('page.payroll_transactions'), ''),
-        ('payroll.loans', 'fa-hand-holding-usd', 'x.payroll_loans', _p('page.loans'), ''),
-        ('payroll.deduction_balances', 'fa-balance-scale', 'خصومات لم تُنفَّذ', _p('salary.calculate'), ''),
-        ('payroll.penalty_fund_register', 'fa-piggy-bank', 'صندوق حصيلة الجزاءات', _p('salary.calculate'), ''),
-        ('payroll.ledger_page', 'fa-book', 'x.ledger_menu', _p('page.payroll_ledger'), ''),
-        ('payroll.employee_history_page', 'fa-user-clock', 'x.emp_history_menu', _p('page.employee_history'), ''),
-        ('salary.salaries', 'fa-money-bill-wave', 'nav.salaries', _p('page.salaries'), ''),
-        ('payroll.policies_page', 'fa-sliders-h', 'سياسات الحضور والرواتب', _p('payroll.policies'), ''),
+        ('payroll.hours_approval', 'fa-user-clock', 'x.hours_approval', _page('payroll.hours_approval'), ''),
+        ('payroll.overtime_approvals', 'fa-user-clock', 'موافقات الإضافي', _page('payroll.overtime_approvals'), ''),
+        ('payroll.comp_rest', 'fa-bed', 'الراحة البديلة', _page('payroll.comp_rest'), ''),
+        ('payroll.monthly_sheet', 'fa-file-invoice-dollar', 'x.payroll_monthly', _page('payroll.monthly_sheet'), ''),
+        ('payroll.transactions', 'fa-exchange-alt', 'x.payroll_tx', _page('payroll.transactions'), ''),
+        ('payroll.loans', 'fa-hand-holding-usd', 'x.payroll_loans', _page('payroll.loans'), ''),
+        ('payroll.deduction_balances', 'fa-balance-scale', 'خصومات لم تُنفَّذ', _page('payroll.deduction_balances'), ''),
+        ('payroll.penalty_fund_register', 'fa-piggy-bank', 'صندوق حصيلة الجزاءات', _page('payroll.penalty_fund_register'), ''),
+        ('payroll.ledger_page', 'fa-book', 'x.ledger_menu', _page('payroll.ledger_page'), ''),
+        ('payroll.employee_history_page', 'fa-user-clock', 'x.emp_history_menu', _page('payroll.employee_history_page'), ''),
+        ('payroll.policies_page', 'fa-sliders-h', 'سياسات الحضور والرواتب', _page('payroll.policies_page'), ''),
     ]),
     ('menuRep', 'fa-chart-pie', 'sec.rep', [
-        ('report.reports', 'fa-chart-bar', ('nav.reports_general', 'التقارير العامة'), _p('page.reports'), ''),
-        ('payroll.payroll_reports', 'fa-file-invoice-dollar', 'تقارير الرواتب', _p('salary.calculate'), ''),
-        ('report.presence_daily_report', 'fa-user-clock', 'x.presence_report', _p('page.custom_reports'), ''),
-        ('report.monthly_presence_report_page', 'fa-calendar-check', 'x.monthly_presence_report', _p('page.custom_reports'), ''),
-        ('report.fingerprint_attendance', 'fa-clock', 'x.monthly_attendance_summary', _p('page.custom_reports'), ''),
-        ('report.custom_fingerprint_attendance', 'fa-calendar-alt', 'x.attendance_report_custom', _p('page.custom_reports'), ''),
-        ('report.custom_employees_report_page', 'fa-file-invoice-dollar', 'x.comprehensive_report_custom', _p('page.custom_reports'), ''),
-        ('document.documents', 'fa-file-alt', 'nav.documents', _p('page.documents'), ''),
+        ('report.reports', 'fa-chart-bar', ('nav.reports_general', 'التقارير العامة'), _page('report.reports'), ''),
+        ('payroll.payroll_reports', 'fa-file-invoice-dollar', 'تقارير الرواتب', _page('payroll.payroll_reports'), ''),
+        ('report.presence_daily_report', 'fa-user-clock', 'x.presence_report', _page('report.presence_daily_report'), ''),
+        ('report.monthly_presence_report_page', 'fa-calendar-check', 'x.monthly_presence_report', _page('report.monthly_presence_report_page'), ''),
+        ('report.fingerprint_attendance', 'fa-clock', 'x.monthly_attendance_summary', _page('report.fingerprint_attendance'), ''),
+        ('report.custom_fingerprint_attendance', 'fa-calendar-alt', 'x.attendance_report_custom', _page('report.custom_fingerprint_attendance'), ''),
+        ('report.custom_employees_report_page', 'fa-file-invoice-dollar', 'x.comprehensive_report_custom', _page('report.custom_employees_report_page'), ''),
+        ('document.documents', 'fa-file-alt', 'nav.documents', _page('document.documents'), ''),
     ]),
     # النسخ الاحتياطي والعمليات الحساسة: للمسؤول وحده، والمسار نفسه
     # يتحقّق من ذلك ولا يكتفي بإخفاء الرابط.
     ('menuSys', 'fa-cog', 'sec.sys', [
-        ('main.settings', 'fa-cog', 'nav.settings', _p('page.settings'), ''),
-        ('branch.branches_list', 'fa-code-branch', 'إدارة الفروع', _any('page.branches', 'page.settings'), ''),
-        ('admin.users_list', 'fa-users-cog', 'nav.users', _p('page.users'), ''),
-        ('admin.roles_list', 'fa-id-card', 'nav.roles', _p('page.roles'), ''),
-        ('translation.index', 'fa-language', 'nav.translations', _p('page.translations'), ''),
-        ('admin.admin_cleanup', 'fa-broom', 'تنظيف السجلات', _p('admin.settings'), ''),
+        ('main.settings', 'fa-cog', 'nav.settings', _page('main.settings'), ''),
+        ('branch.branches_list', 'fa-code-branch', 'إدارة الفروع', _page('branch.branches_list'), ''),
+        ('admin.users_list', 'fa-users-cog', 'nav.users', _page('admin.users_list'), ''),
+        ('admin.roles_list', 'fa-id-card', 'nav.roles', _page('admin.roles_list'), ''),
+        ('translation.index', 'fa-language', 'nav.translations', _page('translation.index'), ''),
+        ('admin.admin_cleanup', 'fa-broom', 'تنظيف السجلات', _page('admin.admin_cleanup'), ''),
         ('backup.index', 'fa-database', 'النسخ الاحتياطي', lambda c: c.admin, ''),
-        ('sensitive.index', 'fa-shield-halved', 'العمليات الحساسة', _p('admin.danger'), 'text-danger'),
+        ('sensitive.index', 'fa-shield-halved', 'العمليات الحساسة', _page('sensitive.index'), 'text-danger'),
     ]),
 ]
 
@@ -188,7 +217,7 @@ def tabs_for(endpoint, can):
             out = []
             for e, icon, label, perm, also in family:
                 try:
-                    ok = can(perm)
+                    ok = all(can(p) for p in route_perms(e))
                 except Exception:
                     ok = False
                 if ok:

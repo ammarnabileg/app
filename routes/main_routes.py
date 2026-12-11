@@ -639,7 +639,11 @@ def api_stats():
     total_documents = conn.execute('SELECT COUNT(*) as count FROM documents').fetchone()['count']
     
     # إجمالي الرواتب
-    total_salary_amount = conn.execute('SELECT SUM(net_salary) as total FROM salaries').fetchone()['total'] or 0
+    # لمن له عرض الرواتب فقط: الرئيسية تُفتح لكل مستخدم داخل.
+    from utils.rbac import RBACService
+    total_salary_amount = None
+    if RBACService.has_permission(session.get('user_id'), 'salary.view'):
+        total_salary_amount = conn.execute('SELECT SUM(net_salary) as total FROM salaries').fetchone()['total'] or 0
     
     # عدد الموظفين حسب القسم
     dept_stats = conn.execute('''
@@ -823,6 +827,7 @@ def api_dashboard_analytics():
 
 @main_bp.route('/api/license/unbind', methods=['POST'])
 @login_required
+@require_permission('admin.settings')
 def unbind_license_hwid():
     """فكّ ارتباط التركيب بالجهاز.
 

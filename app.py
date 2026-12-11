@@ -388,14 +388,6 @@ def sign_response(resp):
     return resp
 
 
-@app.route('/')
-def index():
-    return redirect(url_for('main.index'))
-
-@app.route('/test-trans')
-def test_trans():
-    from flask_babel import gettext
-    return f"Key: placeholder.arabic_name <br> Trans: {gettext('placeholder.arabic_name')} <br> Locale: {get_locale()}"
 
 
 # Register Template Filters
