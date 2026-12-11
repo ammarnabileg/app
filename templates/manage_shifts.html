@@ -53,6 +53,11 @@
                         <label class="form-label">{{ _('x.shift_name') }}</label>
                         <input type="text" class="form-control" id="shiftName" required>
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label">الوصف <span class="text-muted small">(اختياري)</span></label>
+                        <input type="text" class="form-control" id="shiftDescription" maxlength="200"
+                               placeholder="مثلًا: الدوام الإداري من 8 صباحًا إلى 4 عصرًا">
+                    </div>
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label">{{ _('x.time_start') }}</label>
@@ -138,6 +143,9 @@
 {% block scripts %}
 <script>
     let shiftModal;
+    const SHIFTS = {};
+    const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g,
+        c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
     document.addEventListener('DOMContentLoaded', function () {
         shiftModal = new bootstrap.Modal(document.getElementById('shiftModal'));
@@ -153,6 +161,7 @@
                     tbody.innerHTML = '';
 
                     data.shifts.forEach(shift => {
+                        SHIFTS[shift.id] = shift;
                         const flexText = shift.flex_mode === 'any_time'
                             ? `<span class="badge bg-warning text-dark">{{ _('x.fmb_any') }}</span>`
                             : shift.flex_mode === 'fixed_hours'
@@ -171,7 +180,8 @@
 
                         tbody.innerHTML += `
                             <tr>
-                                <td>${shift.name}</td>
+                                <td>${esc(shift.name)}${shift.description
+                                    ? `<div class="small text-muted">${esc(shift.description)}</div>` : ''}</td>
                                 <td>${shift.start_time}</td>
                                 <td>${shift.end_time}</td>
                                 <td>${shift.hours_per_day}</td>
@@ -180,7 +190,7 @@
                                 <td>${presenceText}</td>
                                 <td>
                                     {% if can_open('shift.update_shift_api') %}
-                                    <button class="btn btn-sm btn-outline-primary" onclick='editShift(${JSON.stringify(shift)})'>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="editShift(SHIFTS[${shift.id}])">
                                         <i class="fas fa-edit"></i>
                                     </button>
                                     {% endif %}
@@ -263,6 +273,7 @@
     function editShift(shift) {
         document.getElementById('shiftId').value = shift.id;
         document.getElementById('shiftName').value = shift.name;
+        document.getElementById('shiftDescription').value = shift.description || '';
         document.getElementById('startTime').value = shift.start_time;
         document.getElementById('endTime').value = shift.end_time;
         document.getElementById('hoursPerDay').value = shift.hours_per_day;
@@ -284,6 +295,7 @@
         const data = {
             id: id,
             name: document.getElementById('shiftName').value,
+            description: document.getElementById('shiftDescription').value,
             start_time: document.getElementById('startTime').value,
             end_time: document.getElementById('endTime').value,
             hours_per_day: document.getElementById('hoursPerDay').value,

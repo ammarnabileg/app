@@ -232,8 +232,8 @@
                         <i class="fas fa-calendar-plus me-2"></i>{{ _('btn.manage_leaves') }}
                     </a>
                     {% endif %}
-                    {% if can_open('salary.shift_types') %}
-                    <a href="{{ url_for('salary.shift_types') }}" class="btn btn-outline-primary">
+                    {% if can_open('shift.index') %}
+                    <a href="{{ url_for('shift.index') }}" class="btn btn-outline-primary">
                         <i class="fas fa-business-time me-2"></i>{{ _('btn.shift_types') }}
                     </a>
                     {% endif %}

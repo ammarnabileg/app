@@ -23,22 +23,12 @@
             </a>
             {% endif %}
         </div>
-        {% if fingerprint_available %}
-        {% if can_open('attendance.sync_fingerprint') %}
-        <button class="btn btn-success me-2" onclick="syncDevices()">
-            <i class="fas fa-sync-alt me-2"></i>{{ _('fingerprint.sync_now') }}
-        </button>
-        {% endif %}
-        {% if can_open('attendance.sync_users') %}
+        {# «مزامنة الآن» واحد بس: في بطاقة المزامنة التلقائيّة تحت (البصمات ثم المستخدمون).
+           و«مستخدمو الأجهزة» تبويبٌ في صفحة الأجهزة. #}
+        {% if fingerprint_available and can_open('attendance.sync_users') %}
         <button class="btn btn-primary" onclick="syncUsers()">
             <i class="fas fa-users me-2"></i>{{ _('fingerprint.sync_users') }}
         </button>
-        {% endif %}
-        {% if can_open('attendance.upload_users_page') %}
-        <a href="{{ url_for('attendance.upload_users_page') }}" class="btn btn-info text-white">
-            <i class="fas fa-users-cog me-2"></i>{{ _('x.device_users_management') }}
-        </a>
-        {% endif %}
         {% endif %}
     </div>
 </div>
@@ -56,7 +46,8 @@
             {% endif %}
             {% if autosync.busy %}<span class="badge bg-info ms-1">جارية الآن</span>{% endif %}
             <div class="small text-muted mt-1">
-                «مزامنة الآن» و«مزامنة المستخدمين» يعملان وحدهما، ثم تُرفع البصمات إلى البوّابة.
+                سحب البصمات و«مزامنة المستخدمين» يعملان وحدهما، ثم تُرفع البصمات إلى البوّابة.
+                «مزامنة الآن» تشغّلهما فورًا.
                 {% if autosync.last %}
                     آخر تشغيل: <bdi>{{ autosync.last }}</bdi>{% if autosync.result %} — {{ autosync.result }}{% endif %}.
                     {% if autosync.enabled and autosync.next %} التالي نحو <bdi>{{ autosync.next }}</bdi>.{% endif %}
@@ -217,6 +208,7 @@
         <div class="card">
             <div class="card-header">
                 <h5 class="mb-0"><i class="fas fa-list me-2"></i>{{ _('fingerprint.devices_list') }}</h5>
+                <small class="text-muted">للمتابعة بس. الإضافة والتعديل والفحص من صفحة «أجهزة البصمة».</small>
             </div>
             <div class="card-body">
                 {% if devices %}
@@ -225,20 +217,17 @@
                         <thead>
                             <tr>
                                 <th>{{ _('fingerprint.device_name') }}</th>
-                                <th>{{ _('fingerprint.ip_address') }}</th>
                                 <th>{{ _('fingerprint.status') }}</th>
                                 <th>{{ _('fingerprint.last_sync') }}</th>
-                                <th>{{ _('fingerprint.actions') }}</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for device in devices %}
                             <tr>
                                 <td>
-                                    <strong>{{ device.device_name }}</strong>
-                                </td>
-                                <td>
-                                    <code>{{ device.device_ip }}:{{ device.device_port }}</code>
+                                    {% if can_open('attendance.devices') %}
+                                    <a href="{{ url_for('attendance.devices') }}" class="fw-bold text-decoration-none">{{ device.device_name }}</a>
+                                    {% else %}<strong>{{ device.device_name }}</strong>{% endif %}
                                 </td>
                                 <td>
                                     {% if device.is_active %}
@@ -253,22 +242,6 @@
                                     {% else %}
                                     <small class="text-muted">{{ _('fingerprint.never') }}</small>
                                     {% endif %}
-                                </td>
-                                <td>
-                                    <div class="btn-group btn-group-sm">
-                                        {% if can_open('attendance.test_device_api') %}
-                                        <button class="btn btn-outline-primary" onclick="testDevice({{ device.id }})">
-                                            <i class="fas fa-network-wired"></i> {{ _('btn.test') }}
-                                        </button>
-                                        {% endif %}
-                                        {% if can_open('attendance.delete_device') %}
-                                        <a href="{{ url_for('attendance.delete_device', id=device.id) }}"
-                                            class="btn btn-outline-danger"
-                                            onclick="return confirm('{{ _('msg.confirm_delete') }}')">
-                                            <i class="fas fa-trash"></i>
-                                        </a>
-                                        {% endif %}
-                                    </div>
                                 </td>
                             </tr>
                             {% endfor %}
@@ -332,121 +305,10 @@
     </div>
 </div>
 
-<!-- مودال اختبار الاتصال -->
-<div class="modal fade" id="testConnectionModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">{{ _('fingerprint.test_connection_result') }}</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body" id="testResults">
-                <!-- النتائج ستظهر هنا -->
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _('btn.close') }}</button>
-            </div>
-        </div>
-    </div>
-</div>
 {% endblock %}
 
 {% block scripts %}
 <script>
-    // اختبار الاتصال بجهاز
-    function testDevice(deviceId) {
-        const modal = new bootstrap.Modal(document.getElementById('testConnectionModal'));
-        const resultsDiv = document.getElementById('testResults');
-
-        resultsDiv.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin"></i> {{ _("status.testing_connection") }}</div>';
-        modal.show();
-
-        fetch(`/fingerprint/test/${deviceId}`)
-            .then(async response => {
-                const isJson = response.headers.get('content-type')?.includes('application/json');
-                const data = isJson ? await response.json() : null;
-
-                if (!response.ok) {
-                    const error = (data && data.message) || response.statusText;
-                    return Promise.reject(error);
-                }
-
-                if (!data) {
-                    const text = await response.text();
-                    return Promise.reject(`{{ _("error.invalid_response") }}: ${text.substring(0, 100)}...`);
-                }
-
-                if (data.success) {
-                    const info = data.device_info;
-                    resultsDiv.innerHTML = `
-                    <div class="alert alert-success">
-                        <h6><i class="fas fa-check-circle me-2"></i>{{ _("msg.connection_success") }}</h6>
-                    </div>
-                    <div class="row">
-                        <div class="col-sm-6"><strong>{{ _("device.serial") }}:</strong></div>
-                        <div class="col-sm-6">${info.serial_number}</div>
-                        <div class="col-sm-6"><strong>{{ _("device.platform") }}:</strong></div>
-                        <div class="col-sm-6">${info.platform}</div>
-                        <div class="col-sm-6"><strong>{{ _("device.firmware") }}:</strong></div>
-                        <div class="col-sm-6">${info.firmware_version}</div>
-                        <div class="col-sm-6"><strong>{{ _("device.users_count") }}:</strong></div>
-                        <div class="col-sm-6">${info.users_count}</div>
-                        <div class="col-sm-6"><strong>{{ _("device.attendance_count") }}:</strong></div>
-                        <div class="col-sm-6">${info.attendance_count}</div>
-                    </div>
-                `;
-                } else {
-                    resultsDiv.innerHTML = `
-                    <div class="alert alert-danger">
-                        <h6><i class="fas fa-exclamation-triangle me-2"></i>{{ _("error.connection_failed") }}</h6>
-                        <p class="mb-0">${data.message}</p>
-                    </div>
-                `;
-                }
-            })
-            .catch(error => {
-                resultsDiv.innerHTML = `
-                <div class="alert alert-danger">
-                    <h6><i class="fas fa-exclamation-triangle me-2"></i>{{ _("error.connection_error") }}</h6>
-                    <p class="mb-0">{{ _("error.details") }}: ${error.toString()}</p>
-                </div>
-            `;
-            });
-    }
-
-    // مزامنة الأجهزة
-    function syncDevices() {
-        const btn = event.target;
-        const originalText = btn.innerHTML;
-
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>{{ _("status.syncing") }}...';
-
-        fetch('/fingerprint/sync', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            }
-        })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    showAlert(`{{ _("msg.sync_success") }} ${data.users_synced} {{ _("unit.user") }}{{ _('x.comma_space') }}${data.attendance_synced} {{ _("unit.record") }}`, 'success');
-                    // تحديث الصفحة بعد ثانيتين
-                    setTimeout(() => window.location.reload(), 2000);
-                } else {
-                    showAlert(data.message || '{{ _("error.sync_failed") }}', 'danger');
-                }
-            })
-            .catch(error => {
-                showAlert('{{ _("error.sync_error") }}', 'danger');
-            })
-            .finally(() => {
-                btn.disabled = false;
-                btn.innerHTML = originalText;
-            });
-    }
-
     function syncUsers() {
         const btn = event.target;
         const originalText = btn.innerHTML;

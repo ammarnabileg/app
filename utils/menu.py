@@ -153,7 +153,6 @@ PARENTS = {
     'employee.data_gaps': 'employee.employees',
     'employee.device_new_employees_page': 'employee.employees',
     'eos.print_eos': 'eos.list_eos',
-    'salary.shift_types': 'shift.index',
     'manpower.print_view': 'manpower.index',
     # الحضور والأجهزة
     'report.fingerprint_sync_logs': 'attendance.fingerprint',

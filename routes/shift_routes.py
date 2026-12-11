@@ -85,7 +85,7 @@ def get_shifts_api():
 
 @shift_bp.route('/api/shifts/add', methods=['POST'])
 @login_required
-@require_permission('admin.settings')
+@require_any_permission('admin.settings', 'salary.settings')
 def add_shift_api():
     try:
         data = request.json
@@ -105,15 +105,19 @@ def add_shift_api():
         if flex_mode not in ('none', 'any_time', 'fixed_hours'):
             flex_mode = 'none'
         
+        name = (name or '').strip()
+        description = (data.get('description') or '').strip()
         if not name:
             return jsonify({'success': False, 'message': 'اسم الشفت مطلوب'})
             
         conn = get_db_connection()
         try:
+            if conn.execute('SELECT 1 FROM shift_types WHERE name = ?', (name,)).fetchone():
+                return jsonify({'success': False, 'message': 'فيه شفت بنفس الاسم'})
             cur = conn.execute('''
-                INSERT INTO shift_types (name, start_time, end_time, hours_per_day, presence_start_time, presence_end_time, flex_mode, is_active)
-                VALUES (?, ?, ?, ?, ?, ?, ?, 1)
-            ''', (name, start_time, end_time, hours_per_day, presence_start, presence_end, flex_mode))
+                INSERT INTO shift_types (name, start_time, end_time, hours_per_day, presence_start_time, presence_end_time, flex_mode, description, is_active)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+            ''', (name, start_time, end_time, hours_per_day, presence_start, presence_end, flex_mode, description))
             _apply_split(conn, cur.lastrowid,
                          bool(data.get('is_split')), data.get('periods'))
             conn.execute('UPDATE shift_types SET auto_break = ? WHERE id = ?',
@@ -133,7 +137,7 @@ def add_shift_api():
 
 @shift_bp.route('/api/shifts/update', methods=['POST'])
 @login_required
-@require_permission('admin.settings')
+@require_any_permission('admin.settings', 'salary.settings')
 def update_shift_api():
     try:
         data = request.json
@@ -152,16 +156,29 @@ def update_shift_api():
         if flex_mode not in ('none', 'any_time', 'fixed_hours'):
             flex_mode = 'none'
         
+        name = (name or '').strip()
+        description = (data.get('description') or '').strip()
         if not shift_id or not name:
             return jsonify({'success': False, 'message': 'بيانات غير مكتملة'})
             
         conn = get_db_connection()
         try:
+            old = conn.execute('SELECT name FROM shift_types WHERE id = ?', (shift_id,)).fetchone()
+            if not old:
+                return jsonify({'success': False, 'message': 'الشفت مش موجود'})
+            if conn.execute('SELECT 1 FROM shift_types WHERE name = ? AND id != ?', (name, shift_id)).fetchone():
+                return jsonify({'success': False, 'message': 'فيه شفت بنفس الاسم'})
             conn.execute('''
                 UPDATE shift_types
-                SET name=?, start_time=?, end_time=?, hours_per_day=?, presence_start_time=?, presence_end_time=?, flex_mode=?
+                SET name=?, start_time=?, end_time=?, hours_per_day=?, presence_start_time=?, presence_end_time=?, flex_mode=?, description=?
                 WHERE id=?
-            ''', (name, start_time, end_time, hours_per_day, presence_start, presence_end, flex_mode, shift_id))
+            ''', (name, start_time, end_time, hours_per_day, presence_start, presence_end, flex_mode, description, shift_id))
+            if old['name'] != name:
+                # الموظفون وتاريخ ورديّاتهم مربوطين بالاسم: تغيير الاسم من غير
+                # ما يتنقل معاه بيفصلهم عن ورديّتهم.
+                conn.execute('UPDATE employees SET shift_type = ? WHERE shift_type = ?', (name, old['name']))
+                conn.execute('UPDATE employee_shift_history SET shift_type = ? WHERE shift_type = ?',
+                             (name, old['name']))
             _apply_split(conn, shift_id,
                          bool(data.get('is_split')), data.get('periods'))
             conn.execute('UPDATE shift_types SET auto_break = ? WHERE id = ?',
@@ -181,7 +198,7 @@ def update_shift_api():
 
 @shift_bp.route('/api/shifts/delete/<int:id>', methods=['POST'])
 @login_required
-@require_permission('admin.settings')
+@require_any_permission('admin.settings', 'salary.settings')
 def delete_shift_api(id):
     try:
         conn = get_db_connection()
