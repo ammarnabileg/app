@@ -18,19 +18,27 @@ def system_restart():
 
 @admin_bp.route('/admin/cleanup', methods=['GET', 'POST'])
 @login_required
-@require_permission('admin.settings')
+@require_permission('admin.danger')
 def admin_cleanup():
-    # Only allow if user logic permits, or just rely on the hardcoded password as requested
-    
+    # مسحٌ نهائي لبيانات كاملة: للسوبر أدمن بس، وبكلمة سرّ حسابه هو (كانت كلمة
+    # سرّ ثابتة في الكود، واحدة عند كل العملاء)، ويتسجّل في سجلّ العمليات الحساسة.
     if request.method == 'POST':
-        data = request.get_json()
-        password = data.get('password')
-        actions = data.get('actions', [])
-        
-        if password != '11225588':
-            return jsonify({'success': False, 'message': _('error.incorrect_password')}), 403
-            
+        data = request.get_json(silent=True) or {}
+        password = data.get('password') or ''
+        actions = [a for a in (data.get('actions') or []) if a in CLEANUP_ACTIONS]
+
         conn = get_db_connection()
+        from utils.passwords import verify_password
+        me = conn.execute('SELECT password FROM users WHERE id = ?', (session.get('user_id'),)).fetchone()
+        try:
+            ok = bool(me and me['password'] and verify_password(me['password'], password))
+        except Exception:
+            ok = False
+        if not ok:
+            return jsonify({'success': False, 'message': _('error.incorrect_password')}), 403
+        if not actions:
+            return jsonify({'success': False, 'message': 'اختار حاجة تتمسح'}), 400
+
         try:
             msgs = []
             if 'clear_attendance' in actions:
@@ -51,6 +59,13 @@ def admin_cleanup():
                 conn.execute('DELETE FROM employees')
                 msgs.append(_('msg.employees_cleared'))
                 
+            try:
+                from utils import sensitive_ops
+                sensitive_ops.ensure_schema(conn)
+                sensitive_ops.log(conn, 'admin.cleanup', 'cleanup', None, 'تنظيف السجلات',
+                                  details=', '.join(actions))
+            except Exception:
+                pass
             conn.commit()
             return jsonify({'success': True, 'message': ' '.join(msgs)})
             
@@ -60,6 +75,8 @@ def admin_cleanup():
             pass # conn.close() removed to prevent leak in Flask g
             
     return render_template('admin_cleanup.html')
+
+CLEANUP_ACTIONS = ('clear_attendance', 'clear_logs', 'clear_fingerprint_users', 'clear_employees')
 
 # --- Role Management Routes ---
 
