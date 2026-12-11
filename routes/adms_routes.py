@@ -1002,8 +1002,11 @@ def get_request():
                  # مسح بصمات موظف بس (هو بيفضل متسجّل): «DATA DELETE BIODATA Pin=365».
                  cmd_str = f"C:{cmd_id}:{cmd_type} " + "\t".join(f"{k}={v}" for k, v in payload.items())
             
-            elif cmd_type == 'SET TIME' and _clock_self_sync(conn, device['id']):
+            elif (cmd_type == 'SET TIME' and _clock_self_sync(conn, device['id'])
+                  and not __import__('utils.device_clock', fromlist=['x']).manual_minutes(conn, device['id'])):
                  # الجهاز بيسأل عن الوقت بنفسه (/iclock/rtdata) — الأمر القديم بيقدّمه ساعة: مايتبعتش.
+                 # إلا لو المسؤول حدّد له «تعديل وقت» يدوي: ساعتها بيتبعتله الأمر بالوقت المعدّل، لأن
+                 # أجهزة زي BZD مابتسألش عن الوقت تاني بعد أول مرة (حتى بعد إعادة التشغيل).
                  conn.execute("UPDATE adms_commands SET status = 'SKIPPED', updated_at = CURRENT_TIMESTAMP WHERE id = ?",
                               (cmd_id,))
                  adms_protocol_logger.info(f"SET TIME skipped | SN: {sn} | الجهاز بياخد وقته من /iclock/rtdata")

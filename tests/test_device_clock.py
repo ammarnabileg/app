@@ -270,3 +270,17 @@ def test_settings_page_sets_a_per_device_offset_and_the_rtdata_reply_uses_it(env
     assert abs(rt() - (before - 5 * 3600)) <= 5, 'الوقت المرسَل للجهاز ده اتأخّر ٥ ساعات'
     c.post('/settings/device-clock', data={'manual_device': str(did), f'manual_{did}': '0'})
     assert dc.manual_minutes(con, did) == 0
+
+
+def test_a_self_syncing_device_with_a_manual_offset_does_get_set_time(adms):
+    """BZD: سأل عن الوقت مرّة (9/12) وماسألش تاني حتى بعد إعادة التشغيل — فلو له «تعديل وقت» يدوي،
+    بيتبعتله أمر الضبط بالوقت المعدّل بدل ما يستنّى سؤال مابييجيش."""
+    c, con = adms
+    c.get('/iclock/rtdata?SN=SNADMS1&type=time')
+    from utils import device_clock as dc
+    base = dc.device_epoch(device_id=2, conn=con)
+    dc.set_manual(con, 2, -300)
+    from utils.fingerprint_utils import queue_adms_set_time
+    queue_adms_set_time(2)
+    sent = _sent_epoch(c, con)
+    assert abs(sent - (base - 5 * 3600)) <= 5
