@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, jsonify
+from flask import Blueprint, render_template, request, jsonify, redirect, url_for
 from datetime import date, datetime, timedelta
 import calendar
 import math
@@ -493,28 +493,9 @@ def fingerprint_attendance_api():
 
 @report_bp.route('/fingerprint/attendance_new')
 @login_required
-@require_permission('report.view')
 def fingerprint_attendance_new():
-    today = date.today()
-    start_date = request.args.get('start_date', today.replace(day=1).strftime('%Y-%m-%d'))
-    end_date = request.args.get('end_date', today.strftime('%Y-%m-%d'))
-    try:
-        start_d = datetime.strptime(start_date, '%Y-%m-%d').date()
-        end_d = datetime.strptime(end_date, '%Y-%m-%d').date()
-    except ValueError:
-        start_date = today.replace(day=1).strftime('%Y-%m-%d')
-        end_date = today.strftime('%Y-%m-%d')
-        start_d = today.replace(day=1)
-        end_d = today
-    days_diff = (end_d - start_d).days + 1
-    if days_diff < 1 or days_diff > 365:
-        days_diff = 1
-    days_names = []
-    arabic_days = ['اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت', 'أحد']
-    for i in range(days_diff):
-        d_date = start_d + timedelta(days=i)
-        days_names.append((d_date.strftime('%Y-%m-%d'), arabic_days[d_date.weekday()]))
-    return render_template('attendance_new.html', start_date=start_date, end_date=end_date, days_diff=days_diff, days_names=days_names)
+    """قديمة: نُقلت إلى ملخص الحضور لفترة مخصصة."""
+    return redirect(url_for('report.custom_fingerprint_attendance', **request.args))
 
 @report_bp.route('/fingerprint/custom_attendance_summary')
 @login_required
@@ -736,52 +717,9 @@ def custom_fingerprint_attendance_api():
 
 @report_bp.route('/fingerprint/monthly_employees_report_new')
 @login_required
-@require_permission('report.view')
 def monthly_employees_report_new_page():
-    today = date.today()
-    start_date = request.args.get('start_date', today.replace(day=1).strftime('%Y-%m-%d'))
-    end_date = request.args.get('end_date', today.strftime('%Y-%m-%d'))
-    try:
-        start_d = datetime.strptime(start_date, '%Y-%m-%d').date()
-        end_d = datetime.strptime(end_date, '%Y-%m-%d').date()
-    except ValueError:
-        start_date = today.replace(day=1).strftime('%Y-%m-%d')
-        end_date = today.strftime('%Y-%m-%d')
-        start_d = today.replace(day=1)
-        end_d = today
-    days_diff = (end_d - start_d).days + 1
-    if days_diff < 1 or days_diff > 365:
-        days_diff = 1
-    arabic_days = ['اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت', 'أحد']
-    days_names = []
-    for i in range(days_diff):
-        d_date = start_d + timedelta(days=i)
-        days_names.append(arabic_days[d_date.weekday()])
-    conn = get_db_connection()
-    try:
-        allowed_dept = get_allowed_department_name()
-        if allowed_dept:
-            departments = [allowed_dept]
-        else:
-            depts_rows = conn.execute("SELECT DISTINCT department FROM employees WHERE department IS NOT NULL AND department != '' ORDER BY department").fetchall()
-            departments = [r['department'] for r in depts_rows]
-            
-        pos_query = "SELECT DISTINCT position FROM employees WHERE position IS NOT NULL AND position != ''"
-        pos_params = []
-        if allowed_dept:
-            pos_query += " AND department = ?"
-            pos_params.append(allowed_dept)
-        pos_query += " ORDER BY position"
-        
-        pos_rows = conn.execute(pos_query, pos_params).fetchall()
-        positions = [r['position'] for r in pos_rows]
-        
-        leave_types = conn.execute("SELECT id, name FROM leave_types ORDER BY name").fetchall()
-    finally:
-        pass # conn.close() removed to prevent leak in Flask g
-        
-    selected_dept = allowed_dept if allowed_dept else request.args.get('dept', '')
-    return render_template('monthly_employees_report_new.html', start_date=start_date, end_date=end_date, days_diff=days_diff, days_names=days_names, departments=departments, positions=positions, leave_types=leave_types, selected_dept=selected_dept, selected_pos=request.args.get('pos', ''))
+    """قديمة: نُقلت إلى التقرير الشامل للموظفين."""
+    return redirect(url_for('report.custom_employees_report_page', **request.args))
 
 @report_bp.route('/fingerprint/custom_employees_report')
 @login_required
