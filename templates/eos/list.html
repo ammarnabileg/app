@@ -45,7 +45,13 @@
                             <td class="fw-bold">{{ "%.3f"|format(record.net_payout or 0) }}</td>
                             <td>{% if can_open('eos.print_eos') %}<a class="btn btn-sm btn-outline-secondary" target="_blank"
                                    href="{{ url_for('eos.print_eos', rec_id=record.id) }}">
-                                   <i class="fas fa-print"></i></a>{% endif %}</td>
+                                   <i class="fas fa-print"></i></a>{% endif %}
+                                {% if can_open('eos.cancel_eos') %}<form method="post" class="d-inline"
+                                      action="{{ url_for('eos.cancel_eos', rec_id=record.id) }}"
+                                      onsubmit="return confirm('إلغاء سجل إنهاء الخدمة هذا؟ لو مفيش سجل تاني للموظف هيرجع نشط.');">
+                                    {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+                                    <button class="btn btn-sm btn-outline-danger" title="إلغاء السجل"><i class="fas fa-times"></i></button>
+                                </form>{% endif %}</td>
                         </tr>
                         {% else %}
                         <tr>

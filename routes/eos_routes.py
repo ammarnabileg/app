@@ -266,6 +266,15 @@ def terminate_employee():
             flash(gettext('x.f_employee_not_found'), "danger")
             return redirect(url_for('eos.terminate_employee'))
             
+        prev = conn.execute("SELECT id, termination_date FROM end_of_service_records "
+                            "WHERE employee_id = ? ORDER BY id DESC LIMIT 1",
+                            (employee_id,)).fetchone()
+        if prev:
+            # كان بيتسجّل إنهاءُ خدمة تاني لنفس الموظف (سجلّين بصافيين مختلفين).
+            # التصحيح بإلغاء السجل القديم من قائمة نهاية الخدمة ثم الإنهاء من جديد.
+            flash(f"الموظف له إنهاء خدمة مسجَّل بالفعل (بتاريخ {prev['termination_date']}). "
+                  "للتصحيح ألغِ السجل القديم من قائمة نهاية الخدمة ثم أعد الإنهاء.", "danger")
+            return redirect(url_for('eos.list_eos'))
         err = _validate_reason(emp, reason, request.form.get('art41_clause'),
                                notes)
         if err:
@@ -325,6 +334,10 @@ def terminate_employee():
                                user_id=session.get('user_id'),
                                source='eos_settlement',
                                note=eos_reason_label(reason) if reason else None)
+            if emp['is_active']:
+                log_employee_event(conn, int(employee_id), 'is_active', '1', '0',
+                                   'status', user_id=session.get('user_id'),
+                                   source='eos_settlement')
         except Exception as _e:
             print(f'audit log failed on EOS: {_e}')
         conn.commit()
@@ -387,6 +400,52 @@ def list_eos():
     ''').fetchall()
     pass # conn.close() removed to prevent leak in Flask g
     return render_template('eos/list.html', records=records)
+
+
+@eos_bp.route('/eos/cancel/<int:rec_id>', methods=['POST'])
+@login_required
+@require_permission('page.eos')
+def cancel_eos(rec_id):
+    """يلغي سجل إنهاء خدمة (لتصحيح سجلّ مكرَّر أو خاطئ). لو مافضلش للموظف
+    سجلّ تاني يرجع نشطًا ويتمسح تاريخ نهاية خدمته — ويتسجّل كله في سجلّ الموظف."""
+    conn = get_db_connection()
+    rec = conn.execute("SELECT * FROM end_of_service_records WHERE id = ?",
+                       (rec_id,)).fetchone()
+    if not rec:
+        flash("السجل غير موجود.", "danger")
+        return redirect(url_for('eos.list_eos'))
+    emp_id = rec['employee_id']
+    uid = session.get('user_id')
+    from utils.payroll_engine import log_employee_event
+    conn.execute("DELETE FROM end_of_service_records WHERE id = ?", (rec_id,))
+    log_employee_event(conn, emp_id, 'end_of_service_record',
+                       f"#{rec_id} {rec['termination_date']} {rec['reason']} صافي {rec['net_payout']}",
+                       'ملغي', 'status', user_id=uid, source='eos_cancel')
+    left = conn.execute("SELECT termination_date FROM end_of_service_records "
+                        "WHERE employee_id = ? ORDER BY id DESC LIMIT 1", (emp_id,)).fetchone()
+    emp = conn.execute("SELECT is_active, end_of_service_date FROM employees WHERE id = ?",
+                       (emp_id,)).fetchone()
+    msg = "تم إلغاء سجل إنهاء الخدمة."
+    if left:
+        if emp and emp['end_of_service_date'] != left['termination_date']:
+            conn.execute("UPDATE employees SET end_of_service_date = ? WHERE id = ?",
+                         (left['termination_date'], emp_id))
+            log_employee_event(conn, emp_id, 'end_of_service_date', emp['end_of_service_date'] or '',
+                               left['termination_date'], 'status', user_id=uid, source='eos_cancel')
+    elif emp:
+        conn.execute("UPDATE employees SET is_active = 1, end_of_service_date = NULL WHERE id = ?",
+                     (emp_id,))
+        log_employee_event(conn, emp_id, 'end_of_service_date', emp['end_of_service_date'] or '',
+                           '', 'status', user_id=uid, source='eos_cancel')
+        if not emp['is_active']:
+            log_employee_event(conn, emp_id, 'is_active', '0', '1', 'status',
+                               user_id=uid, source='eos_cancel')
+        msg += " الموظف رجع نشطًا — راجع حالته وأعد إضافته لجهاز البصمة لو لزم."
+    if rec['loans_deducted']:
+        msg += " تنبيه: السلف التي سُوّيت مع هذا الإنهاء لم تُرجَع تلقائيًا، راجعها."
+    conn.commit()
+    flash(msg, "success")
+    return redirect(url_for('eos.list_eos'))
 
 
 @eos_bp.route('/eos/print/<int:rec_id>')
