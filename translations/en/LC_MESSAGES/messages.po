@@ -10246,6 +10246,60 @@ msgstr "Could not read the file"
 msgid "menu.attendance"
 msgstr "Attendance"
 
+msgid "dash2.approvals"
+msgstr "Approvals"
+
+msgid "dash2.attendance_today"
+msgstr "Today's attendance"
+
+msgid "dash2.company_card"
+msgstr "Company card"
+
+msgid "dash2.documents"
+msgstr "Documents"
+
+msgid "dash2.expired"
+msgstr "Expired"
+
+msgid "dash2.hello"
+msgstr "Hello"
+
+msgid "dash2.leaves"
+msgstr "Leaves"
+
+msgid "dash2.new_joiners"
+msgstr "New joiners"
+
+msgid "dash2.no_expiring"
+msgstr "No documents expiring soon"
+
+msgid "dash2.not_punched"
+msgstr "Not punched"
+
+msgid "dash2.payroll_stats"
+msgstr "Payroll"
+
+msgid "dash2.present"
+msgstr "Present"
+
+msgid "dash2.requests_status"
+msgstr "Requests status"
+
+msgid "dash2.salaries"
+msgstr "Salaries"
+
+msgid "dash2.st_approved"
+msgstr "Approved"
+
+msgid "dash2.st_pending"
+msgstr "Pending"
+
+msgid "dash2.st_rejected"
+msgstr "Rejected"
+
+msgid "dash2.view_all"
+msgstr "View all"
+
 #~ msgid "btn.back"
 #~ msgstr "Back"
 

@@ -341,3 +341,56 @@ msgstr ""
 msgid "login.verifying"
 msgstr ""
 
+msgid "dash2.approvals"
+msgstr ""
+
+msgid "dash2.attendance_today"
+msgstr ""
+
+msgid "dash2.company_card"
+msgstr ""
+
+msgid "dash2.documents"
+msgstr ""
+
+msgid "dash2.expired"
+msgstr ""
+
+msgid "dash2.hello"
+msgstr ""
+
+msgid "dash2.leaves"
+msgstr ""
+
+msgid "dash2.new_joiners"
+msgstr ""
+
+msgid "dash2.no_expiring"
+msgstr ""
+
+msgid "dash2.not_punched"
+msgstr ""
+
+msgid "dash2.payroll_stats"
+msgstr ""
+
+msgid "dash2.present"
+msgstr ""
+
+msgid "dash2.requests_status"
+msgstr ""
+
+msgid "dash2.salaries"
+msgstr ""
+
+msgid "dash2.st_approved"
+msgstr ""
+
+msgid "dash2.st_pending"
+msgstr ""
+
+msgid "dash2.st_rejected"
+msgstr ""
+
+msgid "dash2.view_all"
+msgstr ""

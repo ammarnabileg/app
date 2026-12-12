@@ -704,7 +704,7 @@ def api_recent_activities():
     
     # آخر طلبات الإجازات
     recent_leaves = conn.execute('''
-        SELECT lr.start_date, lr.days_count, e.name, e.arabic_name, lt.name as leave_type 
+        SELECT lr.start_date, lr.days_count, lr.status, e.name, e.arabic_name, lt.name as leave_type 
         FROM leave_requests lr 
         JOIN employees e ON lr.employee_id = e.id 
         JOIN leave_types lt ON lr.leave_type_id = lt.id 

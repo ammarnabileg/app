@@ -10190,6 +10190,60 @@ msgstr "تعذّرت قراءة الملف"
 msgid "menu.attendance"
 msgstr "الحضور"
 
+msgid "dash2.approvals"
+msgstr "الموافقات"
+
+msgid "dash2.attendance_today"
+msgstr "حضور اليوم"
+
+msgid "dash2.company_card"
+msgstr "بطاقة الشركة"
+
+msgid "dash2.documents"
+msgstr "الوثائق"
+
+msgid "dash2.expired"
+msgstr "منتهية"
+
+msgid "dash2.hello"
+msgstr "مرحبًا"
+
+msgid "dash2.leaves"
+msgstr "الإجازات"
+
+msgid "dash2.new_joiners"
+msgstr "المنضمّون حديثًا"
+
+msgid "dash2.no_expiring"
+msgstr "لا وثائق تنتهي قريبًا"
+
+msgid "dash2.not_punched"
+msgstr "لم يبصم"
+
+msgid "dash2.payroll_stats"
+msgstr "إحصائيات الرواتب"
+
+msgid "dash2.present"
+msgstr "حاضر"
+
+msgid "dash2.requests_status"
+msgstr "حالة الطلبات"
+
+msgid "dash2.salaries"
+msgstr "الرواتب"
+
+msgid "dash2.st_approved"
+msgstr "معتمد"
+
+msgid "dash2.st_pending"
+msgstr "معلّق"
+
+msgid "dash2.st_rejected"
+msgstr "مرفوض"
+
+msgid "dash2.view_all"
+msgstr "عرض الكل"
+
 #~ msgid "btn.back"
 #~ msgstr "عودة"
 

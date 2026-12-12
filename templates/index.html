@@ -3,425 +3,385 @@
 {% block title %}{{ _('dashboard.title') }}{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-    <h1 class="h2">{{ _('dashboard.header') }}</h1>
-    <div class="btn-toolbar mb-2 mb-md-0">
-        <div class="btn-group me-2">
-            <span class="text-muted">{{ _('dashboard.welcome_msg') }}</span>
+{# لوحة التحكم — التصميم الجديد. كل رقم من مصدره الحقيقي:
+   /api/dashboard/analytics (الدفتر، الحضور، الطلبات) و /api/recent-activities. #}
+<div class="dsh">
+
+  <!-- الترحيب + آخر المنضمّين -->
+  <div class="dsh-hero">
+    <div>
+      <h1 class="dsh-hello">{{ _('dash2.hello') }}، <span>{{ session.full_name or session.username }}</span></h1>
+      <p class="dsh-sub">{{ settings.company_name if settings and settings.company_name else '' }}<span class="dsh-dot">·</span><span id="dshToday"></span></p>
+    </div>
+    <div class="dsh-faces" id="dshFaces" aria-label="{{ _('dash2.new_joiners') }}"></div>
+  </div>
+
+  <!-- اختصارات المهام -->
+  <nav class="dsh-quick" aria-label="{{ _('dashboard.quick_actions') }}">
+    {% if can_open('leave.leaves') %}
+    <a href="{{ url_for('leave.leaves') }}"><span class="dsh-count" id="dshQPending" hidden></span>{{ _('dash2.approvals') }}</a>
+    {% endif %}
+    {% if can_open('employee.add_employee') %}
+    <a href="{{ url_for('employee.add_employee') }}"><i class="fas fa-user-plus"></i>{{ _('btn.add_employee') }}</a>
+    {% endif %}
+    {% if can_open('payroll.monthly_sheet') %}
+    <a href="{{ url_for('payroll.monthly_sheet') }}"><i class="fas fa-calculator"></i>{{ _('btn.manage_salaries') }}</a>
+    {% endif %}
+    {% if can_open('document.documents') %}
+    <a href="{{ url_for('document.documents') }}">{% if expiry_alerts %}<span class="dsh-count dsh-count--warn">{{ expiry_alerts|length }}</span>{% endif %}{{ _('dash2.documents') }}</a>
+    {% endif %}
+    {% if can_open('shift.index') %}
+    <a href="{{ url_for('shift.index') }}"><i class="fas fa-business-time"></i>{{ _('btn.shift_types') }}</a>
+    {% endif %}
+  </nav>
+
+  <!-- الصف الأول: الرواتب · بطاقة الشركة · حضور اليوم -->
+  <div class="dsh-grid">
+    <section class="dsh-card dsh-pay">
+      <header class="dsh-h"><h2>{{ _('dash2.payroll_stats') }}</h2>
+        <span class="dsh-muted small">{{ _('x.dash_ledger_only') }}</span></header>
+      <div class="dsh-big"><b id="dshNet">—</b> <small>{{ currency_symbol if currency_symbol is defined else '' }}</small></div>
+      <div class="dsh-pay-foot">
+        <div><b id="dshPayEmp">—</b><small id="dshPayLbl">{{ _('x.st_employees') }}</small></div>
+        <div class="dsh-bars" id="dshBars"></div>
+      </div>
+    </section>
+
+    <section class="dsh-idcard" aria-label="{{ _('dash2.company_card') }}">
+      <div class="dsh-id-top"><span>{{ _('dash2.company_card') }}</span><i class="fas fa-building"></i></div>
+      <div class="dsh-id-num" id="dshPeriod">—</div>
+      <div class="dsh-id-meta"><span id="dshPeriodStatus"></span></div>
+      <div class="dsh-id-name">{{ settings.company_name if settings and settings.company_name else _('app.name') }}</div>
+      <div class="dsh-id-row">
+        <div><small>{{ _('x.dash_active') }}</small><b id="dshActive">—</b></div>
+        <div><small>{{ _('x.dash_joined_12m') }}</small><b id="dshJoined">—</b></div>
+        <div><small>{{ _('x.dash_left_12m') }}</small><b id="dshLeft">—</b></div>
+      </div>
+    </section>
+
+    <section class="dsh-card dsh-att">
+      <header class="dsh-h"><h2>{{ _('dash2.attendance_today') }}</h2></header>
+      <ul class="dsh-legend">
+        <li><i class="dsh-sw dsh-sw--ok"></i>{{ _('dash2.present') }} <b id="dshPresent">—</b></li>
+        <li><i class="dsh-sw dsh-sw--leave"></i>{{ _('x.dash_on_leave') }} <b id="dshOnLeave">—</b></li>
+        <li><i class="dsh-sw dsh-sw--off"></i>{{ _('dash2.not_punched') }} <b id="dshAbsent">—</b></li>
+      </ul>
+      <div class="dsh-gauge" id="dshGauge"></div>
+    </section>
+  </div>
+
+  <!-- الصف الثاني: آخر النشاطات · حالة الطلبات · الوثائق -->
+  <div class="dsh-grid dsh-grid--2">
+    <section class="dsh-card dsh-latest">
+      <header class="dsh-h"><h2>{{ _('dashboard.recent_activities') }}</h2>
+        <div class="dsh-seg" role="group" aria-label="{{ _('dashboard.recent_activities') }}">
+          <button type="button" data-k="leaves" aria-pressed="true">{{ _('dash2.leaves') }}</button>
+          <button type="button" data-k="employees" aria-pressed="false">{{ _('dash2.new_joiners') }}</button>
+          <button type="button" data-k="salaries" aria-pressed="false">{{ _('dash2.salaries') }}</button>
         </div>
-    </div>
-</div>
+      </header>
+      <div id="recent-activities" class="dsh-list"><div class="dsh-empty">{{ _('msg.loading') }}</div></div>
+    </section>
 
-<!-- تنبيهات انتهاء صلاحية الوثائق -->
-{% if expiry_alerts %}
-<div class="alert alert-warning alert-dismissible fade show shadow-sm border-end border-4 border-warning" role="alert">
-    <div class="d-flex align-items-start">
-        <div class="flex-shrink-0">
-            <i class="fas fa-exclamation-triangle fa-2x text-warning me-3"></i>
+    <div class="dsh-stack">
+      <section class="dsh-card">
+        <header class="dsh-h"><h2>{{ _('dash2.requests_status') }}</h2>
+          {% if can_open('leave.leaves') %}<a class="dsh-link" href="{{ url_for('leave.leaves') }}">{{ _('dash2.view_all') }}</a>{% endif %}</header>
+        <div class="dsh-pair">
+          <div><b id="dshPending">—</b><small>{{ _('stats.pending_leaves') }}</small></div>
+          <div><b id="dshLoans">—</b><small>{{ _('x.dash_loans_outstanding') }}</small></div>
         </div>
-        <div class="flex-grow-1">
-            <h6 class="alert-heading mb-2">
-                <i class="fas fa-clock me-2"></i>
-                {{ _('alert.docs_expiry.title') }}
-                <span class="badge bg-warning text-dark ms-2">{{ expiry_alerts|length }}</span>
-            </h6>
-            <div class="row">
-                {% for alert in expiry_alerts %}
-                <div class="col-md-6 mb-2">
-                    <div
-                        class="d-flex align-items-center p-2 rounded {% if alert.severity == 'danger' %}bg-danger bg-opacity-10 border border-danger{% else %}bg-warning bg-opacity-10 border border-warning{% endif %}">
-                        <i
-                            class="fas {% if alert.severity == 'danger' %}fa-times-circle text-danger{% else %}fa-exclamation-triangle text-warning{% endif %} me-2"></i>
-                        <div class="flex-grow-1">
-                            <small
-                                class="{% if alert.severity == 'danger' %}text-danger{% else %}text-warning{% endif %} fw-bold">
-                                {{ alert.message }}
-                            </small>
-                        </div>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-            {% if can_open('document.documents') %}
-            <div class="mt-3">
-                <a href="{{ url_for('document.documents') }}" class="btn btn-warning btn-sm me-2">
-                    <i class="fas fa-file-alt me-1"></i>{{ _('btn.view_all_docs') }}
-                </a>
-                <a href="{{ url_for('document.documents') }}" class="btn btn-outline-warning btn-sm">
-                    <i class="fas fa-upload me-1"></i>{{ _('btn.upload_new_doc') }}
-                </a>
-            </div>
-            {% endif %}
+        <div class="dsh-meter" id="dshMeter"><span></span></div>
+      </section>
+
+      <section class="dsh-card">
+        <header class="dsh-h"><h2>{{ _('alert.docs_expiry.title') }}</h2>
+          {% if expiry_alerts %}<span class="badge bg-warning">{{ expiry_alerts|length }}</span>{% endif %}</header>
+        {% if expiry_alerts %}
+        <ul class="dsh-docs">
+          {% for alert in expiry_alerts[:4] %}
+          {% set d = alert.document %}
+          <li>
+            <div><b>{{ d.employee_name }}</b><small>{{ d.document_type }}</small></div>
+            <span class="badge {{ 'bg-danger' if alert.severity == 'danger' else 'bg-warning' }}">
+              <i class="fas {{ 'fa-circle-xmark' if alert.severity == 'danger' else 'fa-clock' }}"></i>
+              {% if alert.severity == 'danger' %}{{ _('dash2.expired') }}{% else %}{{ d.days_remaining }} {{ _('unit.days') }}{% endif %}
+            </span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% if can_open('document.documents') %}
+        <div class="dsh-actions">
+          <a href="{{ url_for('document.documents') }}" class="btn btn-sm btn-outline-secondary">{{ _('btn.view_all_docs') }}</a>
+          <a href="{{ url_for('document.documents') }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-upload"></i>{{ _('btn.upload_new_doc') }}</a>
         </div>
-        <button type="button" class="btn-close ms-2" data-bs-dismiss="alert"></button>
+        {% endif %}
+        {% else %}
+        <div class="dsh-empty"><i class="fas fa-circle-check"></i> {{ _('dash2.no_expiring') }}</div>
+        {% endif %}
+      </section>
     </div>
-</div>
-{% endif %}
+  </div>
 
-<!-- ملخص النظام -->
-<div class="row g-3 mb-2" id="dashKpis"></div>
+  <!-- الصف الثالث: توزيعات الفريق -->
+  <div class="dsh-grid dsh-grid--3">
+    <section class="dsh-card"><header class="dsh-h"><h2>{{ _('x.dash_by_department') }}</h2></header><div id="chartDept"></div></section>
+    <section class="dsh-card"><header class="dsh-h"><h2>{{ _('x.dash_tenure') }}</h2></header><div id="chartTenure"></div></section>
+    <section class="dsh-card"><header class="dsh-h"><h2>{{ _('x.dash_by_nationality') }}</h2></header><div id="chartNat"></div></section>
+  </div>
 
-<!-- تحليلات -->
-<div class="row g-3 mb-3">
-    <div class="col-lg-7">
-        <div class="card h-100"><div class="card-header py-2">
-            <b><i class="fas fa-chart-line me-2"></i>{{ _('x.dash_payroll_trend') }}</b>
-            <span class="small text-muted ms-2">{{ _('x.dash_ledger_only') }}</span>
-        </div><div class="card-body" id="chartTrend"></div></div>
+  <!-- معلومات النظام: مطويّة -->
+  <details class="dsh-card dsh-info">
+    <summary>{{ _('dashboard.system_info') }}</summary>
+    <div class="dsh-info-b">
+      <div>
+        <h3>{{ _('dashboard.system_features') }}</h3>
+        <ul>
+          <li>{{ _('feature.emp_management') }}</li><li>{{ _('feature.salary_calc') }}</li>
+          <li>{{ _('feature.leave_system') }}</li><li>{{ _('feature.shift_tracking') }}</li>
+          <li>{{ _('feature.doc_management') }}</li>
+        </ul>
+      </div>
+      <div>
+        <h3>{{ _('dashboard.company_info') }}</h3>
+        <ul>
+          <li>{{ settings.company_name }}</li>
+          {% if settings.company_address %}<li>{{ settings.company_address }}</li>{% endif %}
+          {% if settings.company_phone %}<li dir="ltr">{{ settings.company_phone }}</li>{% endif %}
+          {% if settings.company_email %}<li>{{ settings.company_email }}</li>{% endif %}
+        </ul>
+      </div>
     </div>
-    <div class="col-lg-5">
-        <div class="card h-100"><div class="card-header py-2">
-            <b><i class="fas fa-building me-2"></i>{{ _('x.dash_by_department') }}</b>
-        </div><div class="card-body" id="chartDept"></div></div>
-    </div>
+  </details>
 </div>
 
-<div class="row g-3 mb-3">
-    <div class="col-lg-6">
-        <div class="card h-100"><div class="card-header py-2">
-            <b><i class="fas fa-hourglass-half me-2"></i>{{ _('x.dash_tenure') }}</b>
-        </div><div class="card-body" id="chartTenure"></div></div>
-    </div>
-    <div class="col-lg-6">
-        <div class="card h-100"><div class="card-header py-2">
-            <b><i class="fas fa-globe me-2"></i>{{ _('x.dash_by_nationality') }}</b>
-        </div><div class="card-body" id="chartNat"></div></div>
-    </div>
-</div>
+<style>
+.dsh { --g: 20px; }
+.dsh-hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin: 4px 0 18px; }
+.dsh-hello { font-size: clamp(26px, 2.6vw, 38px); font-weight: 700; margin: 0; line-height: 1.3; }
+.dsh-hello span { color: var(--md-n500); }
+.dsh-sub { margin: 4px 0 0; color: var(--md-n500); font-size: .9rem; }
+.dsh-dot { margin: 0 8px; }
+.dsh-faces { display: flex; gap: 8px; background: var(--md-n0); border: 1px solid var(--md-n200); border-radius: 14px; padding: 10px 14px; min-height: 64px; align-items: center; }
+.dsh-faces:empty { display: none; }
+.dsh-face { position: relative; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--md-n100); color: var(--md-n700); font-weight: 600; font-size: .9rem; border: 1px solid var(--md-n200); }
+.dsh-face::after { content: ""; position: absolute; inset-block-end: -1px; inset-inline-end: -1px; width: 12px; height: 12px;
+  border-radius: 50%; background: #16a34a; border: 2px solid var(--md-n0); }
+
+.dsh-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: var(--g); }
+.dsh-quick a { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 16px; border-radius: 999px;
+  background: var(--md-n0); border: 1px solid var(--md-n200); color: var(--md-n800); font-weight: 500; font-size: .9rem; text-decoration: none; }
+.dsh-quick a:hover { background: var(--md-n100); color: var(--md-n900); }
+.dsh-quick i { color: var(--md-n500); font-size: .85rem; }
+.dsh-count { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--md-p); color: #fff;
+  display: inline-grid; place-items: center; font-size: .72rem; font-weight: 600; }
+.dsh-count--warn { background: #f59e0b; }
+
+.dsh-grid { display: grid; grid-template-columns: 5fr 4fr 3fr; gap: var(--g); margin-bottom: var(--g); }
+.dsh-grid--2 { grid-template-columns: 7fr 5fr; }
+.dsh-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dsh-stack { display: grid; gap: var(--g); align-content: start; }
+.dsh-card { background: var(--md-n0); border: 1px solid var(--md-n200); border-radius: 16px; padding: 22px; min-width: 0; }
+.dsh-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.dsh-h h2 { font-size: 1.02rem; font-weight: 600; margin: 0; }
+.dsh-muted { color: var(--md-n500); }
+.dsh-link { font-size: .85rem; color: var(--md-n600); text-decoration: none; }
+.dsh-link:hover { color: var(--md-n900); }
+.dsh-empty { color: var(--md-n500); font-size: .9rem; text-align: center; padding: 22px 0; }
+
+/* الرواتب */
+.dsh-pay { display: flex; flex-direction: column; }
+.dsh-big b { font-size: 2.3rem; font-weight: 700; letter-spacing: -.01em; }
+.dsh-big small { color: var(--md-n500); font-size: .95rem; }
+.dsh-pay-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: auto; padding-top: 18px; }
+.dsh-pay-foot > div:first-child b { font-size: 1.1rem; display: block; }
+.dsh-pay-foot small { color: var(--md-n500); font-size: .8rem; }
+.dsh-bars { display: flex; align-items: flex-end; gap: 8px; height: 110px; flex: 0 1 60%; }
+.dsh-bars .bar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: .7rem; color: var(--md-n500); height: 100%; justify-content: flex-end; }
+.dsh-bars .bar u { display: block; width: 100%; border-radius: 8px; background: var(--md-n200); min-height: 6px; }
+.dsh-bars .bar:last-child u { background: var(--md-p); }
+
+/* بطاقة الشركة */
+.dsh-idcard { border-radius: 16px; padding: 22px; color: #fff; display: flex; flex-direction: column; gap: 10px; min-width: 0;
+  background: radial-gradient(120% 140% at 0% 100%, #3a3e48 0, #1d1f25 55%, #121317 100%); }
+.dsh-id-top { display: flex; justify-content: space-between; align-items: center; color: rgba(255,255,255,.7); font-size: .85rem; }
+.dsh-id-num { font-size: 1.6rem; letter-spacing: 3px; font-weight: 600; direction: ltr; text-align: end; margin-top: 8px; }
+.dsh-id-meta { color: rgba(255,255,255,.7); font-size: .85rem; }
+.dsh-id-name { font-size: 1.35rem; font-weight: 700; margin-top: auto; }
+.dsh-id-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255,255,255,.14); padding-top: 12px; }
+.dsh-id-row small { display: block; color: rgba(255,255,255,.6); font-size: .72rem; }
+.dsh-id-row b { font-size: 1.05rem; }
+
+/* الحضور */
+.dsh-att { display: flex; flex-direction: column; }
+.dsh-legend { list-style: none; padding: 0; margin: 0 0 6px; font-size: .85rem; color: var(--md-n600); display: grid; gap: 4px; }
+.dsh-legend b { color: var(--md-n900); margin-inline-start: 4px; }
+.dsh-sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 6px; }
+.dsh-sw--ok { background: var(--md-p); } .dsh-sw--leave { background: #f59e0b; } .dsh-sw--off { background: var(--md-n300); }
+.dsh-gauge { margin-top: auto; position: relative; }
+.dsh-gauge svg { width: 100%; max-width: 220px; display: block; margin: 0 auto; }
+.dsh-gauge b { position: absolute; inset-inline: 0; bottom: 4px; text-align: center; font-size: 1.9rem; font-weight: 700; }
+
+/* آخر النشاطات */
+.dsh-seg { display: inline-flex; background: var(--md-n100); border-radius: 10px; padding: 3px; }
+.dsh-seg button { border: 0; background: none; padding: 5px 12px; border-radius: 8px; font-size: .82rem; color: var(--md-n600); font-family: inherit; }
+.dsh-seg button[aria-pressed="true"] { background: var(--md-n0); color: var(--md-n900); box-shadow: var(--md-sh-sm); font-weight: 600; }
+.dsh-list .row-i { display: grid; grid-template-columns: 40px minmax(0,1fr) auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--md-n200); }
+.dsh-list .row-i:last-child { border-bottom: 0; }
+.dsh-av { width: 40px; height: 40px; border-radius: 50%; background: var(--md-n100); display: grid; place-items: center; font-weight: 600; color: var(--md-n700); }
+.dsh-list .t { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsh-list .m { font-size: .8rem; color: var(--md-n500); }
+
+/* حالة الطلبات */
+.dsh-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dsh-pair b { font-size: 1.7rem; font-weight: 700; display: block; }
+.dsh-pair small { color: var(--md-n500); font-size: .82rem; }
+.dsh-meter { height: 10px; border-radius: 999px; background: var(--md-n200); margin-top: 14px; overflow: hidden; }
+.dsh-meter span { display: block; height: 100%; width: 0; background: var(--md-p); border-radius: 999px; transition: width .4s; }
+
+/* الوثائق */
+.dsh-docs { list-style: none; margin: 0; padding: 0; }
+.dsh-docs li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--md-n200); }
+.dsh-docs li:last-child { border-bottom: 0; }
+.dsh-docs b { display: block; font-weight: 500; }
+.dsh-docs small { color: var(--md-n500); font-size: .8rem; }
+.dsh-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+/* أشرطة التوزيع */
+.dsh-hbar { margin-bottom: 10px; }
+.dsh-hbar .l { display: flex; justify-content: space-between; font-size: .85rem; margin-bottom: 4px; }
+.dsh-hbar .l b { font-weight: 600; }
+.dsh-hbar .tr { height: 8px; border-radius: 999px; background: var(--md-n100); overflow: hidden; }
+.dsh-hbar .tr span { display: block; height: 100%; background: var(--md-p); border-radius: 999px; }
+
+.dsh-info { padding: 0; }
+.dsh-info summary { padding: 16px 22px; cursor: pointer; font-weight: 600; color: var(--md-n700); }
+.dsh-info-b { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 0 22px 18px; }
+.dsh-info h3 { font-size: .9rem; font-weight: 600; color: var(--md-n600); }
+.dsh-info ul { padding-inline-start: 18px; margin: 0; color: var(--md-n700); font-size: .9rem; }
+
+@media (max-width: 1199.98px) {
+  .dsh-grid { grid-template-columns: 1fr 1fr; }
+  .dsh-pay { grid-column: 1 / -1; }
+  .dsh-grid--2, .dsh-grid--3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 767.98px) {
+  .dsh { --g: 14px; }
+  .dsh-grid { grid-template-columns: 1fr; }
+  .dsh-faces { width: 100%; overflow-x: auto; }
+  .dsh-quick { display: grid; grid-template-columns: 1fr 1fr; }
+  .dsh-quick a { justify-content: center; border-radius: 12px; }
+  .dsh-card { padding: 16px; }
+  .dsh-info-b { grid-template-columns: 1fr; }
+  .dsh-h .dsh-seg { width: 100%; } .dsh-seg button { flex: 1; }
+}
+</style>
 
 <script>
-    const DT = {
-        active: {{ _('x.dash_active')|tojson }},
-        ended: {{ _('x.ds_ended')|tojson }},
-        present: {{ _('x.dash_present_today')|tojson }},
-        onLeave: {{ _('x.dash_on_leave')|tojson }},
-        pending: {{ _('stats.pending_leaves')|tojson }},
-        loans: {{ _('x.dash_loans_outstanding')|tojson }},
-        joined: {{ _('x.dash_joined_12m')|tojson }},
-        left: {{ _('x.dash_left_12m')|tojson }},
-        period: {{ _('x.dash_current_period')|tojson }},
-        noData: {{ _('x.dash_no_data')|tojson }},
-        employees: {{ _('x.st_employees')|tojson }},
-        statusSaved: {{ _('x.dash_status_saved')|tojson }},
-        statusApproved: {{ _('x.pm_locked_badge')|tojson }},
-        statusNone: {{ _('x.dash_status_none')|tojson }}
-    };
-    const CURRENCY = {{ (currency_symbol if currency_symbol is defined else '')|tojson }};
+(function () {
+  const T = {
+    statusSaved: {{ _('x.dash_status_saved')|tojson }},
+    statusApproved: {{ _('x.pm_locked_badge')|tojson }},
+    statusNone: {{ _('x.dash_status_none')|tojson }},
+    noData: {{ _('x.dash_no_data')|tojson }},
+    employees: {{ _('x.st_employees')|tojson }},
+    period: {{ _('x.dash_current_period')|tojson }},
+    noActivity: {{ _('msg.no_activities')|tojson }},
+    error: {{ _('msg.error_loading')|tojson }},
+    days: {{ _('unit.days')|tojson }},
+    net: {{ _('activity.net_salary')|tojson }},
+    st: { pending: {{ _('dash2.st_pending')|tojson }}, approved: {{ _('dash2.st_approved')|tojson }}, rejected: {{ _('dash2.st_rejected')|tojson }} }
+  };
+  const CUR = {{ (currency_symbol if currency_symbol is defined else '')|tojson }};
+  const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const num = v => (Math.round((v ?? 0) * 1000) / 1000).toLocaleString('en-US');
+  const $ = id => document.getElementById(id);
+  const initials = n => String(n || '?').trim().charAt(0);
+  const nm = r => r.arabic_name || r.name;
 
-    function dEsc(x) {
-        return String(x ?? '').replace(/[&<>"']/g,
-            c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    }
-    const dNum = v => (Math.round((v ?? 0) * 100) / 100).toLocaleString();
+  $('dshToday').textContent = new Date().toLocaleDateString(document.documentElement.lang === 'en' ? 'en-GB' : 'ar-EG',
+    { weekday: 'long', day: 'numeric', month: 'long' });
 
-    function kpi(label, value, icon, cls, sub) {
-        return `<div class="col-6 col-lg-3">
-            <div class="card h-100"><div class="card-body py-3">
-                <div class="d-flex align-items-center gap-2">
-                    <i class="fas ${icon} fa-lg ${cls}"></i>
-                    <div>
-                        <div class="fs-4 fw-bold">${dEsc(value)}</div>
-                        <div class="small text-muted">${dEsc(label)}</div>
-                        ${sub ? `<div class="small text-muted">${dEsc(sub)}</div>` : ''}
-                    </div>
-                </div>
-            </div></div></div>`;
-    }
+  function hbars(el, items) {
+    if (!items || !items.length) { el.innerHTML = `<div class="dsh-empty">${esc(T.noData)}</div>`; return; }
+    const max = Math.max(...items.map(i => i.value || 0), 1);
+    el.innerHTML = items.map(i => `<div class="dsh-hbar"><div class="l"><span>${esc(i.label)}</span><b>${num(i.value)}</b></div>
+      <div class="tr"><span style="width:${Math.round((i.value || 0) / max * 100)}%"></span></div></div>`).join('');
+  }
 
-    // Bar chart drawn as inline SVG — no external chart library, so the
-    // dashboard renders on an offline/on-prem server too.
-    function barChart(el, items, opts) {
-        opts = opts || {};
-        if (!items || !items.length) {
-            el.innerHTML = `<div class="text-muted small text-center py-4">${dEsc(DT.noData)}</div>`;
-            return;
-        }
-        const max = Math.max(...items.map(i => i.value || 0), 1);
-        el.innerHTML = items.map(i => {
-            const pct = Math.round(((i.value || 0) / max) * 100);
-            return `<div class="mb-2">
-                <div class="d-flex justify-content-between small">
-                    <span>${dEsc(i.label)}</span>
-                    <b>${dNum(i.value)}${opts.suffix ? ' ' + dEsc(opts.suffix) : ''}</b>
-                </div>
-                <div style="background:#EFEFE9;border-radius:6px;height:9px;overflow:hidden">
-                    <div style="width:${pct}%;height:100%;background:var(--ledger,#2a2d34)"></div>
-                </div>
-            </div>`;
-        }).join('');
-    }
+  function gauge(pct) {
+    const r = 80, c = Math.PI * r, v = Math.max(0, Math.min(1, pct));
+    $('dshGauge').innerHTML = `<svg viewBox="0 0 200 112" aria-hidden="true">
+      <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#e4e7ec" stroke-width="16" stroke-linecap="round"/>
+      <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#2a2d34" stroke-width="16" stroke-linecap="round"
+            stroke-dasharray="${(c * v).toFixed(1)} ${c.toFixed(1)}"/></svg><b>${Math.round(v * 100)}%</b>`;
+  }
 
-    function lineChart(el, points) {
-        if (!points || points.length < 1) {
-            el.innerHTML = `<div class="text-muted small text-center py-4">${dEsc(DT.noData)}</div>`;
-            return;
-        }
-        const W = 620, H = 220, pad = 38;
-        const max = Math.max(...points.map(p => p.net || 0), 1);
-        const stepX = points.length > 1 ? (W - pad * 2) / (points.length - 1) : 0;
-        const xy = points.map((p, i) => {
-            const x = pad + i * stepX;
-            const y = H - pad - ((p.net || 0) / max) * (H - pad * 2);
-            return [x, y];
-        });
-        const path = xy.map((c, i) => (i ? 'L' : 'M') + c[0].toFixed(1) + ' ' + c[1].toFixed(1)).join(' ');
-        const area = path + ` L${xy[xy.length-1][0].toFixed(1)} ${H-pad} L${xy[0][0].toFixed(1)} ${H-pad} Z`;
-        el.innerHTML = `
-        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg">
-            <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#e4e7ec"/>
-            <line x1="${pad}" y1="${pad-10}" x2="${pad}" y2="${H-pad}" stroke="#e4e7ec"/>
-            <path d="${area}" fill="rgba(31,92,74,.10)"/>
-            <path d="${path}" fill="none" stroke="#2a2d34" stroke-width="2"/>
-            ${xy.map((c, i) => `<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="3.5" fill="#2a2d34"><title>${dEsc(points[i].label)}: ${dNum(points[i].net)}</title></circle>`).join('')}
-            ${points.map((p, i) => `<text x="${xy[i][0].toFixed(1)}" y="${H-pad+15}" font-size="9" fill="#666" text-anchor="middle">${dEsc(p.label)}</text>`).join('')}
-            <text x="${pad-4}" y="${pad-2}" font-size="9" fill="#666" text-anchor="end">${dNum(max)}</text>
-        </svg>`;
-    }
+  fetch({{ url_for('main.api_dashboard_analytics')|tojson }}).then(r => r.json()).then(d => {
+    if (!d.success) return;
+    const h = d.headcount, t = d.today, o = d.open_items, cp = d.current_period, tr = d.charts.payroll_trend || [];
+    // الرواتب: آخر ترحيل في الدفتر + آخر 5 أشهر
+    const last = tr[tr.length - 1];
+    $('dshNet').textContent = last ? num(last.net) : '—';
+    $('dshPayEmp').textContent = last ? last.employees : '—';
+    $('dshPayLbl').textContent = last ? `${T.employees} · ${last.label}` : T.noData;
+    const five = tr.slice(-5), mx = Math.max(...five.map(p => p.net || 0), 1);
+    $('dshBars').innerHTML = five.map(p => `<div class="bar" title="${esc(p.label)}: ${num(p.net)} ${esc(CUR)}">
+        <u style="height:${Math.max(6, Math.round((p.net || 0) / mx * 85))}%"></u>${esc(String(p.month).padStart(2, '0'))}</div>`).join('');
+    // بطاقة الشركة
+    $('dshPeriod').textContent = `${String(cp.month).padStart(2, '0')} / ${cp.year}`;
+    $('dshPeriodStatus').textContent = `${T.period} · ${cp.status === 'approved' ? T.statusApproved : cp.status === 'saved' ? T.statusSaved : T.statusNone}`;
+    $('dshActive').textContent = h.active; $('dshJoined').textContent = h.joined_12m; $('dshLeft').textContent = h.left_12m;
+    // الحضور: من لم يبصم = النشطون − الحاضرون − في إجازة
+    const absent = Math.max(0, (h.active || 0) - (t.present || 0) - (t.on_leave || 0));
+    $('dshPresent').textContent = t.present; $('dshOnLeave').textContent = t.on_leave; $('dshAbsent').textContent = absent;
+    gauge(h.active ? t.present / h.active : 0);
+    // الطلبات
+    $('dshPending').textContent = o.pending_leaves;
+    $('dshLoans').textContent = num(o.loans_outstanding);
+    const q = $('dshQPending'); if (q && o.pending_leaves) { q.textContent = o.pending_leaves; q.hidden = false; }
+    const tot = (o.pending_leaves || 0) + (o.active_loans || 0);
+    $('dshMeter').firstElementChild.style.width = tot ? Math.round(o.pending_leaves / tot * 100) + '%' : '0';
+    // التوزيعات
+    hbars($('chartDept'), d.charts.by_department);
+    hbars($('chartTenure'), d.charts.tenure);
+    hbars($('chartNat'), d.charts.by_nationality);
+  }).catch(() => {});
 
-    function loadDashboard() {
-        fetch({{ url_for('main.api_dashboard_analytics')|tojson }})
-            .then(r => r.json())
-            .then(d => {
-                if (!d.success) return;
-                const h = d.headcount, t = d.today, o = d.open_items, cp = d.current_period;
-                const statusLabel = cp.status === 'approved' ? DT.statusApproved
-                                  : cp.status === 'saved' ? DT.statusSaved : DT.statusNone;
-                document.getElementById('dashKpis').innerHTML =
-                    kpi(DT.active, h.active, 'fa-users', 'text-success',
-                        `${DT.ended}: ${h.ended}`) +
-                    kpi(DT.present, t.present, 'fa-fingerprint', 'text-primary',
-                        `${DT.onLeave}: ${t.on_leave}`) +
-                    kpi(DT.pending, o.pending_leaves, 'fa-calendar-check', 'text-warning',
-                        `${DT.loans}: ${dNum(o.loans_outstanding)}`) +
-                    kpi(DT.period, `${String(cp.month).padStart(2,'0')}/${cp.year}`,
-                        'fa-file-invoice-dollar', 'text-dark', statusLabel);
-
-                lineChart(document.getElementById('chartTrend'), d.charts.payroll_trend);
-                barChart(document.getElementById('chartDept'), d.charts.by_department,
-                         { suffix: DT.employees });
-                barChart(document.getElementById('chartTenure'), d.charts.tenure,
-                         { suffix: DT.employees });
-                barChart(document.getElementById('chartNat'), d.charts.by_nationality,
-                         { suffix: DT.employees });
-            });
-    }
-    document.addEventListener('DOMContentLoaded', loadDashboard);
-</script>
-
-<!-- الوظائف السريعة -->
-<div class="row">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>{{ _('dashboard.quick_actions') }}</h5>
-            </div>
-            <div class="card-body">
-                <div class="d-grid gap-2">
-                    {% if can_open('employee.add_employee') %}
-                    <a href="{{ url_for('employee.add_employee') }}" class="btn btn-primary">
-                        <i class="fas fa-user-plus me-2"></i>{{ _('btn.add_employee') }}
-                    </a>
-                    {% endif %}
-                    {% if can_open('payroll.monthly_sheet') %}
-                    <a href="{{ url_for('payroll.monthly_sheet') }}" class="btn btn-outline-primary">
-                        <i class="fas fa-calculator me-2"></i>{{ _('btn.manage_salaries') }}
-                    </a>
-                    {% endif %}
-                    {% if can_open('leave.leaves') %}
-                    <a href="{{ url_for('leave.leaves') }}" class="btn btn-outline-primary">
-                        <i class="fas fa-calendar-plus me-2"></i>{{ _('btn.manage_leaves') }}
-                    </a>
-                    {% endif %}
-                    {% if can_open('shift.index') %}
-                    <a href="{{ url_for('shift.index') }}" class="btn btn-outline-primary">
-                        <i class="fas fa-business-time me-2"></i>{{ _('btn.shift_types') }}
-                    </a>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>{{ _('dashboard.recent_activities') }}</h5>
-            </div>
-            <div class="card-body">
-                <div id="recent-activities">
-                    <div class="text-center text-muted">
-                        <i class="fas fa-spinner fa-spin fa-2x mb-2"></i>
-                        <p>{{ _('msg.loading') }}</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- معلومات النظام -->
-<div class="row mt-4">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>{{ _('dashboard.system_info') }}</h5>
-            </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-6">
-                        <h6>{{ _('dashboard.system_features') }}:</h6>
-                        <ul class="list-unstyled">
-                            <li><i class="fas fa-check text-success me-2"></i>{{ _('feature.emp_management') }}</li>
-                            <li><i class="fas fa-check text-success me-2"></i>{{ _('feature.salary_calc') }}</li>
-                            <li><i class="fas fa-check text-success me-2"></i>{{ _('feature.leave_system') }}</li>
-                            <li><i class="fas fa-check text-success me-2"></i>{{ _('feature.shift_tracking') }}</li>
-                            <li><i class="fas fa-check text-success me-2"></i>{{ _('feature.doc_management') }}</li>
-                        </ul>
-                    </div>
-                    <div class="col-md-6">
-                        <h6>{{ _('dashboard.company_info') }}:</h6>
-                        <ul class="list-unstyled">
-                            <li><i class="fas fa-building text-primary me-2"></i>{{ settings.company_name }}</li>
-                            {% if settings.company_address %}
-                            <li><i class="fas fa-map-marker-alt text-primary me-2"></i>{{ settings.company_address }}
-                            </li>
-                            {% endif %}
-                            {% if settings.company_phone %}
-                            <li><i class="fas fa-phone text-primary me-2"></i>{{ settings.company_phone }}</li>
-                            {% endif %}
-                            {% if settings.company_email %}
-                            <li><i class="fas fa-envelope text-primary me-2"></i>{{ settings.company_email }}</li>
-                            {% endif %}
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-{% endblock %}
-
-{% block scripts %}
-<script>
-    // دالة تنسيق العملة
-    function formatCurrency(amount) {
-        const settings = JSON.parse('{{ settings | tojson | safe }}');
-        if (settings && settings.currency_position === 'right') {
-            return `${parseFloat(amount).toLocaleString('ar-SA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${settings.currency_symbol}`;
-        } else {
-            return `${settings.currency_symbol} ${parseFloat(amount).toLocaleString('ar-SA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-        }
-    }
-
-    // تحميل الإحصائيات
-    function loadStats() {
-        fetch('/api/stats')
-            .then(response => response.json())
-            .then(data => {
-                document.getElementById('total-employees').textContent = data.total_employees || 0;
-                document.getElementById('total-salaries').textContent = data.total_salaries || 0;
-                document.getElementById('pending-leaves').textContent = data.pending_leaves || 0;
-                document.getElementById('total-documents').textContent = data.total_documents || 0;
-                document.getElementById('total-salary-amount').textContent = data.total_salary_amount === null ? '—' : formatCurrency(data.total_salary_amount || 0);
-            })
-            .catch(error => {
-                console.error('Error loading stats:', error);
-            });
-    }
-
-    // تحميل النشاطات الأخيرة
-    function loadRecentActivities() {
-        const localeNewEmp = "{{ _('activity.new_employee') }}";
-        const localeLeaveReq = "{{ _('activity.leave_request') }}";
-        const localeSalary = "{{ _('activity.salary_month') }}";
-        const localeNet = "{{ _('activity.net_salary') }}";
-        const localeNoActivity = "{{ _('msg.no_activities') }}";
-        const localeError = "{{ _('msg.error_loading') }}";
-
-        fetch('/api/recent-activities')
-            .then(response => response.json())
-            .then(data => {
-                const container = document.getElementById('recent-activities');
-                let html = '';
-
-                // New Employees
-                if (data.recent_employees && data.recent_employees.length > 0) {
-                    data.recent_employees.forEach(emp => {
-                        const nameDisplay = emp.arabic_name ? `${emp.name} (${emp.arabic_name})` : emp.name;
-                        html += `
-                        <div class="d-flex align-items-center mb-2">
-                            <div class="flex-shrink-0">
-                                <i class="fas fa-user-plus text-success"></i>
-                            </div>
-                            <div class="flex-grow-1 ms-3">
-                                <small class="text-muted">${localeNewEmp}</small>
-                                <div>${nameDisplay}</div>
-                                <small class="text-muted" style="font-size:0.75rem">${emp.department || ''}</small>
-                            </div>
-                        </div>
-                    `;
-                    });
-                }
-
-                // Recent Leaves
-                if (data.recent_leaves && data.recent_leaves.length > 0) {
-                    data.recent_leaves.forEach(leave => {
-                        const nameDisplay = leave.arabic_name ? `${leave.name} (${leave.arabic_name})` : leave.name;
-                        html += `
-                        <div class="d-flex align-items-center mb-2">
-                            <div class="flex-shrink-0">
-                                <i class="fas fa-calendar-alt text-warning"></i>
-                            </div>
-                            <div class="flex-grow-1 ms-3">
-                                <small class="text-muted">${localeLeaveReq} (${leave.leave_type})</small>
-                                <div>${nameDisplay}</div>
-                                <small class="text-muted" style="font-size:0.75rem">${leave.start_date} (${leave.days_count} {{ _('unit.days') }})</small>
-                            </div>
-                        </div>
-                    `;
-                    });
-                }
-
-                // Recent Salaries
-                if (data.recent_salaries && data.recent_salaries.length > 0) {
-                    data.recent_salaries.forEach(salary => {
-                        const nameDisplay = salary.arabic_name ? `${salary.name} (${salary.arabic_name})` : salary.name;
-                        html += `
-                        <div class="d-flex align-items-center mb-2">
-                            <div class="flex-shrink-0">
-                                <i class="fas fa-money-bill-wave text-primary"></i>
-                            </div>
-                            <div class="flex-grow-1 ms-3">
-                                <small class="text-muted">${localeSalary} ${salary.month}/${salary.year}</small>
-                                <div>${nameDisplay}</div>
-                                <small class="text-muted" style="font-size:0.75rem">${localeNet}: ${formatCurrency(salary.net_salary)}</small>
-                            </div>
-                        </div>
-                    `;
-                    });
-                }
-
-                if (html === '') {
-                    container.innerHTML = `<p class="text-muted text-center">${localeNoActivity}</p>`;
-                } else {
-                    container.innerHTML = html;
-                }
-            })
-            .catch(error => {
-                console.error('Error loading activities:', error);
-                document.getElementById('recent-activities').innerHTML =
-                    `<p class="text-danger text-center">${localeError}</p>`;
-            });
-    }
-
-    // تحميل البيانات عند تحميل الصفحة
-    document.addEventListener('DOMContentLoaded', function () {
-        loadStats();
-        loadRecentActivities();
-
-        // تحديث البيانات كل 30 ثانية
-        setInterval(loadStats, 30000);
-        setInterval(loadRecentActivities, 30000);
-    });
+  // آخر النشاطات: إجازات / موظفون جدد / رواتب
+  let RA = null, view = 'leaves';
+  const badge = s => s === 'approved' ? `<span class="badge bg-success"><i class="fas fa-check"></i> ${esc(T.st.approved)}</span>`
+    : s === 'rejected' ? `<span class="badge bg-danger"><i class="fas fa-xmark"></i> ${esc(T.st.rejected)}</span>`
+    : `<span class="badge bg-warning"><i class="fas fa-clock"></i> ${esc(T.st.pending)}</span>`;
+  function renderRA() {
+    const box = $('recent-activities'); if (!RA) return;
+    const rows = view === 'leaves' ? (RA.recent_leaves || []).map(l =>
+        `<div class="row-i"><div class="dsh-av">${esc(initials(nm(l)))}</div>
+         <div><div class="t">${esc(nm(l))}</div><div class="m">${esc(l.leave_type)} · ${esc(l.start_date)} · ${esc(l.days_count)} ${esc(T.days)}</div></div>${badge(l.status)}</div>`)
+      : view === 'employees' ? (RA.recent_employees || []).map(e =>
+        `<div class="row-i"><div class="dsh-av">${esc(initials(nm(e)))}</div>
+         <div><div class="t">${esc(nm(e))}</div><div class="m">${esc(e.department || '')}</div></div><span class="dsh-muted small" dir="ltr">${esc(e.employee_number || '')}</span></div>`)
+      : (RA.recent_salaries || []).map(s =>
+        `<div class="row-i"><div class="dsh-av">${esc(initials(nm(s)))}</div>
+         <div><div class="t">${esc(nm(s))}</div><div class="m">${esc(s.month)}/${esc(s.year)}</div></div><b>${num(s.net_salary)} <small class="dsh-muted">${esc(CUR)}</small></b></div>`);
+    box.innerHTML = rows.length ? rows.join('') : `<div class="dsh-empty">${esc(T.noActivity)}</div>`;
+  }
+  document.querySelectorAll('.dsh-seg button').forEach(b => b.addEventListener('click', () => {
+    view = b.dataset.k;
+    document.querySelectorAll('.dsh-seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    renderRA();
+  }));
+  function loadRA() {
+    fetch('/api/recent-activities').then(r => r.json()).then(d => {
+      RA = d; renderRA();
+      $('dshFaces').innerHTML = (d.recent_employees || []).slice(0, 7).map(e =>
+        `<span class="dsh-face" title="${esc(nm(e))}">${esc(initials(nm(e)))}</span>`).join('');
+    }).catch(() => { $('recent-activities').innerHTML = `<div class="dsh-empty">${esc(T.error)}</div>`; });
+  }
+  loadRA(); setInterval(loadRA, 30000);
+})();
 </script>
 {% endblock %}
+
+{% block scripts %}{% endblock %}
