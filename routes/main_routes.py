@@ -906,3 +906,32 @@ def version_api():
     """معلومات الإصدار — للدعم الفني ولفحص التحديث."""
     from utils.version_info import version_info
     return jsonify(version_info())
+
+
+@main_bp.route('/alerts')
+@login_required
+def alerts_center():
+    """مركز الإشعارات: كل التنبيهات في صفحة واحدة، حسب صلاحيات المستخدم (utils/alerts_center)."""
+    from utils import alerts_center as ac
+    from utils.rbac import RBACService
+    conn = get_db_connection()
+    perms = RBACService.user_permissions_cached(session['user_id'])
+    sections = ac.collect(conn, lambda p: p in perms, session['user_id'])
+    conn.commit()
+    total = sum(len(s['items']) for s in sections if s['key'] != 'mine')
+    return render_template('alerts_center.html', sections=sections, total=total)
+
+
+@main_bp.route('/api/alerts/count')
+@login_required
+def alerts_center_count():
+    """عدد التنبيهات للجرس العام في الشريط العلوي."""
+    from utils import alerts_center as ac
+    from utils.rbac import RBACService
+    conn = get_db_connection()
+    perms = RBACService.user_permissions_cached(session['user_id'])
+    sections = ac.collect(conn, lambda p: p in perms, session['user_id'])
+    conn.commit()
+    urgent = sum(1 for s in sections if s['key'] != 'mine' for i in s['items'] if i['severity'] == 'danger')
+    total = sum(len(s['items']) for s in sections if s['key'] != 'mine')
+    return jsonify({'success': True, 'total': total, 'urgent': urgent})

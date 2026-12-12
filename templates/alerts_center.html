@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}مركز الإشعارات{% endblock %}
+{% block content %}
+<div class="container mt-4" dir="rtl">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h2 class="mb-0"><i class="fas fa-bell"></i> مركز الإشعارات</h2>
+        <div class="d-flex gap-2 align-items-center">
+            {% if total %}<span class="badge bg-danger fs-6">{{ total }} تنبيه</span>
+            {% else %}<span class="badge bg-success fs-6">مفيش تنبيهات</span>{% endif %}
+            <a href="{{ url_for('main.alerts_center') }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-rotate"></i> تحديث</a>
+        </div>
+    </div>
+    <p class="text-muted small">كل اللي محتاج تاخد بالك منه في مكان واحد — الأخطر الأول. الأقسام اللي تظهر لك حسب صلاحياتك.</p>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        {% for s in sections %}
+        <a href="#sec-{{ s.key }}" class="btn btn-sm {{ 'btn-outline-danger' if s['items']|selectattr('severity','equalto','danger')|list else ('btn-outline-warning' if s['items'] else 'btn-outline-secondary') }}">
+            <i class="fas {{ s.icon }}"></i> {{ s.title }} <span class="badge bg-secondary">{{ s['items']|length }}</span>
+        </a>
+        {% endfor %}
+    </div>
+
+    {% for s in sections %}
+    <div class="card mb-3" id="sec-{{ s.key }}">
+        <div class="card-header fw-bold d-flex justify-content-between">
+            <span><i class="fas {{ s.icon }}"></i> {{ s.title }}</span>
+            <span class="badge bg-secondary">{{ s['items']|length }}</span>
+        </div>
+        <div class="list-group list-group-flush">
+            {% if s.error %}<div class="list-group-item text-danger small">تعذّر تحميل القسم ده: {{ s.error }}</div>{% endif %}
+            {% for it in s['items'] %}
+            <div class="list-group-item d-flex gap-3 align-items-start flex-wrap">
+                <span class="badge bg-{{ it.severity }} mt-1">{{ {'danger':'عاجل','warning':'مهم','info':'للعلم'}[it.severity] }}</span>
+                <div class="flex-grow-1">
+                    <div class="fw-bold">{{ it.title }}</div>
+                    {% if it.text %}<div>{{ it.text }}</div>{% endif %}
+                    {% if it.meta %}<div class="text-muted small"><bdi>{{ it.meta }}</bdi></div>{% endif %}
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    {% if it.stopped %}
+                        {% if it.stopped.can_accept %}
+                        <button class="btn btn-sm btn-success" onclick="acAct({{ it.stopped.id }},'accept')">{{ 'لسه شغال: فعّله وارجع بصماته' if it.stopped.kind == 'no_eos' else 'ارجع بصماته للحضور' }}</button>
+                        {% endif %}
+                        <button class="btn btn-sm btn-outline-secondary" onclick="acAct({{ it.stopped.id }},'dismiss')">تم المراجعة</button>
+                    {% endif %}
+                    {% if it.link %}<a class="btn btn-sm btn-outline-primary" href="{{ it.link }}">فتح</a>{% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="list-group-item text-muted small">مفيش حاجة هنا ✔</div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+<script>
+async function acAct(id, action) {
+    if (action === 'accept' && !confirm('ترجع بصماته المرفوضة للحضور؟ ولو مالوش إنهاء خدمة هيرجع نشط.')) return;
+    try {
+        const r = await fetch(`/api/alerts/stopped_punches/${id}/${action}`, { method: 'POST' });
+        const d = await r.json();
+        if (action === 'accept' && d.success) {
+            let m = `رجعت ${d.accepted} بصمة للحضور.`;
+            if (d.locked) m += ` و${d.locked} في شهر مرتبه متقفل ماترجعتش.`;
+            if (d.reactivated) m += ' والموظف رجع نشط — راجع مرتبات الشهور اللي اتعمدت.';
+            alert(m);
+        }
+    } catch (e) {}
+    location.reload();
+}
+</script>
+{% endblock %}

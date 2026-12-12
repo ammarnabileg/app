@@ -666,6 +666,35 @@
                 </div>
                 {% endif %}
 
+                <!-- مركز الإشعارات: كل التنبيهات (utils/alerts_center) -->
+                <div class="nav-item me-3">
+                    <a class="nav-link text-white position-relative" href="{{ url_for('main.alerts_center') }}" title="مركز الإشعارات">
+                        <i class="fas fa-inbox"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                            id="alertsCenterBadge" style="display:none;">0</span>
+                    </a>
+                </div>
+                <script>
+                (function () {
+                    async function pollAlertsCenter() {
+                        try {
+                            const r = await fetch('/api/alerts/count', { headers: { 'Accept': 'application/json' } });
+                            if (!r.ok) return;
+                            const d = await r.json();
+                            const b = document.getElementById('alertsCenterBadge');
+                            if (!b || !d.success) return;
+                            b.textContent = d.total;
+                            b.style.display = d.total ? '' : 'none';
+                            b.className = 'position-absolute top-0 start-100 translate-middle badge rounded-pill ' + (d.urgent ? 'bg-danger' : 'bg-warning text-dark');
+                        } catch (e) {}
+                    }
+                    document.addEventListener('DOMContentLoaded', function () {
+                        pollAlertsCenter();
+                        setInterval(pollAlertsCenter, 5 * 60 * 1000);
+                    });
+                })();
+                </script>
+
                 <!-- موظف موقوف / منتهية خدمته لسه بيبصم (utils/stopped_punch_alerts) -->
                 {% if has_permission('attendance.devices') or has_permission('employee.edit') %}
                 <div class="nav-item me-3 dropdown" id="stoppedPunchContainer" style="display:none;">
@@ -676,7 +705,7 @@
                             id="stoppedPunchBadge">0</span>
                     </a>
                     <div class="dropdown-menu dropdown-menu-end p-0 shadow" style="width: 380px; max-width: 92vw; background-color: var(--bs-body-bg, #fff) !important; backdrop-filter: none !important;" dir="rtl">
-                        <div class="px-3 py-2 border-bottom small fw-bold">موظفون موقوفون أو منتهية خدمتهم لسه بيبصموا — بصماتهم بتترمي</div>
+                        <div class="px-3 py-2 border-bottom small fw-bold d-flex justify-content-between"><span>موظفون موقوفون أو منتهية خدمتهم لسه بيبصموا — بصماتهم بتترمي</span><a href="{{ url_for('main.alerts_center') }}" class="small fw-normal">كل الإشعارات</a></div>
                         <div id="stoppedPunchList" style="max-height: 400px; overflow:auto;"></div>
                     </div>
                 </div>
