@@ -226,6 +226,60 @@ def device_access_accept_punches():
     return jsonify({'success': True, **res})
 
 
+@attendance_bp.route('/api/alerts/stopped_punches')
+@login_required
+@require_any_permission('attendance.devices', 'employee.edit')
+def api_stopped_punch_alerts():
+    """جرس «موظف موقوف/منتهية خدمته بيبصم» (utils/stopped_punch_alerts)."""
+    from utils import stopped_punch_alerts as spa
+    conn = get_db_connection()
+    items = spa.pending(conn)
+    conn.commit()
+    return jsonify({'success': True, 'items': items})
+
+
+@attendance_bp.route('/api/alerts/stopped_punches/<int:emp_id>/<action>', methods=['POST'])
+@login_required
+@require_any_permission('attendance.devices', 'employee.edit')
+def api_stopped_punch_action(emp_id, action):
+    """dismiss: تم المراجعة · accept: ارجع بصماته للحضور (لحد آخر يوم خدمته) وفعّله لو مالوش إنهاء خدمة."""
+    from flask import session
+    from utils import stopped_punch_alerts as spa
+    from utils import device_access as da
+    conn = get_db_connection()
+    if action == 'dismiss':
+        n = spa.dismiss(conn, emp_id)
+        conn.commit()
+        return jsonify({'success': True, 'dismissed': n})
+    if action != 'accept':
+        return jsonify({'success': False, 'error': 'bad action'}), 400
+    emp = conn.execute('SELECT is_active, end_of_service_date FROM employees WHERE id = ?', (emp_id,)).fetchone()
+    if not emp:
+        return jsonify({'success': False, 'error': 'not found'}), 404
+    res = da.accept_ignored(conn, spa.accept_ids(conn, emp_id))
+    reactivated = False
+    has_eos = (emp['end_of_service_date'] or '').strip() or conn.execute(
+        'SELECT 1 FROM end_of_service_records WHERE employee_id = ?', (emp_id,)).fetchone()
+    if not emp['is_active'] and not has_eos:
+        conn.execute('UPDATE employees SET is_active = 1 WHERE id = ?', (emp_id,))
+        try:
+            from utils.payroll_engine import log_employee_event
+            log_employee_event(conn, emp_id, 'is_active', '0', '1', 'status',
+                               user_id=session.get('user_id'), source='stopped_punch_alert',
+                               note=f"إعادة تفعيل من تنبيه البصمات المرفوضة، ورجعت {res['accepted']} بصمة")
+        except Exception as _e:
+            print(f'audit log failed: {_e}')
+        reactivated = True
+    spa.dismiss(conn, emp_id)
+    conn.commit()
+    if reactivated:
+        try:
+            da.apply_now()
+        except Exception as _e:
+            print(f'device access apply failed: {_e}')
+    return jsonify({'success': True, 'reactivated': reactivated, **res})
+
+
 @attendance_bp.route('/fingerprint/device-lookup', methods=['GET', 'POST'])
 @login_required
 @require_permission('attendance.devices')

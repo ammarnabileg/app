@@ -666,6 +666,22 @@
                 </div>
                 {% endif %}
 
+                <!-- موظف موقوف / منتهية خدمته لسه بيبصم (utils/stopped_punch_alerts) -->
+                {% if has_permission('attendance.devices') or has_permission('employee.edit') %}
+                <div class="nav-item me-3 dropdown" id="stoppedPunchContainer" style="display:none;">
+                    <a class="nav-link text-white position-relative" href="#" data-bs-toggle="dropdown"
+                        data-bs-auto-close="outside" title="موظفون موقوفون أو منتهية خدمتهم لسه بيبصموا">
+                        <i class="fas fa-user-slash"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                            id="stoppedPunchBadge">0</span>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end p-0 shadow" style="width: 380px; max-width: 92vw; background-color: var(--bs-body-bg, #fff) !important; backdrop-filter: none !important;" dir="rtl">
+                        <div class="px-3 py-2 border-bottom small fw-bold">موظفون موقوفون أو منتهية خدمتهم لسه بيبصموا — بصماتهم بتترمي</div>
+                        <div id="stoppedPunchList" style="max-height: 400px; overflow:auto;"></div>
+                    </div>
+                </div>
+                {% endif %}
+
                 <!-- تنبيهات التأخير -->
                 <div class="nav-item me-3" id="lateAlertsContainer" style="display:none;">
                     <a class="nav-link text-white position-relative" href="{{ url_for('report.late_two_days') }}"
@@ -1003,6 +1019,64 @@
                 };
                 pollNewDeviceEmployees();
                 setInterval(pollNewDeviceEmployees, 5 * 60 * 1000);
+            }
+
+            // موظف موقوف / منتهية خدمته لسه بيبصم: جرس بالعدد، وتنبيه مرّة لكل حالة جديدة.
+            const spBox = document.getElementById('stoppedPunchContainer');
+            if (spBox) {
+                const spEsc = (x) => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+                const spColor = { no_eos: 'danger', before_eos: 'warning', after_eos: 'secondary' };
+                async function pollStoppedPunches() {
+                    try {
+                        const res = await fetch('/api/alerts/stopped_punches', { headers: { 'Accept': 'application/json' } });
+                        if (!res.ok) return;
+                        const data = await res.json();
+                        if (!data.success) return;
+                        const items = data.items || [];
+                        spBox.style.display = items.length ? '' : 'none';
+                        document.getElementById('stoppedPunchBadge').textContent = items.length;
+                        document.getElementById('stoppedPunchList').innerHTML = items.map(it => `
+                            <div class="px-3 py-2 border-bottom small">
+                                <div><b>${spEsc(it.name)}</b> <span class="badge bg-secondary">${spEsc(it.number)}</span></div>
+                                <div class="text-${spColor[it.kind]} fw-bold">${spEsc(it.text)}</div>
+                                <div class="text-muted">${it.count} بصمة في ${it.days} يوم · من <bdi>${spEsc(it.first)}</bdi> لحد <bdi>${spEsc(it.last)}</bdi>${it.devices.length ? ' · ' + spEsc(it.devices.join('، ')) : ''}${it.end_of_service_date ? ' · آخر يوم خدمة <bdi>' + spEsc(it.end_of_service_date) + '</bdi>' : ''}</div>
+                                <div class="mt-1 d-flex gap-2 flex-wrap">
+                                    ${it.can_accept ? `<button type="button" class="btn btn-sm btn-success py-0" onclick="spAct(${it.id},'accept')">${it.kind === 'no_eos' ? 'لسه شغال: فعّله وارجع بصماته' : 'ارجع بصماته للحضور'}</button>` : ''}
+                                    <a class="btn btn-sm btn-outline-primary py-0" href="/employees/edit/${it.id}">ملف الموظف</a>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary py-0" onclick="spAct(${it.id},'dismiss')">تم المراجعة</button>
+                                </div>
+                            </div>`).join('');
+                        let seen = 0;
+                        try { seen = +(localStorage.getItem('spSeenMax') || 0); } catch (e) {}
+                        const fresh = items.filter(it => it.last_id > seen);
+                        if (fresh.length && typeof Swal !== 'undefined') {
+                            const it = fresh[0];
+                            Swal.fire({
+                                toast: true, position: 'top-end', icon: 'warning', timer: 15000, showConfirmButton: false,
+                                showCloseButton: true,
+                                title: fresh.length > 1 ? `${fresh.length} موظفين موقوفين لسه بيبصموا` : 'موظف موقوف لسه بيبصم',
+                                html: `<b>${spEsc(it.name)}</b> (${spEsc(it.number)})<br>${spEsc(it.text)}`
+                            });
+                        }
+                        try { localStorage.setItem('spSeenMax', String(Math.max(seen, ...items.map(i => i.last_id), 0))); } catch (e) {}
+                    } catch (e) { /* ignore */ }
+                }
+                window.spAct = async function (id, action) {
+                    if (action === 'accept' && !confirm('ترجع بصماته المرفوضة للحضور؟ ولو مالوش إنهاء خدمة هيرجع نشط.')) return;
+                    try {
+                        const r = await fetch(`/api/alerts/stopped_punches/${id}/${action}`, { method: 'POST' });
+                        const d = await r.json();
+                        if (action === 'accept' && d.success) {
+                            let m = `رجعت ${d.accepted} بصمة للحضور.`;
+                            if (d.locked) m += ` و${d.locked} في شهر مرتبه متقفل ماترجعتش.`;
+                            if (d.reactivated) m += ' والموظف رجع نشط — راجع مرتبات الشهور اللي اتعمدت.';
+                            alert(m);
+                        }
+                    } catch (e) {}
+                    pollStoppedPunches();
+                };
+                pollStoppedPunches();
+                setInterval(pollStoppedPunches, 5 * 60 * 1000);
             }
         });
     </script>
