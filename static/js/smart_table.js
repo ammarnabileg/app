@@ -1017,7 +1017,7 @@
         Swal.fire({
             title: AR ? 'ماذا تريد أن تصدّر؟' : 'Export what?',
             input: 'radio', inputOptions: opts, inputValue: first,
-            showCancelButton: true, confirmButtonColor: '#1f5c4a',
+            showCancelButton: true, confirmButtonColor: '#2a2d34',
             confirmButtonText: AR ? 'تصدير' : 'Export', cancelButtonText: AR ? 'إلغاء' : 'Cancel',
             customClass: { input: 'st-export-choice' }
         }).then(function (r) { if (r.isConfirmed && r.value) go(r.value); });

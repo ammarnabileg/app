@@ -145,7 +145,7 @@
                     <b>${dNum(i.value)}${opts.suffix ? ' ' + dEsc(opts.suffix) : ''}</b>
                 </div>
                 <div style="background:#EFEFE9;border-radius:6px;height:9px;overflow:hidden">
-                    <div style="width:${pct}%;height:100%;background:var(--ledger,#1F5C4A)"></div>
+                    <div style="width:${pct}%;height:100%;background:var(--ledger,#2a2d34)"></div>
                 </div>
             </div>`;
         }).join('');
@@ -168,11 +168,11 @@
         const area = path + ` L${xy[xy.length-1][0].toFixed(1)} ${H-pad} L${xy[0][0].toFixed(1)} ${H-pad} Z`;
         el.innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg">
-            <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#DAD7CB"/>
-            <line x1="${pad}" y1="${pad-10}" x2="${pad}" y2="${H-pad}" stroke="#DAD7CB"/>
+            <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#e4e7ec"/>
+            <line x1="${pad}" y1="${pad-10}" x2="${pad}" y2="${H-pad}" stroke="#e4e7ec"/>
             <path d="${area}" fill="rgba(31,92,74,.10)"/>
-            <path d="${path}" fill="none" stroke="#1F5C4A" stroke-width="2"/>
-            ${xy.map((c, i) => `<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="3.5" fill="#1F5C4A"><title>${dEsc(points[i].label)}: ${dNum(points[i].net)}</title></circle>`).join('')}
+            <path d="${path}" fill="none" stroke="#2a2d34" stroke-width="2"/>
+            ${xy.map((c, i) => `<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="3.5" fill="#2a2d34"><title>${dEsc(points[i].label)}: ${dNum(points[i].net)}</title></circle>`).join('')}
             ${points.map((p, i) => `<text x="${xy[i][0].toFixed(1)}" y="${H-pad+15}" font-size="9" fill="#666" text-anchor="middle">${dEsc(p.label)}</text>`).join('')}
             <text x="${pad-4}" y="${pad-2}" font-size="9" fill="#666" text-anchor="end">${dNum(max)}</text>
         </svg>`;

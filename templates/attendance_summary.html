@@ -153,34 +153,34 @@
 
   /* ألوان نصوص الحالات لتحسين الوضوح */
   .attendance-grid td.status-present {
-    color: #1F5C4A;
+    color: #2a2d34;
   }
 
   .attendance-grid td.status-absent {
-    color: #A8402F;
+    color: #b91c1c;
   }
 
   .attendance-grid td.status-leave {
-    color: #1F5C4A;
+    color: #2a2d34;
   }
 
   .attendance-grid td.status-weekly_off {
-    color: #5F6B62;
+    color: #475467;
   }
 
   .attendance-grid td.status-holiday {
-    color: #8A6420;
+    color: #b45309;
   }
 
   /* تأثير خفيف عند المرور */
   .attendance-grid td.status-cell:hover {
-    background: #FAFAF7;
+    background: #f7f8fa;
   }
 
   /* Shimmer Effect CSS */
   .shimmer-line {
     height: 16px;
-    background: linear-gradient(90deg, #F1EFE8 25%, #DAD7CB 50%, #F1EFE8 75%);
+    background: linear-gradient(90deg, #F1EFE8 25%, #e4e7ec 50%, #F1EFE8 75%);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
     border-radius: 4px;
@@ -190,7 +190,7 @@
   .shimmer-circle {
     width: 48px;
     height: 48px;
-    background: linear-gradient(90deg, #F1EFE8 25%, #DAD7CB 50%, #F1EFE8 75%);
+    background: linear-gradient(90deg, #F1EFE8 25%, #e4e7ec 50%, #F1EFE8 75%);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
     border-radius: 50%;
@@ -720,7 +720,7 @@
           const cell = document.querySelector(`td.status-cell[data-emp-id="${empId}"][data-date="${dateStr}"]`);
           if (cell) {
             let html = cell.getAttribute('data-tooltip-html') || '';
-            const noteHtml = "<div dir='rtl' style='color:#A8402F'><strong>{{ _('attendance.deduction_notice') }}:</strong> {{ _('attendance.created') }}</div>";
+            const noteHtml = "<div dir='rtl' style='color:#b91c1c'><strong>{{ _('attendance.deduction_notice') }}:</strong> {{ _('attendance.created') }}</div>";
             if (!html.includes('{{ _("attendance.deduction_notice") }}')) {
               html = html + noteHtml;
               cell.setAttribute('data-tooltip-html', html);

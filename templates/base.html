@@ -11,465 +11,8 @@
        الهويّة كلَّها (الأزرار زرقاء، ورؤوس البطاقات بنصٍّ داكن على الأخضر). #}
     {% include '_partials/assets.html' %}
     <style>
-        /* ============================================================
-           الهوية البصرية: دفتر أستاذ + سطح زجاجي  (Ledger + Glass)
-           ورق فاتح بسطور، حبر أخضر/أحمر، أرقام mono، زجاج للأسطح العائمة فقط
-           ============================================================ */
-        :root {
-            color-scheme: light;
-            --paper: #FAFAF7;
-            --paper-raised: #FFFFFF;
-            --paper-line: #E3E0D3;
-            --ink: #1A2420;
-            --ink-muted: #5F6B62;
-            --ink-faint: #6B766E;   /* كان #98A199: 2.7:1 على الأبيض لا يُقرأ؛ هذا 4.7:1 */
-            --ledger: #1F5C4A;
-            --ledger-dark: #163F32;
-            --ledger-light: #E7F1EC;
-            --debit: #A8402F;
-            --debit-light: #F5E6E2;
-            --border: #DAD7CB;
-            /* لون واحد مشتق من نفس العائلة الترابية لحالات "تحذير/معلّق" */
-            --accrual: #8A6420;
-            --accrual-light: #F4EBD6;
-            --font-sans: -apple-system, "Segoe UI", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
-            --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-            --glass-bg-fallback: rgba(255, 255, 255, 0.72);
-            --glass-border: 1px solid rgba(255, 255, 255, 0.6);
-            --glass-shadow: 0 12px 28px -8px rgba(22, 63, 50, 0.22), 0 2px 6px rgba(22, 63, 50, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-        }
-
-        * { box-sizing: border-box; }
-
-        body {
-            font-family: var(--font-sans);
-            color: var(--ink);
-            background-color: var(--paper);
-            /* سطور دفتر الأستاذ */
-            background-image: repeating-linear-gradient(to bottom, transparent 0 38px, var(--paper-line) 38px 39px);
-            -webkit-font-smoothing: antialiased;
-        }
-
-        /* بقعتان لونيتان خافتتان تظهران خلف الزجاج */
-        body::before,
-        body::after {
-            content: "";
-            position: fixed;
-            width: 380px;
-            height: 380px;
-            border-radius: 50%;
-            filter: blur(90px);
-            pointer-events: none;
-            z-index: -1;
-        }
-        body::before { background: rgba(31, 92, 74, 0.20); top: -80px; inset-inline-start: -60px; }
-        body::after  { background: rgba(168, 64, 47, 0.14); bottom: -120px; inset-inline-end: 4%; }
-
-        a { color: var(--ledger); }
-        a:hover { color: var(--ledger-dark); }
-        ::selection { background: var(--ledger-light); color: var(--ledger-dark); }
-
-        /* الأرقام تتحاذى تحت بعض زي الدفتر */
-        td, th, .stats-number { font-variant-numeric: tabular-nums; }
-        .stats-number, .font-mono { font-family: var(--font-mono); }
-
-        /* ============ الشريط العلوي: زجاج عائم ============ */
-        .app-topbar {
-            position: sticky;
-            top: 0;
-            z-index: 1030;
-            background: var(--glass-bg-fallback);
-            background: color-mix(in srgb, var(--paper-raised) 70%, transparent);
-            -webkit-backdrop-filter: blur(20px) saturate(160%);
-            backdrop-filter: blur(20px) saturate(160%);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.65);
-            box-shadow: 0 8px 24px -12px rgba(22, 63, 50, 0.20);
-        }
-        .app-topbar .navbar-brand {
-            color: var(--ledger-dark);
-            font-weight: 700;
-            font-size: 1.25rem;
-        }
-        .app-topbar .navbar-brand:hover { color: var(--ledger); }
-        .app-topbar .nav-link { color: var(--ink-muted); }
-        .app-topbar .nav-link:hover { color: var(--ink); }
-        .app-topbar .text-white { color: var(--ledger-dark) !important; }
-
-        /* ============ الشريط الجانبي: لوح زجاجي عائم ============ */
-        .sidebar { background: transparent; min-height: auto; }
-        .sidebar > .position-sticky {
-            top: 74px;
-            margin: 16px 0 24px;
-            padding: 14px 10px;
-            border-radius: 18px;
-            background: var(--glass-bg-fallback);
-            background: color-mix(in srgb, var(--paper-raised) 70%, transparent);
-            -webkit-backdrop-filter: blur(20px) saturate(160%);
-            backdrop-filter: blur(20px) saturate(160%);
-            border: var(--glass-border);
-            box-shadow: var(--glass-shadow);
-            max-height: calc(100vh - 96px);
-            overflow-y: auto;
-        }
-
-        /* بنود القائمة: پِل مدور */
-        .sidebar .nav-link {
-            color: var(--ink-muted);
-            padding: 8px 14px;
-            margin: 2px 4px;
-            border-radius: 999px;
-            font-size: 0.925rem;
-            display: flex;
-            align-items: center;
-            transition: background-color 0.15s ease, color 0.15s ease;
-        }
-        .sidebar .nav-link:hover {
-            color: var(--ink);
-            background-color: rgba(255, 255, 255, 0.85);
-        }
-        .sidebar .nav-link.active {
-            color: var(--ledger-dark);
-            font-weight: 600;
-            background: #DFE9E5;
-            background: linear-gradient(180deg,
-                color-mix(in srgb, var(--ledger) 16%, white 84%),
-                color-mix(in srgb, var(--ledger) 10%, white 90%));
-            box-shadow: 0 1px 3px rgba(22, 63, 50, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-        }
-        .sidebar .nav-link i {
-            margin-inline-end: 10px;
-            width: 20px;
-            text-align: center;
-        }
-        .sidebar .nav-link.active i { color: var(--ledger); }
-        .sidebar .nav-section {
-            list-style: none;
-            margin: 14px 10px 4px;
-            padding: 10px 6px 0;
-            border-top: 1px dashed var(--paper-line);
-            font-size: 0.72rem;
-            font-weight: 700;
-            letter-spacing: 0.4px;
-            color: var(--ink-muted);
-            opacity: 0.85;
-        }
-
-        /* القوائم الفرعية داخل السايد بار */
-        .sidebar .bg-light {
-            background-color: rgba(31, 92, 74, 0.06) !important;
-            border-radius: 14px;
-        }
-        .sidebar .collapse .nav-link,
-        .sidebar .collapsing .nav-link { border-radius: 999px; }
-        .sidebar .text-dark { color: var(--ink-muted) !important; }
-        .sidebar .text-dark:hover { color: var(--ledger-dark) !important; }
-
-        /* القائمة المختصرة: عنوان يفتح صفحاته */
-        .sidebar .menu-group > .nav-link .chev {
-            margin-inline-start: auto; margin-inline-end: 0; width: auto;
-            font-size: 0.7rem; opacity: 0.6; transition: transform 0.2s ease;
-        }
-        .sidebar .menu-group > .nav-link:not(.collapsed) .chev { transform: rotate(180deg); }
-        .sidebar .menu-sub {
-            margin: 2px 8px 8px; padding: 4px 0;
-            border-inline-start: 2px solid var(--paper-line);
-        }
-        .sidebar .menu-sub .nav-link { font-size: 0.86rem; padding: 6px 12px; }
-        .sidebar .menu-sub .nav-link i { font-size: 0.8rem; opacity: 0.75; }
-
-        /* مسار الصفحة */
-        .page-trail .breadcrumb {
-            --bs-breadcrumb-divider: '›';
-            margin: 0 0 12px; font-size: 0.85rem;
-        }
-        html[dir=rtl] .page-trail .breadcrumb { --bs-breadcrumb-divider: '‹'; }
-        .page-trail .breadcrumb-item, .page-trail .breadcrumb-item.active { color: var(--ink-muted); }
-        .page-trail .breadcrumb-item.active { font-weight: 600; color: var(--ink); }
-        .page-trail a { color: var(--ledger); text-decoration: none; }
-        .page-trail a:hover { text-decoration: underline; }
-        .section-tabs {
-            flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
-            margin-bottom: 16px; font-size: 0.9rem; scrollbar-width: thin;
-        }
-        .section-tabs .nav-link { white-space: nowrap; color: var(--ink-muted); }
-        .section-tabs .nav-link:hover { color: var(--ledger-dark); }
-        .section-tabs .nav-link.active { color: var(--ledger-dark); font-weight: 600; }
-        @media print { .page-trail, .section-tabs { display: none !important; } }
-
-        .main-content { padding: 20px; }
-
-        /* ============ البطاقات: ورق مرفوع بحد رفيع ============ */
-        .card {
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            background-color: var(--paper-raised);
-            box-shadow: 0 2px 6px rgba(22, 63, 50, 0.06);
-            margin-bottom: 20px;
-        }
-        .card-header {
-            background: linear-gradient(135deg, var(--ledger) 0%, var(--ledger-dark) 100%);
-            color: #fff;
-            border-radius: 13px 13px 0 0 !important;
-            border: none;
-        }
-        .card-header .text-muted { color: rgba(255, 255, 255, 0.75) !important; }
-        /* Bootstrap يُحمَّل بعد هذا الملف ويعيد لون رأس البطاقة إلى الداكن
-           (.card-header { color: var(--bs-card-cap-color) })، فيصير النصّ داكنًا
-           على الأخضر الداكن. محدّديّةٌ أعلى، ولون العناوين يتبع الرأس. */
-        .card > .card-header {
-            color: #fff;
-            --bs-card-cap-color: #fff;
-            --bs-heading-color: #fff;
-        }
-        .card > .card-header :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6, .card-title) { color: inherit; }
-        /* رأسٌ أُريد له الفاتح: بلا التدرّج الأخضر، وبنصٍّ داكن */
-        .card > .card-header:is(.bg-light, .bg-white, .bg-transparent, .bg-body) {
-            background-image: none !important;
-            color: var(--ink);
-            --bs-card-cap-color: var(--ink);
-            --bs-heading-color: var(--ink);
-        }
-        .card > .card-header:is(.bg-light, .bg-white, .bg-transparent, .bg-body) .text-muted { color: var(--ink-muted) !important; }
-        /* رأسٌ بلونٍ صريح (أزرق، أحمر…): لونُه هو لا التدرّج */
-        .card > .card-header:is(.bg-primary, .bg-danger, .bg-success, .bg-info, .bg-warning, .bg-secondary, .bg-dark) { background-image: none !important; }
-        .card > .card-header.bg-warning { color: var(--accrual); --bs-heading-color: var(--accrual); }
-        /* داخل الرأس الأخضر: نصوصٌ ملوّنة/خافتة وأزرارٌ مُحدَّدة تصير فاتحة */
-        .card > .card-header:not(:is(.bg-light, .bg-white, .bg-transparent, .bg-body, .bg-info, .bg-warning))
-            :is(.text-primary, .text-dark, .text-secondary, .text-success, .text-info, .text-body, .report-desc) {
-            color: rgba(255, 255, 255, 0.85) !important; opacity: 1;
-        }
-        .card > .card-header:not(:is(.bg-light, .bg-white, .bg-transparent, .bg-body, .bg-info, .bg-warning))
-            .btn:is(.btn-outline-primary, .btn-outline-secondary, .btn-outline-success, .btn-outline-dark, .btn-outline-info) {
-            --bs-btn-color: #fff; --bs-btn-border-color: rgba(255, 255, 255, 0.55);
-            --bs-btn-hover-bg: rgba(255, 255, 255, 0.14); --bs-btn-hover-color: #fff; --bs-btn-hover-border-color: #fff;
-            --bs-btn-disabled-color: rgba(255, 255, 255, 0.6); --bs-btn-disabled-border-color: rgba(255, 255, 255, 0.35);
-            color: #fff; border-color: rgba(255, 255, 255, 0.55);
-        }
-
-        /* بطاقة الإحصائيات */
-        .stats-card {
-            background: linear-gradient(135deg, var(--ledger) 0%, var(--ledger-dark) 100%);
-            color: white;
-            border-radius: 14px;
-            padding: 20px;
-            margin-bottom: 20px;
-            box-shadow: 0 10px 24px -10px rgba(22, 63, 50, 0.45);
-        }
-        .stats-card .stats-number { font-size: 2.3rem; font-weight: 600; }
-        .stats-card .stats-label { font-size: 1.05rem; opacity: 0.9; }
-
-        /* ============ الأزرار ============ */
-        .btn { border-radius: 10px; }
-        .btn-primary {
-            background-color: var(--ledger);
-            border-color: var(--ledger);
-            padding: 10px 20px;
-        }
-        .btn-primary:hover, .btn-primary:focus, .btn-primary:active,
-        .btn-primary:not(:disabled):active {
-            background-color: var(--ledger-dark);
-            border-color: var(--ledger-dark);
-            box-shadow: 0 4px 10px -2px rgba(22, 63, 50, 0.35);
-        }
-        .btn-success { background-color: var(--ledger); border-color: var(--ledger); }
-        .btn-success:hover, .btn-success:focus { background-color: var(--ledger-dark); border-color: var(--ledger-dark); }
-        .btn-danger { background-color: var(--debit); border-color: var(--debit); }
-        .btn-danger:hover, .btn-danger:focus { background-color: #8C3325; border-color: #8C3325; }
-        .btn-warning { background-color: var(--accrual); border-color: var(--accrual); color: #fff; }
-        .btn-warning:hover, .btn-warning:focus { background-color: #6E4F14; border-color: #6E4F14; color: #fff; }
-        .btn-info { background-color: var(--ledger-light); border-color: var(--ledger-light); color: var(--ledger-dark); }
-        .btn-info:hover, .btn-info:focus { background-color: #D5E7DF; border-color: #D5E7DF; color: var(--ledger-dark); }
-        .btn-secondary { background-color: var(--ink-muted); border-color: var(--ink-muted); }
-        .btn-secondary:hover { background-color: var(--ink); border-color: var(--ink); }
-        .btn-outline-primary { color: var(--ledger); border-color: var(--ledger); }
-        .btn-outline-primary:hover, .btn-outline-primary.active {
-            background-color: var(--ledger); border-color: var(--ledger); color: #fff;
-        }
-        .btn-outline-success { color: var(--ledger); border-color: var(--ledger); }
-        .btn-outline-success:hover { background-color: var(--ledger); border-color: var(--ledger); color: #fff; }
-        .btn-outline-danger { color: var(--debit); border-color: var(--debit); }
-        .btn-outline-danger:hover { background-color: var(--debit); border-color: var(--debit); color: #fff; }
-        .btn-outline-secondary { color: var(--ink-muted); border-color: var(--border); }
-        .btn-outline-secondary:hover { background-color: var(--ink-muted); border-color: var(--ink-muted); color: #fff; }
-        .btn-check:focus + .btn, .btn:focus { box-shadow: 0 0 0 0.2rem rgba(31, 92, 74, 0.2); }
-
-        /* ============ الجداول ============ */
-        .table { border-radius: 12px; overflow: hidden; background-color: var(--paper-raised); }
-        .table thead th {
-            background: var(--ledger-dark);
-            color: #fff;
-            border: none;
-            padding: 13px 15px;
-            font-weight: 600;
-        }
-        .table tbody td { border-color: var(--paper-line); }
-        .table-striped > tbody > tr:nth-of-type(odd) > * {
-            --bs-table-accent-bg: rgba(31, 92, 74, 0.035);
-        }
-        .table-hover > tbody > tr:hover > * {
-            --bs-table-accent-bg: var(--ledger-light);
-        }
-        .table-light th, .table-light td { background-color: var(--ledger-light) !important; color: var(--ledger-dark); }
-        /* رأسُ الجدول الأخضر: الخافتُ فيه فاتح؛ وخليّةُ رأسٍ فاتحة الخلفية نصُّها داكن */
-        .table thead:not(.table-light) :is(.text-muted, .text-secondary) { color: rgba(255, 255, 255, 0.72) !important; }
-        .table thead th:is(.bg-light, .bg-white) { color: var(--ink) !important; }
-        .table thead.table-light th, .table thead tr.table-light th { color: var(--ledger-dark); }
-
-        /* ============ النماذج ============ */
-        .form-control, .form-select {
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            padding: 10px 12px;
-            background-color: var(--paper-raised);
-            color: var(--ink);
-        }
-        .form-control:focus, .form-select:focus {
-            border-color: var(--ledger);
-            box-shadow: 0 0 0 0.2rem rgba(31, 92, 74, 0.18);
-        }
-        .form-label { color: var(--ink-muted); font-weight: 600; }
-        .form-check-input:checked { background-color: var(--ledger); border-color: var(--ledger); }
-        .form-check-input:focus { border-color: var(--ledger); box-shadow: 0 0 0 0.2rem rgba(31, 92, 74, 0.18); }
-        .input-group-text { background-color: var(--ledger-light); border: 1px solid var(--border); color: var(--ledger-dark); }
-
-        /* ============ التنبيهات: شرائح ملونة من نفس العائلة ============ */
-        .alert { border-radius: 12px; border: none; }
-        .alert-success { background-color: var(--ledger-light); color: var(--ledger-dark); border-inline-start: 3px solid var(--ledger); }
-        .alert-danger  { background-color: var(--debit-light);  color: var(--debit);       border-inline-start: 3px solid var(--debit); }
-        .alert-warning { background-color: var(--accrual-light); color: var(--accrual);    border-inline-start: 3px solid var(--accrual); }
-        .alert-info    { background-color: var(--ledger-light); color: var(--ledger-dark); border-inline-start: 3px solid var(--ledger); }
-        .alert-secondary, .alert-light { background-color: var(--paper); color: var(--ink-muted); border-inline-start: 3px solid var(--border); }
-
-        /* ============ الشارات وخلفيات الألوان ============ */
-        .badge { font-weight: 600; }
-        /* ألوانُ Bootstrap من الهويّة عبر متغيّراتها، لا بلونٍ صلب: فتعمل معها
-           الشفافية (bg-opacity-10/25) ولونُ النصّ (text-*) والحدود كما صُمّمت.
-           كان اللونُ الصلب يجعل خلايا تقرير التواجد الفاتحة حمراءَ داكنة. */
-        :root {
-            --bs-primary-rgb: 31, 92, 74;
-            --bs-success-rgb: 31, 92, 74;
-            --bs-danger-rgb: 168, 64, 47;
-            --bs-secondary-rgb: 95, 107, 98;
-            --bs-info-rgb: 31, 92, 74;
-            --bs-warning-rgb: 138, 100, 32;
-        }
-        /* المعلوماتُ والتنبيه بلا شفافية: شريحةٌ فاتحة بنصٍّ داكن من عائلتها —
-           ولو كُتب عليها text-white (نصٌّ أبيض على فاتح لا يُقرأ) */
-        .bg-info:not([class*="bg-opacity-"]) { background-color: var(--ledger-light) !important; color: var(--ledger-dark) !important; }
-        .bg-warning:not([class*="bg-opacity-"]) { background-color: var(--accrual-light) !important; color: var(--accrual) !important; }
-        .bg-info:not([class*="bg-opacity-"]).text-white, .bg-info:not([class*="bg-opacity-"]) .text-white,
-        .bg-info:not([class*="bg-opacity-"]) :is(h1, h2, h3, h4, h5, h6, p, small, .report-desc) { color: var(--ledger-dark) !important; }
-        .bg-warning:not([class*="bg-opacity-"]).text-white, .bg-warning:not([class*="bg-opacity-"]) .text-white,
-        .bg-warning:not([class*="bg-opacity-"]) :is(h1, h2, h3, h4, h5, h6, p, small) { color: var(--accrual) !important; }
-        .badge:is(.bg-primary, .bg-success, .bg-danger, .bg-secondary):not([class*="bg-opacity-"]) { color: #fff !important; }
-        /* داخل خلفيةٍ حمراء صلبة (يوم ناقص البصمة): الأوقاتُ الملوّنة بيضاء */
-        .bg-danger:not([class*="bg-opacity-"]) :is(.text-success, .text-primary, .text-muted, .text-info, .text-dark) { color: #fff !important; }
-        /* شارةٌ شفّافة الخلفية بلا لون نصٍّ صريح: نصٌّ داكن لا أبيض */
-        .badge[class*="bg-opacity-"]:not([class*="text-"]) { color: var(--ink) !important; }
-        /* شاراتُ Bootstrap 4 القديمة (badge-success…): لا وجود لها في 5، فكان نصُّها أبيض بلا خلفية */
-        .badge-primary, .badge-success { background-color: var(--ledger); color: #fff; }
-        .badge-danger { background-color: var(--debit); color: #fff; }
-        .badge-secondary { background-color: var(--ink-muted); color: #fff; }
-        .badge-dark { background-color: var(--ink); color: #fff; }
-        .badge-info { background-color: var(--ledger-light); color: var(--ledger-dark); }
-        .badge-warning { background-color: var(--accrual-light); color: var(--accrual); }
-        .badge-light { background-color: var(--paper); color: var(--ink); border: 1px solid var(--border); }
-        /* أزرارُ info/warning: بدل السماويّ والأصفر الفاقعين */
-        .btn-info {
-            --bs-btn-bg: var(--ledger-light); --bs-btn-border-color: #CFE3D9; --bs-btn-color: var(--ledger-dark);
-            --bs-btn-hover-bg: #D5E8DE; --bs-btn-hover-border-color: #BCD8CA; --bs-btn-hover-color: var(--ledger-dark);
-            --bs-btn-active-bg: #CFE3D9; --bs-btn-active-color: var(--ledger-dark);
-        }
-        .btn-info.text-white { color: var(--ledger-dark) !important; }
-        .btn-outline-info {
-            --bs-btn-color: var(--ledger); --bs-btn-border-color: var(--ledger);
-            --bs-btn-hover-bg: var(--ledger); --bs-btn-hover-border-color: var(--ledger); --bs-btn-hover-color: #fff;
-        }
-        .btn-outline-warning {
-            --bs-btn-color: var(--accrual); --bs-btn-border-color: var(--accrual);
-            --bs-btn-hover-bg: var(--accrual); --bs-btn-hover-border-color: var(--accrual); --bs-btn-hover-color: #fff;
-        }
-        .bg-light { background-color: var(--paper) !important; }
-        .bg-white { background-color: var(--paper-raised) !important; }
-
-        .text-primary { color: var(--ledger) !important; }
-        .text-success { color: var(--ledger) !important; }
-        .text-danger  { color: var(--debit) !important; }
-        .text-warning { color: var(--accrual) !important; }
-        .text-info    { color: var(--ledger-dark) !important; }
-        .text-muted   { color: var(--ink-faint) !important; }
-        .text-secondary { color: var(--ink-muted) !important; }
-        .border, .border-top, .border-bottom, .border-start, .border-end { border-color: var(--border) !important; }
-
-        /* ============ القوائم المنسدلة والمودالات: زجاج ============ */
-        .dropdown-menu {
-            background: var(--glass-bg-fallback);
-            background: color-mix(in srgb, var(--paper-raised) 78%, transparent);
-            -webkit-backdrop-filter: blur(20px) saturate(160%);
-            backdrop-filter: blur(20px) saturate(160%);
-            border: var(--glass-border);
-            border-radius: 14px;
-            box-shadow: var(--glass-shadow);
-            overflow: hidden;
-        }
-        .dropdown-item { color: var(--ink-muted); border-radius: 8px; }
-        .dropdown-item:hover, .dropdown-item:focus { color: var(--ledger-dark); background-color: var(--ledger-light); }
-        .dropdown-divider { border-color: var(--paper-line); }
-
-        .report-desc { font-size: .82rem; font-weight: 500; margin-top: .2rem; max-width: 74ch; line-height: 1.5; color: var(--ink-muted); }
-        .text-white .report-desc, .bg-danger .report-desc, .bg-info .report-desc, .bg-success .report-desc, .bg-primary .report-desc, .bg-secondary .report-desc { color: inherit; opacity: .85; }
-
-        .modal-content {
-            background: var(--paper-raised);
-            border: 1px solid var(--paper-line);
-            border-radius: 18px;
-            box-shadow: 0 20px 40px -12px rgba(22, 63, 50, 0.28);
-        }
-        .modal-header.bg-info {
-            background: var(--ledger) !important;
-            border-bottom: 0;
-        }
-        .modal-header.bg-info .btn-close { filter: brightness(0) invert(1); }
-        .modal-header { border-bottom: 1px solid var(--paper-line); }
-        .modal-footer { border-top: 1px solid var(--paper-line); }
-        .modal-backdrop.show { opacity: 0.35; }
-
-        /* ============ التبويبات والترقيم ============ */
-        .nav-tabs { border-bottom: 1px solid var(--border); }
-        .nav-tabs .nav-link { color: var(--ink-muted); border-radius: 10px 10px 0 0; }
-        .nav-tabs .nav-link:hover { border-color: var(--paper-line) var(--paper-line) var(--border); }
-        .nav-tabs .nav-link.active {
-            color: var(--ledger-dark);
-            font-weight: 600;
-            background-color: var(--paper-raised);
-            border-color: var(--border) var(--border) var(--paper-raised);
-        }
-        .nav-pills .nav-link { color: var(--ink-muted); border-radius: 999px; }
-        .nav-pills .nav-link.active { background-color: var(--ledger); color: #fff; }
-
-        .pagination .page-link { color: var(--ledger); border-color: var(--border); }
-        .pagination .page-link:hover { background-color: var(--ledger-light); color: var(--ledger-dark); border-color: var(--border); }
-        .pagination .page-item.active .page-link { background-color: var(--ledger); border-color: var(--ledger); color: #fff; }
-
-        .progress { background-color: var(--paper-line); border-radius: 999px; }
-        .progress-bar { background-color: var(--ledger); }
-        .list-group-item { border-color: var(--paper-line); }
-        .list-group-item.active { background-color: var(--ledger); border-color: var(--ledger); }
-        .spinner-border.text-primary { color: var(--ledger) !important; }
-
-        /* ============ التذييل ============ */
-        footer.sticky-footer {
-            background-color: var(--paper-raised) !important;
-            border: 1px solid var(--border);
-            color: var(--ink-muted);
-        }
-
-        /* ============ سكرول بار خفيف ============ */
-        ::-webkit-scrollbar { width: 10px; height: 10px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
-        ::-webkit-scrollbar-thumb:hover { background: var(--ink-faint); }
-
+        /* الهوية البصرية القديمة (دفتر أستاذ + زجاج) أُزيلت بالكامل.
+           التصميم كله الآن في static/css/madar-shell.css و static/css/madar-ui.css. */
         /* ============ وصولية وحركة ============ */
         :focus-visible { outline: 2px solid var(--ledger); outline-offset: 2px; }
         @media (prefers-reduced-motion: reduce) {
@@ -501,9 +44,9 @@
            الواسعة تُمرَّر داخل صندوقها فقط، فيبقى التنقّل والأزرار في مكانها
            بدل أن تنزلق الصفحة كلها وتضيع منها الحواف. */
         .sidebar-toggle {
-            border: 1px solid var(--line, #DAD7CB);
+            border: 1px solid var(--line, #e4e7ec);
             background: #fff;
-            color: var(--ledger-dark, #163F32);
+            color: var(--ledger-dark, #16181d);
             width: 38px; height: 38px; line-height: 1;
         }
 
@@ -537,8 +80,8 @@
                 width: min(84vw, 320px);
                 z-index: 1045;
                 overflow-y: auto;
-                background: var(--surface, #FAFAF7);
-                box-shadow: 0 12px 40px -8px rgba(22, 63, 50, .35);
+                background: var(--surface, #f7f8fa);
+                box-shadow: 0 12px 40px -8px rgba(16, 19, 24, .35);
                 padding-bottom: 2rem;
             }
             .sidebar.show > .position-sticky { position: static; }
@@ -611,6 +154,7 @@
     </script>
     {# الإطار الجديد (new-design): بعد ستايل الهوية القديمة ليغلبه #}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/madar-shell.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/madar-ui.css') }}">
 </head>
 
 <body>
@@ -837,7 +381,7 @@
                     text: {{ message | tojson }},
                     icon: {{ ('success' if category == 'success' else 'error' if category == 'error' else 'warning') | tojson }},
                     confirmButtonText: {{ _('btn.ok') | tojson }},
-                    confirmButtonColor: '#1F5C4A',
+                    confirmButtonColor: '#2a2d34',
                         timer: {{ 3000 if category == 'success' else 'null' }},
                     timerProgressBar: {{ 'true' if category == 'success' else 'false' }}
                         });
@@ -963,7 +507,7 @@
                 text: message,
                 icon: type === 'danger' ? 'error' : type,
                 confirmButtonText: {{ _('x.ok')|tojson }},
-                confirmButtonColor: '#1F5C4A',
+                confirmButtonColor: '#2a2d34',
                 timer: type === 'success' ? 3000 : null,
                 timerProgressBar: type === 'success'
             });
@@ -1036,7 +580,7 @@
                             const it = fresh[0];
                             Swal.fire({
                                 toast: true, position: 'top-end', icon: 'info', timer: 12000, showConfirmButton: true,
-                                confirmButtonText: 'أكمل البيانات', confirmButtonColor: '#1f5c4a', showCloseButton: true,
+                                confirmButtonText: 'أكمل البيانات', confirmButtonColor: '#2a2d34', showCloseButton: true,
                                 title: fresh.length > 1 ? `${fresh.length} موظفين جدد على أجهزة البصمة` : 'موظف جديد على جهاز البصمة',
                                 html: `<b>${ndEsc(it.name)}</b> (${ndEsc(it.number)}) — ${ndWhere(it)}<br>أكمل باقي بياناته.`
                             }).then(r => { if (r.isConfirmed) location.href = '/employees/edit/' + it.id; });

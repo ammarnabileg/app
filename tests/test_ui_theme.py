@@ -33,21 +33,32 @@ def test_the_theme_loads_after_bootstrap():
         'Bootstrap قبل الهويّة، وإلّا غلبها'
 
 
-def test_theme_colors_go_through_bootstrap_variables():
+def test_new_design_loads_after_the_inline_style():
     s = _read('templates/base.html')
+    assert s.index('</style>') < s.index("filename='css/madar-shell.css'") < s.index("filename='css/madar-ui.css'"), \
+        'الإطار الجديد بعد ستايل base.html، والمكوّنات بعد الإطار'
+
+
+def test_theme_colors_go_through_bootstrap_variables():
+    s = _read('static/css/madar-ui.css')
     for var in ('--bs-primary-rgb', '--bs-danger-rgb', '--bs-info-rgb', '--bs-warning-rgb'):
         assert var in s, 'لونٌ صلب يُسقط الشفافية (bg-opacity) — عبر المتغيّر'
-    assert not re.search(r'\.bg-danger\s*\{\s*background-color:\s*var\(--debit\)\s*!important', s)
     for legacy in ('.badge-success', '.badge-info', '.badge-danger', '.badge-light'):
         assert legacy in s, 'شاراتُ Bootstrap 4 في القوالب تحتاج لونًا'
-    assert '.card > .card-header' in s and '--bs-card-cap-color: #fff' in s
+    assert '.card > .card-header' in s and '--bs-card-cap-color' in s
+
+
+def test_old_ledger_identity_is_gone():
+    s = _read('templates/base.html')
+    assert 'repeating-linear-gradient' not in s and '--glass-shadow' not in s
 
 
 def test_muted_text_is_readable():
-    s = _read('templates/base.html')
-    faint = re.search(r'--ink-faint:\s*#([0-9A-Fa-f]{6})', s).group(1)
-    for bg in ('FFFFFF', 'FAFAF7'):
-        assert _contrast(faint, bg) >= 4.5, f'#{faint} على #{bg}'
+    s = _read('static/css/madar-shell.css')
+    for tok in ('--md-n500', '--md-n600'):
+        fg = re.search(tok + r':\s*#([0-9A-Fa-f]{6})', s).group(1)
+        for bg in ('FFFFFF', 'F7F8FA'):
+            assert _contrast(fg, bg) >= 4.5, f'{tok} #{fg} على #{bg}'
     portal = _read('templates/portal/index.html')
     sub = re.search(r'--ios-subtext:\s*#([0-9A-Fa-f]{6})', portal).group(1)
     green = re.search(r'--ios-green:\s*#([0-9A-Fa-f]{6})', portal).group(1)

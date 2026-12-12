@@ -49,7 +49,7 @@
         <div class="form-text mb-2">{{ _('x.fl_hint') }}</div>
         <input class="form-control form-control-sm mb-2" id="fSearch"
                placeholder="{{ _('x.search') }}" oninput="filterList()">
-        <div style="max-height:220px;overflow:auto;border:1px solid #E3E0D3;border-radius:8px;padding:8px">
+        <div style="max-height:220px;overflow:auto;border:1px solid #e4e7ec;border-radius:8px;padding:8px">
             <div class="row g-1" id="empList">
             {% for e in employees %}
                 <div class="col-md-4 emp-item" data-txt="{{ (e.employee_number ~ ' ' ~ (e.arabic_name or '') ~ ' ' ~ (e.name or ''))|lower }}">

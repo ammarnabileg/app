@@ -402,19 +402,19 @@
         // تمييز الأخطاء والتحذيرات
         const errorRows = document.querySelectorAll('tr[data-level="ERROR"]');
         errorRows.forEach(row => {
-            row.style.borderLeft = '4px solid #A8402F';
+            row.style.borderLeft = '4px solid #b91c1c';
             row.style.backgroundColor = 'rgba(220, 53, 69, 0.05)';
         });
 
         const warningRows = document.querySelectorAll('tr[data-level="WARNING"]');
         warningRows.forEach(row => {
-            row.style.borderLeft = '4px solid #8A6420';
+            row.style.borderLeft = '4px solid #b45309';
             row.style.backgroundColor = 'rgba(255, 193, 7, 0.05)';
         });
 
         const infoRows = document.querySelectorAll('tr[data-level="INFO"]');
         infoRows.forEach(row => {
-            row.style.borderLeft = '4px solid #1F5C4A';
+            row.style.borderLeft = '4px solid #2a2d34';
         });
 
         // بدء تحديث الوقت كل ثانية

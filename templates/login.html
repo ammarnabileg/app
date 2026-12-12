@@ -11,18 +11,18 @@
 
         :root {
             color-scheme: light;
-            --paper: #FAFAF7;
+            --paper: #f7f8fa;
             --paper-raised: #FFFFFF;
-            --paper-line: #E3E0D3;
-            --ink: #1A2420;
-            --ink-muted: #5F6B62;
+            --paper-line: #e4e7ec;
+            --ink: #101318;
+            --ink-muted: #475467;
             --ink-faint: #98A199;
-            --ledger: #1F5C4A;
-            --ledger-dark: #163F32;
-            --ledger-light: #E7F1EC;
-            --debit: #A8402F;
+            --ledger: #2a2d34;
+            --ledger-dark: #16181d;
+            --ledger-light: #eceef2;
+            --debit: #b91c1c;
             --debit-light: #F5E6E2;
-            --border: #DAD7CB;
+            --border: #e4e7ec;
             --font-sans: -apple-system, "Segoe UI", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
         }
 
@@ -48,7 +48,7 @@
             pointer-events: none;
             z-index: 0;
         }
-        body::before { background: rgba(31, 92, 74, 0.28); top: -100px; inset-inline-start: -80px; }
+        body::before { background: rgba(42, 45, 52, 0.28); top: -100px; inset-inline-start: -80px; }
         body::after  { background: rgba(168, 64, 47, 0.20); bottom: -140px; inset-inline-end: 6%; }
 
         .login-container {
@@ -69,7 +69,7 @@
             backdrop-filter: blur(22px) saturate(160%);
             border: 1px solid rgba(255, 255, 255, 0.65);
             border-radius: 22px;
-            box-shadow: 0 20px 40px -12px rgba(22, 63, 50, 0.22), 0 2px 6px rgba(22, 63, 50, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            box-shadow: 0 20px 40px -12px rgba(16, 19, 24, 0.22), 0 2px 6px rgba(16, 19, 24, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.6);
             max-width: 400px;
             width: 100%;
             padding: 2rem;
@@ -89,7 +89,7 @@
         }
         .form-floating input:focus {
             border-color: var(--ledger);
-            box-shadow: 0 0 0 0.2rem rgba(31, 92, 74, 0.18);
+            box-shadow: 0 0 0 0.2rem rgba(42, 45, 52, 0.18);
         }
         .form-floating label { color: var(--ink-muted); }
         .form-check-input:checked { background-color: var(--ledger); border-color: var(--ledger); }
@@ -108,7 +108,7 @@
         .btn-login:hover {
             transform: translateY(-2px);
             background: var(--ledger-dark);
-            box-shadow: 0 10px 25px rgba(22, 63, 50, 0.30);
+            box-shadow: 0 10px 25px rgba(16, 19, 24, 0.30);
         }
 
         .alert { border-radius: 12px; border: none; }
@@ -141,6 +141,8 @@
         }
     </style>
 {% include '_partials/assets.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/madar-shell.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/madar-ui.css') }}">
 </head>
 
 <body>

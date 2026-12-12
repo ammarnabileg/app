@@ -24,6 +24,11 @@
     --ink: var(--md-n900); --ink-muted: var(--md-n600); --ink-faint: var(--md-n500);
     --ledger: var(--md-p); --ledger-dark: var(--md-p-hover); --ledger-light: var(--md-p-soft);
     --border: var(--md-n200);
+    --debit: var(--md-bad); --debit-light: var(--md-bad-bg);
+    --accrual: var(--md-warn); --accrual-light: var(--md-warn-bg);
+    --font-mono: var(--font-sans);
+    --glass-bg-fallback: var(--md-n0); --glass-border: 1px solid var(--md-n200); --glass-shadow: var(--md-sh-md);
+    --line: var(--md-n200); --surface: var(--md-n0);
     --font-sans: Alexandria, Tajawal, "Segoe UI", Tahoma, Arial, sans-serif;
 
     /* Bootstrap */
@@ -220,3 +225,13 @@ footer.sticky-footer .copyright > * + * { margin-inline-start: 10px; }
     .app-topbar .nav-item > .nav-link.dropdown-toggle::after { display: none; }
     .app-topbar .nav-item > .badge, .app-topbar .nav-item > a.badge { font-size: .65rem; white-space: nowrap; }
 }
+
+/* بنية بنود القائمة (كانت في ستايل base.html القديم) */
+.sidebar { background: transparent; min-height: auto; }
+.sidebar .nav-link { display: flex; align-items: center; gap: 10px; transition: background-color .15s, color .15s; }
+.sidebar .nav-link i { width: 20px; text-align: center; flex: none; margin: 0; }
+.sidebar .menu-group > .nav-link .chev {
+    margin-inline-start: auto; width: auto; font-size: .7rem; opacity: .6; transition: transform .2s;
+}
+.sidebar .menu-group > .nav-link:not(.collapsed) .chev { transform: rotate(180deg); }
+.sidebar > .position-sticky { overflow-y: auto; }
