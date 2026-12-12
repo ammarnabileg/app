@@ -133,6 +133,7 @@ GROUPS = [
     # النسخ الاحتياطي والعمليات الحساسة: للمسؤول وحده، والمسار نفسه
     # يتحقّق من ذلك ولا يكتفي بإخفاء الرابط.
     ('menuSys', 'fa-cog', 'sec.sys', [
+        ('main.alerts_center', 'fa-bell', 'مركز الإشعارات', _page('main.alerts_center'), ''),
         ('main.settings', 'fa-cog', 'nav.settings', _page('main.settings'), ''),
         ('branch.branches_list', 'fa-code-branch', 'إدارة الفروع', _page('branch.branches_list'), ''),
         ('admin.users_list', 'fa-users-cog', 'nav.users', _page('admin.users_list'), ''),

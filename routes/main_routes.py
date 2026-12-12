@@ -3,7 +3,7 @@ from flask_babel import _, gettext
 from datetime import datetime, date
 from utils.db import get_db_connection
 from utils.auth import login_required
-from utils.rbac import require_permission
+from utils.rbac import require_permission, require_any_permission
 from utils.document_utils import get_document_expiry_alerts
 from utils.settings_utils import get_system_settings
 from utils.license import verify_license_key, get_current_license_info, save_license_key
@@ -910,6 +910,8 @@ def version_api():
 
 @main_bp.route('/alerts')
 @login_required
+@require_any_permission('attendance.devices', 'employee.edit', 'employee.view', 'page.eos',
+                        'admin.settings', 'attendance.view')
 def alerts_center():
     """مركز الإشعارات: كل التنبيهات في صفحة واحدة، حسب صلاحيات المستخدم (utils/alerts_center)."""
     from utils import alerts_center as ac

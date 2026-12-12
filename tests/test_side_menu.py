@@ -169,7 +169,8 @@ def test_menu_and_tabs_follow_the_route_permission():
                     continue
                 need = set(menu.route_perms(ep))
                 assert need, f'{ep} بلا صلاحية في مساره'
-                ctx = menu._Ctx(lambda p: p in need, False, True)
+                flat = {x for p in need for x in (p if isinstance(p, tuple) else (p,))}
+                ctx = menu._Ctx(lambda p: p in flat, False, True)
                 assert cond(ctx), f'{ep}: صلاحيته لا تُظهره في القائمة'
                 for p in need:
                     ctx = menu._Ctx(lambda q, p=p: q in need - {p}, False, True)
