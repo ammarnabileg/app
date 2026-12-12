@@ -170,11 +170,10 @@ def save_device_clock():
     set_setting(dc.SETTING, str(v))
     msg = f'حُفظت المنطقة الزمنية للأجهزة: {dc.label(v)}'
     if request.form.get('sync_now') == '1':
-        from utils.fingerprint_utils import queue_adms_set_time
-        n = sum(1 for r in get_db_connection().execute(
-            'SELECT id FROM fingerprint_devices WHERE is_active = 1 AND is_adms = 1').fetchall()
-            if queue_adms_set_time(r['id']))
-        msg += f' — وأُرسل ضبط الوقت إلى {n} جهاز (يصل عند أول اتصال للجهاز بالخادم)'
+        conn = get_db_connection()
+        ids = [r['id'] for r in conn.execute(
+            'SELECT id FROM fingerprint_devices WHERE is_active = 1 AND is_adms = 1').fetchall()]
+        msg += ' — ' + dc.queue_time_sync(conn, ids)[1]
     flash(msg, 'success')
     return redirect(url_for('main.settings') + '#device-clock')
 

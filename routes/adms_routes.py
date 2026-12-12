@@ -1308,25 +1308,21 @@ def clear_adms_commands():
 @login_required
 @require_permission('attendance.edit')
 def sync_time_all_adms_devices():
-    """Queue SET TIME commands for all active ADMS devices"""
-    from utils.fingerprint_utils import queue_adms_set_time
-    
+    """«تحديث الوقت لكل الأجهزة» — حسب «طريقة ضبط الوقت» لكل جهاز (utils/device_clock.queue_time_sync)."""
+    from utils import device_clock as dcl
     conn = get_db_connection()
     try:
-        devices = conn.execute('SELECT id FROM fingerprint_devices WHERE is_active = 1 AND is_adms = 1').fetchall()
-        if not devices:
+        dcl.ensure_schema(conn)
+        ids = [r['id'] for r in conn.execute(
+            'SELECT id FROM fingerprint_devices WHERE is_active = 1 AND is_adms = 1').fetchall()]
+        if not ids:
             return jsonify({'success': False, 'message': 'لا يوجد أجهزة ADMS نشطة'})
-            
-        count = 0
-        for device in devices:
-            if queue_adms_set_time(device['id']):
-                count += 1
-                
-        return jsonify({'success': True, 'message': f'تمت جدولة تحديث الوقت لـ {count} أجهزة'})
+        plans, msg = dcl.queue_time_sync(conn, ids)
+        return jsonify({'success': True, 'message': msg, 'plans': plans})
     except Exception as e:
         return jsonify({'success': False, 'message': f'خطأ: {str(e)}'})
-    finally:
-        pass # conn.close() removed to prevent leak in Flask g
+
+
 @adms_bp.route('/api/adms/sync_all_to_device/<int:device_id>', methods=['POST'])
 @login_required
 @require_permission('attendance.edit')

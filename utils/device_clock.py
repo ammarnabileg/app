@@ -397,3 +397,36 @@ def remember_info(conn, device_id, info=None, model=None):
     if model:
         conn.execute('UPDATE fingerprint_devices SET device_model = ? WHERE id = ? '
                      'AND COALESCE(device_model, \'\') != ?', (str(model)[:80], device_id, str(model)[:80]))
+
+
+def sync_plan(conn, device_id):
+    """الوقت بيوصل للجهاز إزاي؟ 'send' أمر ضبط، 'header' هيدر Date متأخّر، 'none' مايتبعتلوش، 'self' بيسأل بنفسه."""
+    m = clock_mode(conn, device_id)
+    if m == 'plus8':
+        return 'header'
+    if m == 'none':
+        return 'none'
+    if m == 'command' or manual_minutes(conn, device_id) or not uses_rtdata(conn, device_id):
+        return 'send'
+    return 'self'
+
+
+def queue_time_sync(conn, device_ids):
+    """زرار «تحديث الوقت لكل الأجهزة»: أمر ضبط بس للي محتاجه، ورسالة بتقول كل جهاز حصله إيه."""
+    from utils.fingerprint_utils import queue_adms_set_time
+    plans = {'send': [], 'header': [], 'none': [], 'self': []}
+    for did in device_ids:
+        p = sync_plan(conn, did)
+        if p == 'send' and not queue_adms_set_time(did):
+            continue
+        plans[p].append(did)
+    parts = []
+    if plans['send']:
+        parts.append(f"اتبعت أمر ضبط الوقت لـ {len(plans['send'])} جهاز (يوصل عند اتصاله القادم)")
+    if plans['self']:
+        parts.append(f"{len(plans['self'])} جهاز بياخد الوقت من الخادم بنفسه")
+    if plans['header']:
+        parts.append(f"{len(plans['header'])} جهاز قديم بيزوّد 8 ساعات: بياخد الوقت مع كل اتصال من غير أمر")
+    if plans['none']:
+        parts.append(f"{len(plans['none'])} جهاز مختار له «لا ترسل وقتًا»")
+    return plans, ' — '.join(parts) or 'لا يوجد أجهزة'

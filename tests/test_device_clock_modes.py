@@ -106,3 +106,16 @@ def test_settings_page_saves_the_mode(env, adms):
     assert 'جهاز قديم بيزوّد 8 ساعات' in html
     assert c.post('/settings/device-clock', data={'mode_device': str(DID), f'mode_{DID}': 'x'}).status_code == 302
     assert dc.clock_mode(con, DID) == 'plus8'
+
+
+def test_sync_all_button_follows_each_device_mode(adms):
+    c, con = adms
+    from utils import device_clock as dc
+    con.execute("DELETE FROM adms_commands"); con.commit()
+    plans, msg = dc.queue_time_sync(con, [DID])
+    assert plans['send'] == [DID] and 'أمر ضبط' in msg
+    con.execute("DELETE FROM adms_commands"); con.commit()
+    dc.set_mode(con, DID, 'plus8')
+    plans, msg = dc.queue_time_sync(con, [DID])
+    assert plans['header'] == [DID] and 'بيزوّد 8' in msg
+    assert not con.execute("SELECT 1 FROM adms_commands WHERE command_type='SET TIME'").fetchone()
