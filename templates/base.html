@@ -609,6 +609,8 @@
             return sign + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
         };
     </script>
+    {# الإطار الجديد (new-design): بعد ستايل الهوية القديمة ليغلبه #}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/madar-shell.css') }}">
 </head>
 
 <body>
