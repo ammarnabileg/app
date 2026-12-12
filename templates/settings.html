@@ -585,24 +585,39 @@
             </div>
             {% if device_clock.devices %}
             <table class="table table-sm small mb-0">
-                <thead><tr><th>الجهاز</th><th>ساعة الجهاز</th><th>تعديل الوقت لهذا الجهاز</th><th>طريقة الضبط / تعويض</th><th>آخر قياس</th><th></th></tr></thead>
+                <thead><tr><th>الجهاز</th><th>ساعة الجهاز</th><th>طريقة ضبط الوقت</th><th>تعديل الوقت لهذا الجهاز</th><th>طريقة الضبط / تعويض</th><th>آخر قياس</th><th></th></tr></thead>
                 <tbody>
                 {% for d in device_clock.devices %}
-                <tr><td>{{ d.device_name }} <span class="text-muted" dir="ltr">{{ d.device_ip or '' }}</span></td>
+                <tr><td>{{ d.device_name }} <span class="text-muted" dir="ltr">{{ d.device_ip or '' }}</span>
+                    {% if d.device_model or d.device_firmware %}<div class="small text-muted" dir="ltr">{{ d.device_model or '' }} {{ d.device_firmware or '' }}</div>{% endif %}</td>
                     <td class="{{ 'text-danger fw-bold' if d.clock_skew_seconds and d.clock_skew_seconds > 120 else '' }}">{{ d.skew_label }}
                         {% if d.clock_correction_seconds and d.clock_skew_seconds and d.clock_skew_seconds > 120 %}<div class="small text-warning fw-normal">ما زال هناك فرق بعد التعويض — تأكد من إيقاف NTP والتوقيت الصيفي على الجهاز، ثم اضغط «إلغاء التعويض» ليُعاد القياس من جديد</div>{% endif %}</td>
                     <td>
+                        <div class="d-flex gap-1 align-items-center">
+                            <select name="mode_{{ d.id }}" class="form-select form-select-sm" style="width: 200px" aria-label="طريقة ضبط الوقت">
+                                {% for k, l in device_clock.modes %}<option value="{{ k }}" {% if k == d.mode %}selected{% endif %}>{{ l }}</option>{% endfor %}
+                            </select>
+                            <button class="btn btn-sm btn-outline-primary" name="mode_device" value="{{ d.id }}">حفظ</button>
+                        </div>
+                        {% if d.mode == 'plus8' %}<div class="small text-muted mt-1">يُرسل إليه وقت الخادم متأخّرًا {{ device_clock.date_shift_label }} فيظهر بتوقيت الشركة بعد أن يضيف 8 ساعات</div>{% endif %}
+                        {% if d.suggested_mode == 'plus8' %}
+                        <button class="btn btn-sm btn-warning mt-1" name="mode_device" value="{{ d.id }}"
+                                onclick="this.form.querySelector('[name=mode_{{ d.id }}]').value='plus8'; return confirm('الجهاز متقدّم بالفرق نفسه الذي يضيفه الفيرموير القديم (8 ساعات). هل تريد اختيار «جهاز قديم بيزوّد 8 ساعات»؟')">
+                            يبدو جهازًا قديمًا يضيف 8 ساعات — اختر هذه الطريقة</button>
+                        {% endif %}
+                    </td>
+                    <td>{% if d.mode in ('plus8', 'none') %}<span class="text-muted">—</span>{% else %}
                         <div class="d-flex gap-1 align-items-center">
                             <select name="manual_{{ d.id }}" class="form-select form-select-sm" style="width: 130px" dir="ltr" aria-label="تعديل الوقت لهذا الجهاز">
                                 {% for m, l in device_clock.manual_choices %}<option value="{{ m }}" {% if m == d.manual %}selected{% endif %}>{{ l }}</option>{% endfor %}
                             </select>
                             <button class="btn btn-sm btn-outline-primary" name="manual_device" value="{{ d.id }}">حفظ</button>
                         </div>
-                        {% if d.suggested is not none and d.suggested != d.manual %}
+                        {% if d.suggested is not none and d.suggested != d.manual and not d.suggested_mode %}
                         <button class="btn btn-sm btn-warning mt-1" name="suggest_device" value="{{ d.id }}"
                                 onclick="return confirm('هل تريد ضبط هذا الجهاز على {{ d.suggested_label }} حسب الفرق المقاس؟')">
                             اضبط على الفرق المقاس ({{ d.suggested_label }})</button>
-                        {% endif %}
+                        {% endif %}{% endif %}
                     </td>
                     <td>{% if d.clock_rtdata_at %}<span class="text-success">يأخذ الوقت من الخادم تلقائيًا</span>
                         <div class="small text-muted" dir="ltr">{{ d.clock_rtdata_at }}</div>{% else %}{{ d.correction_label }}{% endif %}</td>

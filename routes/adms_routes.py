@@ -881,6 +881,12 @@ def get_request():
     # INFO: الجهازُ يذكر إصدارَ خوارزميّة البصمة والوجه عنده — لنرفع إليه ما يقرؤه.
     if device and request.args.get('INFO'):
         try:
+            from utils import device_clock as _dcl
+            _dcl.remember_info(conn, device['id'], request.args.get('INFO'),
+                               request.args.get('DeviceType') or request.args.get('devicetype'))
+        except Exception as e:
+            logger.warning(f'INFO firmware: {e}')
+        try:
             from utils import biometric_templates as bio
             for _t, _v in bio.parse_info(request.args.get('INFO')).items():
                 bio.remember_version(conn, device['id'], _t, _v)
@@ -1002,7 +1008,16 @@ def get_request():
                  # مسح بصمات موظف بس (هو بيفضل متسجّل): «DATA DELETE BIODATA Pin=365».
                  cmd_str = f"C:{cmd_id}:{cmd_type} " + "\t".join(f"{k}={v}" for k, v in payload.items())
             
+            elif (cmd_type == 'SET TIME'
+                  and __import__('utils.device_clock', fromlist=['x']).sends_set_time(conn, device['id']) is False):
+                 # «طريقة ضبط الوقت» للجهاز: بيزوّد 8 ساعات (بياخد وقته من هيدر Date) أو «لا ترسل وقتًا».
+                 conn.execute("UPDATE adms_commands SET status = 'SKIPPED', updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                              (cmd_id,))
+                 adms_protocol_logger.info(f"SET TIME skipped | SN: {sn} | طريقة ضبط الوقت للجهاز")
+                 continue
+
             elif (cmd_type == 'SET TIME' and _clock_self_sync(conn, device['id'])
+                  and not __import__('utils.device_clock', fromlist=['x']).sends_set_time(conn, device['id'])
                   and not __import__('utils.device_clock', fromlist=['x']).manual_minutes(conn, device['id'])):
                  # الجهاز بيسأل عن الوقت بنفسه (/iclock/rtdata) — الأمر القديم بيقدّمه ساعة: مايتبعتش.
                  # إلا لو المسؤول حدّد له «تعديل وقت» يدوي: ساعتها بيتبعتله الأمر بالوقت المعدّل، لأن
@@ -1179,6 +1194,25 @@ def device_cmd():
 def _clock_self_sync(conn, device_id):
     from utils import device_clock
     return device_clock.uses_rtdata(conn, device_id)
+
+
+@adms_bp.after_request
+def _shift_date_header(resp):
+    """جهاز «بيزوّد 8 ساعات»: بياخد وقته من هيدر Date — فنبعتهوله متأخّر بالفرق (utils/device_clock)."""
+    sn = request.args.get('SN')
+    if not sn:
+        return resp
+    try:
+        from utils import device_clock as dcl
+        conn = get_db_connection()
+        dcl.ensure_schema(conn)
+        r = conn.execute("SELECT id FROM fingerprint_devices WHERE device_name = ? AND clock_mode = 'plus8'",
+                         (sn,)).fetchone()
+        if r:
+            resp.headers['Date'] = dcl.shifted_http_date(conn)
+    except Exception as e:
+        logger.warning(f'Date header shift: {e}')
+    return resp
 
 
 @adms_bp.route('/rtdata', methods=['GET', 'POST'])

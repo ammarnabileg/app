@@ -93,7 +93,7 @@ def _device_clock_state(conn):
     try:
         dc.ensure_schema(conn)
         devices = [dict(r) for r in conn.execute(
-            "SELECT id, device_name, device_ip, clock_skew_seconds, clock_checked_at, clock_correction_seconds, clock_rtdata_at FROM fingerprint_devices "
+            "SELECT id, device_name, device_ip, clock_skew_seconds, clock_checked_at, clock_correction_seconds, clock_rtdata_at, clock_mode, device_model, device_firmware FROM fingerprint_devices "
             "WHERE is_active = 1 AND COALESCE(is_adms, 0) = 1 ORDER BY device_name").fetchall()]
     except Exception:
         devices = []
@@ -103,9 +103,12 @@ def _device_clock_state(conn):
         d['suggested'] = dc.suggested_manual(conn, d['id'])
         d['suggested_label'] = dc.manual_label(d['suggested']) if d['suggested'] is not None else ''
         d['correction_label'] = dc.correction_label(d.get('clock_correction_seconds'))
+        d['mode'] = dc.clock_mode(conn, d['id'])
+        d['suggested_mode'] = dc.suggested_mode(conn, d['id'])
     off = dc.offset_minutes(conn)
     return {'offset': off, 'label': dc.label(off), 'company': dc.company_offset_minutes(conn),
             'company_label': dc.label(dc.company_offset_minutes(conn)), 'devices': devices,
+            'modes': list(dc.MODES.items()), 'date_shift_label': dc.manual_label(-dc.date_shift_minutes(conn)),
             'choices': [(m, dc.label(m)) for m in range(-12 * 60, 14 * 60 + 1, 30)],
             'manual_choices': [(m, dc.manual_label(m)) for m in range(-12 * 60, 12 * 60 + 1, 15)]}
 
@@ -116,6 +119,21 @@ def _device_clock_state(conn):
 def save_device_clock():
     from utils.db import set_setting
     from utils import device_clock as dc
+    if request.form.get('mode_device'):
+        conn = get_db_connection()
+        did = int(request.form['mode_device'])
+        mode = request.form.get(f'mode_{did}') or request.form.get('mode_value')
+        try:
+            dc.set_mode(conn, did, mode)
+        except ValueError:
+            flash('قيمة غير صحيحة', 'error')
+            return redirect(url_for('main.settings') + '#device-clock')
+        if mode in ('auto', 'command'):
+            from utils.fingerprint_utils import queue_adms_set_time
+            queue_adms_set_time(did)
+        flash(f'حُفظت طريقة ضبط الوقت: {dc.MODES[mode]} — تظهر النتيجة مع أول بصمة بعد اتصال الجهاز بالخادم.',
+              'success')
+        return redirect(url_for('main.settings') + '#device-clock')
     if request.form.get('manual_device') or request.form.get('suggest_device'):
         conn = get_db_connection()
         did = int(request.form.get('manual_device') or request.form['suggest_device'])

@@ -147,7 +147,8 @@ def ensure_schema(conn):
     cols = {r[1] for r in conn.execute('PRAGMA table_info(fingerprint_devices)')}
     for c, t in (('clock_skew_seconds', 'INTEGER'), ('clock_checked_at', 'TEXT'),
                  ('clock_correction_seconds', 'INTEGER DEFAULT 0'), ('clock_ntp_at', 'TEXT'),
-                 ('clock_rtdata_at', 'TEXT'), ('clock_manual_offset_minutes', 'INTEGER DEFAULT 0')):
+                 ('clock_rtdata_at', 'TEXT'), ('clock_manual_offset_minutes', 'INTEGER DEFAULT 0'),
+                 ('clock_mode', "TEXT DEFAULT 'auto'"), ('device_model', 'TEXT'), ('device_firmware', 'TEXT')):
         if c not in cols:
             conn.execute(f'ALTER TABLE fingerprint_devices ADD COLUMN {c} {t}')
 
@@ -175,7 +176,7 @@ def record_skew(conn, device_id, raw_body, now=None):
         ensure_schema(conn)
         conn.execute('UPDATE fingerprint_devices SET clock_skew_seconds = ?, clock_checked_at = ? WHERE id = ?',
                      (value, now.strftime('%Y-%m-%d %H:%M:%S'), device_id))
-        if value:
+        if value and sends_set_time(conn, device_id) is not False:
             learn_correction(conn, device_id, value)
         return value
     except Exception:
@@ -303,3 +304,96 @@ def uses_rtdata(conn, device_id):
     except Exception:
         return False
 
+
+
+# ------------------------------------------------------------ طريقة ضبط الوقت لكل جهاز
+#
+# ديسمبر 2026، جهاز BZD5254400350 (EDC): فضل متقدّم ٥ ساعات حتى بعد ما وصله أمر ضبط بـ −5 (OK).
+# فيرموير ZKTeco القديم بياخد الوقت من هيدر HTTP «Date» (غرينتش) مع كل اتصال ويزوّد عليه ٨ ساعات
+# (توقيت الصين) — فأي ضبط بيتمسح مع أول اتصال بعده. الفرق = ٨ − منطقة الشركة (٥ للكويت).
+# الحل لجهاز زي ده: نبعتله «Date» متأخّر بالفرق، فلما يزوّد الـ ٨ يطلع بتوقيت الشركة.
+# (وصفه مطوّرين تانيين: dev.to «Solving the Undocumented ZKTeco ADMS Protocol»، و Ockersz/zkteco-adms-server.)
+
+MODES = {
+    'auto': 'تلقائي',
+    'plus8': 'جهاز قديم بيزوّد 8 ساعات على وقت الخادم',
+    'none': 'لا ترسل وقتًا للجهاز',
+    'command': 'أرسل الوقت بأمر الضبط',
+}
+FIRMWARE_PLUS_MINUTES = 8 * 60
+
+
+def clock_mode(conn, device_id):
+    if not device_id:
+        return 'auto'
+    try:
+        ensure_schema(conn)
+        r = conn.execute('SELECT clock_mode FROM fingerprint_devices WHERE id = ?', (device_id,)).fetchone()
+        return r[0] if r and r[0] in MODES else 'auto'
+    except Exception:
+        return 'auto'
+
+
+def set_mode(conn, device_id, mode):
+    """حفظ الطريقة. «بيزوّد 8» و«لا ترسل» بيصفّروا التعديل اليدوي والتعويض — عشان مايتجمعوش مع الهيدر."""
+    if mode not in MODES:
+        raise ValueError(mode)
+    ensure_schema(conn)
+    if mode in ('plus8', 'none'):
+        conn.execute('UPDATE fingerprint_devices SET clock_mode = ?, clock_manual_offset_minutes = 0, '
+                     'clock_correction_seconds = 0, clock_skew_seconds = NULL WHERE id = ?', (mode, device_id))
+    else:
+        conn.execute('UPDATE fingerprint_devices SET clock_mode = ?, clock_skew_seconds = NULL WHERE id = ?',
+                     (mode, device_id))
+    conn.commit()
+
+
+def date_shift_minutes(conn=None):
+    """قد إيه نأخّر هيدر Date للجهاز اللي بيزوّد 8 ساعات (300 للكويت)."""
+    return FIRMWARE_PLUS_MINUTES - offset_minutes(conn)
+
+
+def shifted_http_date(conn=None, now_utc=None):
+    from email.utils import formatdate
+    import time
+    t = (now_utc.timestamp() if now_utc else time.time()) - date_shift_minutes(conn) * 60
+    return formatdate(t, usegmt=True)
+
+
+def sends_set_time(conn, device_id):
+    """أمر SET OPTIONS DateTime يتبعت للجهاز ده؟ None = سيبها للمنطق التلقائي."""
+    m = clock_mode(conn, device_id)
+    if m in ('plus8', 'none'):
+        return False
+    if m == 'command':
+        return True
+    return None
+
+
+def suggested_mode(conn, device_id):
+    """في «تلقائي»: جهاز مابيسألش عن الوقت، ومتقدّم بالفرق ده بالظبط (±15 دقيقة) ← غالبًا بيزوّد 8."""
+    try:
+        ensure_schema(conn)
+        r = conn.execute('SELECT clock_skew_seconds, clock_manual_offset_minutes FROM fingerprint_devices '
+                         'WHERE id = ?', (device_id,)).fetchone()
+    except Exception:
+        return None
+    if not r or r[0] is None or clock_mode(conn, device_id) != 'auto' or uses_rtdata(conn, device_id):
+        return None
+    if abs(int(r[0]) - date_shift_minutes(conn) * 60) <= 15 * 60:
+        return 'plus8'
+    return None
+
+
+def remember_info(conn, device_id, info=None, model=None):
+    """الفيرموير من INFO (أول خانة: «Ver 8.0.4.3-20190220»)، والموديل لو الجهاز بعته."""
+    if not device_id:
+        return
+    ensure_schema(conn)
+    fw = (str(info).split(',')[0].strip() if info else '') or None
+    if fw:
+        conn.execute('UPDATE fingerprint_devices SET device_firmware = ? WHERE id = ? '
+                     'AND COALESCE(device_firmware, \'\') != ?', (fw[:80], device_id, fw[:80]))
+    if model:
+        conn.execute('UPDATE fingerprint_devices SET device_model = ? WHERE id = ? '
+                     'AND COALESCE(device_model, \'\') != ?', (str(model)[:80], device_id, str(model)[:80]))
